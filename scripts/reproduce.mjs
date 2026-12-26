@@ -1,10 +1,11 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { strict as assert } from 'node:assert';
 
 function build() {
+  mkdirSync('frontend/node_modules', { recursive: true });
   const dir = mkdtempSync('frontend/node_modules/.reproduce-');
   try {
     execFileSync(process.execPath, [process.env.npm_execpath, 'run', 'build', '--workspace', 'frontend', '--', '--outDir', relative('frontend', dir)], {
