@@ -16,7 +16,7 @@
 
 ## What’s new in 1.2.0
 
-These changes are in the source tree and have **not been tested**. Use [the local setup](#run-locally) for this version. The hosted demo and published results below refer to v1.1.1.
+[SiteGuard v1.2.0](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.2.0) ships without a new test run. The published results below cover v1.1.1 only.
 
 1. Choose **Take a tour** on the sample. Name a practice release, set a status and owner for Security headers, then choose **Use this review** to continue editing. Close the tour to discard the practice entries.
 2. For a separate history, choose **Local project** before starting a review. Enter a case-sensitive name and choose **Create or switch**. Save a snapshot to keep the project in the picker. Existing snapshots stay in **Default**, which opens on reload. Switching closes the current review and prompts before discarding unsaved edits.

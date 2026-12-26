@@ -1,6 +1,8 @@
 # Changelog
 
-## v1.2.0 (unreleased)
+## [v1.2.0](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.2.0)
+
+No tests were run for this release. The latest published evidence covers v1.1.1.
 
 - Practice a first review in a guided tour and use shortcuts on mobile.
 - Organize snapshots, backups and trends by local project. Compare two saved reviews without opening either as a draft.

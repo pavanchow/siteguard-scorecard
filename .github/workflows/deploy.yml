@@ -5,6 +5,11 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      pages_only:
+        description: Deploy only the frontend to GitHub Pages
+        type: boolean
+        default: false
 
 # Allow the workflow to publish to GitHub Pages.
 permissions:
@@ -59,6 +64,7 @@ jobs:
   # CLOUDFLARE_API_TOKEN secret is configured, so the run never fails
   # just because Cloudflare credentials are absent.
   deploy-scanner:
+    if: github.event_name != 'workflow_dispatch' || !inputs.pages_only
     name: Deploy Cloudflare Worker
     runs-on: ubuntu-latest
     steps:
