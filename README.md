@@ -16,7 +16,11 @@
 
 ## Published test evidence
 
-The [test dashboard](https://pavanchow.github.io/siteguard-scorecard/testing/) compares recorded runs across releases. The [v1.1.0 release](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.1.0) includes sanitized logs, case results, checksums and the test source archives. The [report](docs/reports/v1.1.0/RELEASE.md) records tested commits, browser versions, reproduction commands and limitations, including unavailable real iOS and Android coverage. Passing these tests does not guarantee that the application is free of vulnerabilities.
+[SiteGuard v1.1.1](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.1.1) fixes starter comparisons and translations, protects drafts after snapshot deletion, rejects out-of-range deadlines and disconnects the previous team workspace when switching to another local review.
+
+The [testing dashboard](https://pavanchow.github.io/siteguard-scorecard/testing/#v1.1.1) shows **138 cases across four environments**. All 552 executions passed in the recorded run. The fourth environment uses Pixel 7 emulation in desktop Chrome. Physical Android and iOS remain untested.
+
+Browse the [case results](docs/reports/v1.1.1/cross-browser.csv), [test sources](https://github.com/pavanchow/siteguard-scorecard/tree/v1.1.1/frontend/tests) and [release report](docs/reports/v1.1.1/RELEASE.md) for sanitized logs, reproduction steps, build hashes and limitations. These checks cover the manual review workflow and do not establish scanner accuracy or guarantee security.
 
 ## From sample to handoff
 

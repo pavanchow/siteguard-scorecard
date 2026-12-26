@@ -128,7 +128,12 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
   assert(await guide.getByLabel('Custom topic').evaluate(el => document.activeElement === el));
   await guide.goto(url + 'testing/');
   await guide.getByText('Coverage limits').waitFor();
-  assert.equal(await guide.locator('section').first().locator('article').count(), 4);
+  const report = guide.locator('section[id="v1.1.1"]');
+  assert.equal(await report.locator('article').count(), 4);
+  assert.equal(await report.locator('.summary').innerText(), '138 cases · 4 environments · 552 / 552 executions passed');
+  assert.deepEqual(await report.locator('strong').allTextContents(), Array(4).fill('138 / 138 passed'));
+  await guide.getByRole('link', { name: 'v1.1.1', exact: true }).click();
+  assert.equal(new URL(guide.url()).hash, '#v1.1.1');
   await accessibility();
   await guide.close();
   t.diagnostic('Skip link, template privacy, topic focus, light history and test dashboard accessibility at 320px');

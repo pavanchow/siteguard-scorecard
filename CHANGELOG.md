@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [v1.1.1](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.1.1) (2026-12-26)
 
 - Match built-in starter topics across independent reviews and translate their display names without changing custom labels.
 - Keep the previous deadline when a date falls outside years 0001 through 9999. Check that a snapshot can be read before reporting a successful save.

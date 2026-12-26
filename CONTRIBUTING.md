@@ -23,7 +23,7 @@ Use the Node and npm versions in the report, check out the release tag and run `
 
 ```sh
 npm run --silent reproduce > build-hashes.txt
-diff -u docs/reports/v1.1.0/build-hashes.txt build-hashes.txt
+diff -u docs/reports/v1.1.1/build-hashes.txt build-hashes.txt
 ```
 
 The command makes two separate static builds with team mode off, an empty Worker URL and UTC, compares every output path and SHA-256 digest, then prints the manifest. CI repeats the two-build check. Compare the manifest with the matching release starting at v1.1.0. Toolchain or platform changes may produce different output. This covers static assets only, excluding container images, source archives and customized deployments.

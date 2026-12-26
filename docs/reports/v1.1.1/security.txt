@@ -1,0 +1,18 @@
+✔ Reject unauthorized read and write · missing (411.911042ms)
+✔ Reject unauthorized read and write · Bearer (3.2745ms)
+✔ Reject unauthorized read and write · Basic (7.423458ms)
+✔ Reject invalid write · broken JSON (2.534334ms)
+✔ Reject invalid write · unexpected field (1.555417ms)
+✔ Reject invalid write · prototype topic (1.185959ms)
+✔ Reject invalid write · oversized body (1.609625ms)
+✔ Reject stale writes and preserve the stored review (8.238917ms)
+✔ Concurrent creation allows exactly one writer (3.464584ms)
+✔ Imported HTML stays literal in fields and print (371.855375ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1138.860417
