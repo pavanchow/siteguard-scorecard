@@ -276,3 +276,40 @@ check('WPT dialog · restore focus after modal blur', async page => {
   }));
   assert(await trigger.evaluate(el => el === document.activeElement));
 });
+
+for (const [language, title] of [['Français', 'Revue manuelle'], ['Português', 'Revisão manual']]) {
+  check('Language · ' + language, async page => {
+    await project(page).fill('Café');
+    await click(page, language);
+    assert.equal(await page.locator('.toolbar .eyebrow').innerText().then(s => s.toLowerCase()), title.toLowerCase());
+    await click(page, 'English');
+    assert.equal(await project(page).inputValue(), 'Café');
+  });
+}
+for (const width of [320, 1024]) check('Light theme · ' + width, async page => {
+  await page.setViewportSize({ width, height: 760 });
+  await click(page, 'Light theme');
+  assert(await page.evaluate(() => getComputedStyle(document.body).backgroundColor === 'rgb(244, 247, 251)' && document.documentElement.scrollWidth <= innerWidth));
+  await click(page, 'Dark theme');
+  assert(await page.evaluate(() => !document.documentElement.classList.contains('light')));
+});
+for (const [starter, count] of [['Core checklist', 6], ['Open-source release', 8], ['Store launch', 8]]) {
+  check('Starter · ' + starter, async page => {
+    await click(page, 'Sample');
+    await click(page, starter);
+    assert.equal(await rows(page).count(), count);
+    await click(page, 'Next unreviewed topic');
+    assert(await page.evaluate(() => document.activeElement.id === 'headers'));
+  });
+}
+for (const count of [0, 3, 6]) check('Trend · ' + count, async page => {
+  const data = review();
+  Object.values(data.items).slice(0, count).forEach(row => row.status = 'Reviewed');
+  await open(page, data);
+  await click(page, 'Local history');
+  await click(page, 'Save snapshot');
+  await page.getByText('Completion trends').click();
+  assert((await page.locator('.trend').innerText()).includes((count / 6 * 100) + '% (' + count + '/6)'));
+  await page.getByLabel('Filter snapshot names').fill('unrelated');
+  assert.equal(await page.locator('.trend').count(), 0);
+});

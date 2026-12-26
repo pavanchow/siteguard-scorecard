@@ -1,5 +1,6 @@
 import FollowUps from './FollowUps';
-import { Spanish, useText } from './language';
+import Guide from './Guide';
+import { Locale, languages, useText, type Language } from './language';
 import Team from './Team';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { History, Comparison, ReportSettings } from './Releases';
@@ -17,15 +18,21 @@ const example: Record<Topic, [string, string]> = {
 };
 
 export default function ReviewBoard() {
-  const [spanish, setSpanish] = useState(false);
-  return <Spanish.Provider value={spanish}>
-    <div lang={spanish ? 'es' : 'en'}>
-      <Board toggle={() => setSpanish(!spanish)} language={spanish ? 'English' : 'Español'} />
+  const [language, setLanguage] = useState<Language>('en');
+  return <Locale.Provider value={language}>
+    <div lang={language}>
+      <Board language={language} change={setLanguage} />
     </div>
-  </Spanish.Provider>;
+  </Locale.Provider>;
 }
 
-function Board({ toggle, language }: { toggle: () => void; language: string }) {
+function Board({ language, change }: { language: Language; change: (value: Language) => void }) {
+  const [light, setLight] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
+  useEffect(() => {
+    document.documentElement.classList.toggle('light', light);
+    document.documentElement.classList.toggle('dark', !light);
+  }, [light]);
   const t = useText();
   const [ready, setReady] = useState(false);
   const [draft, setDraft] = useState<Review | null>(null);
@@ -85,6 +92,7 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
     setRevision(n => n + 1);
     setDraft(next);
     setDirty(false);
+    setDownloaded(false);
     setError('');
     return true;
   }
@@ -117,7 +125,7 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
   function save() {
     if (!draft) return;
     download('siteguard-review.json', serializeReview(draft), 'application/json');
-    setDirty(false);
+    setDownloaded(true);
     setError('');
   }
 
@@ -126,6 +134,7 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
     setError('');
     if (carry && !summarize(next).pending) setCarry(false);
     setDraft(next);
+    setDownloaded(false);
     setDirty(true);
   }
 
@@ -146,6 +155,7 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
     if (!draft || !draft.items[key].label || !window.confirm(t('Remove this topic and its notes?'))) return;
     const items = { ...draft.items };
     delete items[key];
+    document.getElementById('custom-name')?.focus();
     edit({ ...draft, items });
   }
 
@@ -175,10 +185,15 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
 
   return <section className="board" aria-label="SiteGuard review">
         <div className="screen my-9">
-          {ready && <button className="float-right ml-2" onClick={toggle}>{language}</button>}
+          {ready && <div className="actions preferences">
+            {languages.map(([code, name]) => <button key={code} lang={code} aria-pressed={language === code}
+              onClick={() => change(code)}>{name}</button>)}
+            <button onClick={() => setLight(!light)}>{t(light ? 'Dark theme' : 'Light theme')}</button>
+          </div>}
           <p className="text-3xl sm:text-4xl font-semibold tracking-tight mb-3">{t('Website security review')}</p>
           <p className="text-slate-300">{t('Explore the sample or start a blank checklist. Assign owners, record next steps and print a copy.')}</p>
         </div>
+    {ready && <Guide draft={draft} start={review => { if (replace(review) && Object.keys(review.items).length > keys.length) edit(review); }} />}
     <div className="toolbar">
       <div>
         <p className="eyebrow">{t(draft ? 'Manual review' : 'Sample scorecard')}</p>
@@ -194,10 +209,11 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
       </div>}
     </div>
     {ready && import.meta.env.PUBLIC_TEAM_MODE === 'true' && <Team draft={draft} restore={replace} />}
-    {ready && <History draft={draft} restore={replace} compare={compare} saved={() => setDirty(false)} />}
+    {ready && <History draft={draft} restore={replace} compare={compare} saved={() => { setDirty(false); setDownloaded(false); }} />}
     {error && <p className="text-amber-300 mb-4 screen" role="alert">{error}</p>}
     {draft && <div className="screen mb-6">
-      <label>{t('Project or release')}<input ref={project} maxLength={100} value={draft.project} placeholder="Storefront · April release"
+      {dirty && downloaded && <button onClick={() => { setDirty(false); setDownloaded(false); }}>{t('I saved the JSON file')}</button>}
+      <label>{t('Project or release')}<input ref={project} maxLength={100} value={draft.project} placeholder={t('Storefront · April release')}
         onChange={event => edit({ ...draft, project: event.target.value })} /></label>
       <p className="help" role="status">{dirty ? t('Unsaved changes.') + ' ' : ''}{t('Save a snapshot in Local history or download JSON to resume later.')}</p>
     </div>}
@@ -224,7 +240,7 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
           <div className="screen flex flex-col gap-3 mt-5 mx-auto max-w-56">
             <Handoff review={draft} />
             <form className="text-left" onSubmit={e => { e.preventDefault(); addTopic(); }}>
-              <label>{t('Custom topic')}<input maxLength={90} value={custom} onChange={e => setCustom(e.target.value)} /></label>
+              <label>{t('Custom topic')}<input id="custom-name" maxLength={90} value={custom} onChange={e => setCustom(e.target.value)} /></label>
               <button className="mt-2 w-full" disabled={!custom.trim() || Object.keys(draft.items).length >= maxTopics}>{t('Add topic')}</button>
               {Object.keys(draft.items).length >= maxTopics && <p>{t('30 topics maximum')}</p>}
             </form>

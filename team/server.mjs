@@ -18,6 +18,7 @@ for (const file of readdirSync(root, { recursive: true })) {
   if (type) assets.set(base + file, { type, file: join(root, file) });
 }
 assets.set(base, assets.get(base + 'index.html'));
+assets.set(base + 'testing/', assets.get(base + 'testing/index.html'));
 
 const server = createServer(async (req, res) => {
   const path = req.url.split('?')[0];

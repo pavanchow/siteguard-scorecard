@@ -1,3 +1,4 @@
+import Trends from './Trends';
 import { useText } from './language';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { labelFor, serializeReview, summarize, type Review } from './review';
@@ -11,6 +12,7 @@ export function History({ draft, restore, compare, saved }: {
   saved: () => void;
 }) {
   const t = useText();
+  const historyButton = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [entries, setEntries] = useState<Snapshot[]>([]);
   const [message, setMessage] = useState('');
@@ -83,15 +85,16 @@ export function History({ draft, restore, compare, saved }: {
   }
 
   function remove(entry: Snapshot) {
-    if (!window.confirm(t('Delete this local snapshot of ') + (entry.review.project || t('Untitled review')) + '?')) return;
+    if (!window.confirm(t('Delete this local snapshot of ') + (entry.review.project || t('Untitled review')) + ' · ' + new Date(entry.time).toLocaleString() + '?')) return;
     try {
       localStorage.removeItem(entry.key);
       refresh(t('Snapshot deleted.'));
+      historyButton.current?.focus();
     } catch { setMessage(t('Could not delete this snapshot.')); }
   }
 
   return <div className="screen mb-4">
-    <button aria-expanded={open} onClick={() => { refresh(); setOpen(!open); }}>{t('Local history')}</button>
+    <button ref={historyButton} aria-expanded={open} onClick={() => { refresh(); setOpen(!open); }}>{t('Local history')}</button>
     {open && <section className="release-panel" aria-label={t('Local history')}>
       <p className="help">{t('Snapshots include notes in plain text. Anyone using this browser profile or another app on this origin may access them. Keep a JSON backup.')}</p>
       <div className="actions my-3">
@@ -103,13 +106,14 @@ export function History({ draft, restore, compare, saved }: {
       <p className="help">{t('Backups contain all saved snapshots and notes. Unsaved edits stay in this tab.')}</p>
       <p role="status">{message}</p>
       {!entries.length && <p className="help">{t('No saved reviews on this device.')}</p>}
-      {entries.map(entry => <div className="entry" key={entry.key}>
-        <div><strong>{entry.review.project.trim() || t('Untitled review')}</strong>
+      {!!entries.length && <Trends entries={entries} />}
+      {entries.map((entry, index) => <div className="entry" key={entry.key}>
+        <div id={`snapshot-${index}`}><strong>{entry.review.project.trim() || t('Untitled review')}</strong>
           <p className="help">{new Date(entry.time).toLocaleString()}</p></div>
         <div className="actions">
-          <button onClick={() => { if (restore(entry.review)) setOpen(false); }}>{t('Open')}</button>
-          {draft && <button onClick={() => { compare(entry.review); setOpen(false); }}>{t('Compare')}</button>}
-          <button onClick={() => remove(entry)}>{t('Delete')}</button>
+          <button aria-describedby={`snapshot-${index}`} onClick={() => { if (restore(entry.review)) setOpen(false); }}>{t('Open')}</button>
+          {draft && <button aria-describedby={`snapshot-${index}`} onClick={() => { compare(entry.review); setOpen(false); }}>{t('Compare')}</button>}
+          <button aria-describedby={`snapshot-${index}`} onClick={() => remove(entry)}>{t('Delete')}</button>
         </div>
       </div>)}
     </section>}

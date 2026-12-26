@@ -1,0 +1,77 @@
+---
+import { readFileSync, readdirSync } from 'node:fs';
+import '../styles/global.css';
+
+const repo = 'https://github.com/pavanchow/siteguard-scorecard';
+const root = '../docs/reports';
+const runs = [
+  ['desktop-chrome', 'chrome', 'Chrome'],
+  ['desktop-firefox', 'firefox', 'Playwright Firefox'],
+  ['desktop-safari', 'safari', 'Desktop Safari'],
+  ['android-emulated', 'android-emulated', 'Chrome · Pixel 7 emulation'],
+];
+const reports = readdirSync(root).filter(v => /^v\d+\.\d+\.\d+$/.test(v))
+  .sort((a, b) => b.localeCompare(a, 'en', {numeric: true})).map(version => {
+    const rows = runs.map(([file, engine, label]) => {
+      const text = readFileSync(root + '/' + version + '/' + file + '.txt', 'utf8');
+      const match = text.match(new RegExp('^' + engine + ' ([0-9.]+)$', 'm'));
+      if (!match) throw new Error('Missing browser version in ' + file);
+      const summary = text.slice(match.index).match(/^ℹ tests (\d+)\nℹ suites \d+\nℹ pass (\d+)\nℹ fail (\d+)\nℹ cancelled (\d+)\nℹ skipped (\d+)/m);
+      if (!summary) throw new Error('Missing browser summary in ' + file);
+      const [total, passed, failed, cancelled, skipped] = summary.slice(1).map(Number);
+      return { label, file, browser: match[1], total, passed, failed, cancelled, skipped };
+    });
+    return { version, rows };
+  });
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Test results | SiteGuard Scorecard</title>
+  </head>
+  <body>
+    <main>
+      <a href="../">← SiteGuard Scorecard</a>
+      <h1>Test results</h1>
+      <p>Browser checks for the manual review workflow. Each environment runs the same cases. Counts are read from the published logs at build time.</p>
+      <aside>
+        <h2>Coverage limits</h2>
+        <p>Physical Android and iOS devices remain untested. Pixel 7 emulation runs in desktop Chrome. Safari uses keyboard activation, simulated input and print styles. These tests do not verify a physical printer or screen reader.</p>
+        <p>Results describe specific releases. They do not measure scanner accuracy or certify the security of any website.</p>
+      </aside>
+      {reports.map(({version, rows}) => <section>
+        <h2>{version}</h2>
+        <div class="runs">
+          {rows.map(r => <article>
+            <h3>{r.label}</h3>
+            <p>{r.browser}</p>
+            <strong>{r.passed} / {r.total} passed</strong>
+            <p>{r.failed} failed · {r.skipped} skipped · {r.cancelled} cancelled</p>
+            <a href={repo+'/releases/download/'+version+'/'+r.file+'.txt'}>Download {r.label} log</a>
+          </article>)}
+        </div>
+        <nav aria-label={version}>
+          <a href={repo+'/releases/tag/'+version}>Report and checksums</a>
+          <a href={repo+'/blob/'+version+'/docs/reports/'+version+'/cross-browser.csv'}>Case results</a>
+          <a href={repo+'/tree/'+version+'/frontend/tests'}>Test source</a>
+        </nav>
+      </section>)}
+    </main>
+  </body>
+</html>
+<style>
+  main { max-width: 58rem; margin: auto; padding: 2rem 1rem; color: #eaf1ff; }
+  h1 { font-size: clamp(2rem, 6vw, 3.5rem); margin: 1.5rem 0 .5rem; font-weight: 700; }
+  h2 { font-size: 1.4rem; margin-bottom: .6rem; font-weight: 600; }
+  h3 { font-weight: 600; }
+  p { color: #cbd5e1; margin-bottom: .65rem; }
+  aside, section { margin-top: 1.7rem; }
+  aside, article { background: #17263d; border: 1px solid #39516a; padding: 1.2rem; border-radius: .9rem; }
+  aside { border-left: 4px solid #fcd34d; }
+  strong { display: block; font-size: 1.45rem; color: #99f6e4; }
+  a { text-decoration: underline; text-underline-offset: .2em; color: #99f6e4; }
+  .runs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .8rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
+</style>

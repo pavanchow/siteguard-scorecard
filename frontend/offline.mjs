@@ -9,7 +9,7 @@ export default {
     'astro:build:done'({ dir }) {
       const root = fileURLToPath(dir);
       const assets = readdirSync(root, { recursive: true }).filter(file =>
-        file === 'index.html' || /\.(js|css|svg|png|webmanifest|woff2)$/.test(file) && file !== 'sw.js'
+        file.endsWith('index.html') || /\.(js|css|svg|png|webmanifest|woff2)$/.test(file) && file !== 'sw.js'
       ).sort();
       const worker = readFileSync(new URL('./src/sw.js', import.meta.url), 'utf8');
       const hash = createHash('sha256').update(worker);

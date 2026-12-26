@@ -92,6 +92,10 @@ test('static review at the Pages base path', async t => {
   const data = JSON.parse(buffer);
   assert.equal(data.format, 'siteguard-review-v1');
   assert.deepEqual(data.items.headers, { status: 'Follow up', owner: 'Rae', note });
+  page.once('dialog', d => d.dismiss());
+  await click('Sample');
+  assert.equal(await page.getByLabel('Project or release').inputValue(), 'Release 7');
+  await click('I saved the JSON file');
   await click('Sample');
   const open = buffer => page.locator('input[type=file]').setInputFiles({ name: 'review.json', mimeType: 'application/json', buffer });
   await open(buffer);
@@ -180,6 +184,7 @@ test('static review at the Pages base path', async t => {
   await click('Save JSON');
   const saved = await readFile(await (await v2).path());
   assert.equal(JSON.parse(saved).format, 'siteguard-review-v2');
+  await click('I saved the JSON file');
   await click('Sample');
   await open(saved);
   await page.getByLabel('Reason for exclusion').waitFor();

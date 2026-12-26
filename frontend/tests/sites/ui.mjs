@@ -146,12 +146,15 @@ test('SiteGuard manual review alongside ten local demo sites', async t => {
       await button(page, 'Local history').click();
     }
     await button(a, 'Save snapshot').click();
-    const copy = b.getByText(demos[0].name, { exact: true });
+    const copy = b.locator('.release-panel .entry').getByText(demos[0].name, { exact: true });
+    const trend = b.locator('.trend').getByText(demos[0].name, { exact: true });
     await copy.waitFor();
+    assert.equal(await trend.count(), 1);
     assert(await b.getByText('History updated in another tab.').isVisible());
     a.once('dialog', d => d.accept());
     await button(a, 'Delete').click();
     await copy.waitFor({ state: 'detached' });
+    assert.equal(await trend.count(), 0);
     assert.equal(await b.getByLabel('Project or release').inputValue(), demos[1].name);
     assert(await b.getByText(/Unsaved changes/).isVisible());
   });

@@ -22,7 +22,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   url.search = '';
-  const key = url.href === self.registration.scope ? local('index.html') : url.href;
+  const key = url.href.endsWith('/') ? url.href + 'index.html' : url.href;
   if (!urls.has(key)) return;
   event.respondWith(caches.open(name).then(async cache => (await cache.match(key)) || fetch(request)));
 });

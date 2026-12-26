@@ -104,3 +104,38 @@
   .board legend { float: left; padding: 0 10pt 0 0; }
   .board .paper p { clear: both; margin-top: 3pt; }
 }
+
+.skip { position: absolute; left: 1rem; top: -10rem; padding: 1rem; background: #fff; color: #123; z-index: 2; }
+.skip:focus { top: 1rem; }
+.preferences { margin-bottom: 1.4rem; gap: .4rem; }
+.preferences button { padding: .5rem .75rem; }
+.preferences button[aria-pressed=true] { border-color: #5eead4; text-decoration: underline; text-underline-offset: 4px; }
+.preferences button:last-child { margin-left: auto; }
+.guide { padding: 1.25rem; background: #122f3b; border-left: 4px solid #5eead4; border-radius: .6rem; margin: 0 0 1.6rem; }
+.guide h2 { font-size: 1.15rem; font-weight: 650; }
+.guide ol { list-style: decimal; padding-left: 1.4rem; margin-top: .75rem; }
+.guide li { margin-bottom: .35rem; }
+.guide li::marker { font-weight: bold; color: #5eead4; }
+.trend { margin-top: 1rem; font-size: .9rem; }
+.track { background: #334155; border-radius: 1rem; overflow: hidden; height: .6rem; margin: .4rem 0; }
+.track div { background: #5eead4; height: 100%; }
+.board button:disabled { cursor: default; opacity: .65; }
+.board button, .board :is(input:not([hidden]), select, textarea) { border-color: #74889f; }
+@media screen {
+  :root.light { color-scheme: light; }
+  .light body { background: #f4f7fb; color: #12283d; }
+  .light :is(.report, .rows, .release-panel, .board .handoff) { background: white; color: #13273b; border-color: #a3b5c7; }
+  .light .board :is(button, input:not([hidden]), select, textarea) { color: #142b44; background: white; border-color: #667989; }
+  .light .board .primary, .light .board button[aria-pressed=true] { background: #05645e; color: white; }
+  .light .board button:hover { border-color: #006057; box-shadow: 0 0 0 1px #006057; }
+  .light .guide { background: #ddf5f0; border-color: #08776d; }
+  .light .track { background: #d6e2ec; }
+  .light .track div { background: #08776d; }
+  .light :is(.eyebrow, .text-teal-200, .comparison .entry > strong), .light .guide li::marker { color: #006057; }
+  .light :is(.help, .board label, .board details p, .board summary, .text-slate-300, .text-slate-400), .light .board summary::after { color: #384d60; }
+  .light .text-amber-300 { color: #8c3d00; }
+  .light .board :focus-visible { outline-color: #005cb0; }
+  .light .board progress { accent-color: #08776d; }
+  .light .board :is(input,textarea)::placeholder { color: #556477; }
+  .light .board :is(.report-options, .entry, article) { border-color: #a3b5c7; }
+}

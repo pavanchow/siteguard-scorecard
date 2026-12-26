@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## [v1.1.0](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.1.0) (2026-12-26)
+
+- Guide first reviews with starter checklists and reusable JSON templates that reset personal fields.
+- Chart the latest 12 matching snapshots and include text equivalents.
+- Add French, Brazilian Portuguese, light mode and a skip link.
+- Keep unsaved warnings until a snapshot is stored or the user confirms the JSON download.
+- Improve focus after deletion and associate history actions with the snapshot name and time.
+- Publish browser results on a dashboard, run 136 cases per environment and compare two static builds in CI.
 
 - Distinguish duplicate topic names in imported reviews and saved history while retaining both records.
 - Indicate when local changes are newer than the review shared with the team.

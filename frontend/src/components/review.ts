@@ -16,6 +16,24 @@ export const spanishTopics = {
   "Subdomain takeover": "Control de subdominios",
 };
 
+export const frenchTopics = {
+  "Security headers": "En-têtes de sécurité",
+  "Cookie flags": "Attributs des cookies",
+  "Exposed files": "Fichiers exposés",
+  "TLS configuration": "Configuration TLS",
+  "Mixed content": "Contenu mixte",
+  "Subdomain takeover": "Détournement de sous-domaine"
+};
+
+export const portugueseTopics = {
+  "Security headers": "Cabeçalhos de segurança",
+  "Cookie flags": "Atributos de cookies",
+  "Exposed files": "Arquivos expostos",
+  "TLS configuration": "Configuração TLS",
+  "Mixed content": "Conteúdo misto",
+  "Subdomain takeover": "Sequestro de subdomínio"
+};
+
 export type Topic = keyof typeof topics;
 export const keys = Object.keys(topics) as Topic[];
 export const statuses = ['Unreviewed', 'Follow up', 'Reviewed', 'Not applicable'] as const;
@@ -39,7 +57,7 @@ export function normalizeLabel(label: string) {
   return label.trim().replace(/\s+/g, ' ').normalize('NFC').toLowerCase();
 }
 
-const reserved = new Set([...Object.values(topics), ...Object.values(spanishTopics)].map(normalizeLabel));
+const reserved = new Set([topics, spanishTopics, frenchTopics, portugueseTopics].flatMap(group => Object.values(group)).map(normalizeLabel));
 
 export function topicExists(review: Review, label: string) {
   const name = normalizeLabel(label);

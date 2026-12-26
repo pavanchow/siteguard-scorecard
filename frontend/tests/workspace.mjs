@@ -78,6 +78,48 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
   await demo.getByText(/Resolved/).first().waitFor({ timeout: 5000 });
   assert.equal(await demo.getByLabel('Project or release').inputValue(), 'Example · April');
   await demo.close();
+  const guide = await browser.newPage({ viewport: { width: 320, height: 740 } });
+  guide.setDefaultTimeout(6000);
+  await guide.goto(url);
+  await guide.keyboard.press('Tab');
+  assert.equal(await guide.evaluate(() => document.activeElement.textContent), 'Skip to review');
+  await guide.keyboard.press('Enter');
+  await button(guide, 'Light theme');
+  await button(guide, 'Store launch');
+  const checkout = guide.locator('.rows fieldset').nth(6);
+  await checkout.locator('select').selectOption('Follow up');
+  await checkout.getByLabel('Owner').fill('Private owner');
+  await checkout.getByLabel('Due date').fill('2027-02-02');
+  await checkout.locator('textarea').fill('Private text');
+  await guide.getByLabel('Project or release').fill('Private release');
+  const id = await checkout.locator('select').getAttribute('id');
+  const file = guide.waitForEvent('download');
+  await button(guide, 'Download template');
+  const template = JSON.parse(await readFile(await (await file).path(), 'utf8'));
+  assert.equal(template.project, '');
+  assert.deepEqual(template.items[id], { label: 'Checkout', status: 'Unreviewed', note: '', owner: '' });
+  assert.equal(Object.keys(parseReview(JSON.stringify(template)).items).length, 8);
+  await button(guide, 'Local history');
+  await button(guide, 'Save snapshot');
+  await guide.getByText('Completion trends').click();
+  assert.match(await guide.getByRole('button', { name: 'Delete', exact: true }).getAttribute('aria-describedby'), /^snapshot-/);
+  async function accessibility() {
+    await guide.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+    const issues = await guide.evaluate(async () => (await window.axe.run()).violations
+      .filter(v => ['serious', 'critical'].includes(v.impact)).map(v => [v.id, v.nodes[0].target, v.nodes[0].failureSummary]));
+    assert.deepEqual(issues, []);
+    assert(await guide.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  await accessibility();
+  guide.once('dialog', d => d.accept());
+  await checkout.getByRole('button').click();
+  assert(await guide.getByLabel('Custom topic').evaluate(el => document.activeElement === el));
+  await guide.goto(url + 'testing/');
+  await guide.getByText('Coverage limits').waitFor();
+  assert.equal(await guide.locator('section').first().locator('article').count(), 4);
+  await accessibility();
+  await guide.close();
+  t.diagnostic('Skip link, template privacy, topic focus, light history and test dashboard accessibility at 320px');
   const a = await open();
   const b = await open();
   assert.equal((await fetch(url + 'team/demo')).status, 401);

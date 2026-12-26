@@ -4,6 +4,7 @@ COPY package*.json ./
 COPY frontend/package.json frontend/
 COPY scanner/package.json scanner/
 RUN npm ci --workspace frontend
+COPY docs/reports/ docs/reports/
 COPY frontend/ frontend/
 RUN PUBLIC_TEAM_MODE=true ASTRO_TELEMETRY_DISABLED=1 npm run build:frontend
 

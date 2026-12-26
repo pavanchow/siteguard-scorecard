@@ -1,6 +1,6 @@
 {
   "name": "siteguard-scorecard",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Website security scorecards and release reviews",
   "private": true,
   "workspaces": [
@@ -13,6 +13,7 @@
     "build:frontend": "cd frontend && npm run build",
     "deploy:scanner": "cd scanner && npm run deploy",
     "test": "npm test --workspace frontend && npm run test:workspace --workspace frontend && npm run typecheck --workspace scanner && npm test --workspace scanner",
+    "reproduce": "node scripts/reproduce.mjs",
     "coverage": "npm run coverage --workspace scanner && node --experimental-test-coverage --test-coverage-include=frontend/src/components/review.ts --test --test-name-pattern=\"v3 reviews\" frontend/tests/workspace.mjs"
   },
   "engines": {

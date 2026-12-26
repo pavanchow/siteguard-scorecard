@@ -16,18 +16,26 @@
 
 ## Published test evidence
 
-The [v1.0.0 release](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.0.0) includes sanitized logs, case results, checksums and the test source archives. The [report](docs/reports/v1.0.0/RELEASE.md) records tested commits, browser versions, reproduction commands and limitations, including unavailable real iOS and Android coverage. Passing these tests does not guarantee that the application is free of vulnerabilities.
+The [test dashboard](https://pavanchow.github.io/siteguard-scorecard/testing/) compares recorded runs across releases. The [v1.1.0 release](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.1.0) includes sanitized logs, case results, checksums and the test source archives. The [report](docs/reports/v1.1.0/RELEASE.md) records tested commits, browser versions, reproduction commands and limitations, including unavailable real iOS and Android coverage. Passing these tests does not guarantee that the application is free of vulnerabilities.
 
 ## From sample to handoff
 
 1. **Explore the sample.** Expand any of the six topics. The example grade is fictional and the sample works without JavaScript.
 2. **Start a review.** Name the release. Add up to 24 custom topics alongside the six defaults. Every topic starts as *Unreviewed*. Choose *Follow up* to record an owner, optional due date and next step, or *Reviewed* to count a topic towards completion. Choose *Not applicable* to exclude a topic from the total and record why.
-3. **Keep an editable copy.** Choose **Save JSON** before closing the tab. **Open JSON** restores the checklist for the next review.
+3. **Keep an editable copy.** Choose **Save JSON** and verify the download before selecting **I saved the JSON file**. A local snapshot also clears the unsaved warning. **Open JSON** restores the checklist for the next review.
 4. **Share open work.** Choose **Export follow-ups** for a Markdown task list with owners. Review the preview, then copy or download it. Notes are excluded unless selected. Nothing posts to GitHub automatically.
 5. **Share a report.** Choose **Print / PDF** to include every topic and note, even when the sample rows are collapsed.
 6. **Start next release.** Save the current review first. By default, this keeps topics and owners and clears the release name, due dates, statuses and notes. Select **Carry open follow-ups into next release** before confirming to keep pending items, including their dates and notes. They appear as *Still open* in the comparison.
 
 The manual checklist tracks progress. It does not assign a security grade. Editing requires JavaScript but needs no account or backend.
+
+### Reuse a checklist
+
+Choose **Core checklist**, **Store launch** or **Open-source release**. Add or remove custom topics and choose **Download template**. The JSON keeps topic names and IDs, clears the project, owners, dates and notes, and resets every status. Check custom names before sharing. Use **Open JSON** to start a new review from the template. **Next unreviewed topic** moves keyboard focus directly to the next status field.
+
+### Track completion
+
+Choose **Local history → Completion trends** after saving a snapshot. Filter snapshot names by a shared project prefix to compare releases. The chart shows up to 12 matches in chronological order, each with its reviewed and applicable counts and open follow-ups. An entirely excluded review has no completion percentage. The chart uses saved snapshots only.
 
 ### Find the next action
 
@@ -47,7 +55,7 @@ Use **PDF report settings** to enter the organization, author and executive summ
 
 Open the production page online first. Once the app has cached its files, reopen it offline in the same browser profile. Use the browser’s install or Add to Home Screen option where available. Save a snapshot or JSON before closing. Offline caching keeps the app files only. GitHub and team sharing require a connection.
 
-Choose **Español** or **English** on the review board. This changes labels and exports for this session and preserves entered text. Dates become overdue the day after the deadline in the device’s local time. Switching away from *Follow up* removes its date.
+Choose **English**, **Español**, **Français** or **Português** (Brazil) on the review board. Switch between light and dark themes in the same toolbar. This changes labels and exports for this session and preserves entered text. Dates become overdue the day after the deadline in the device’s local time. Switching away from *Follow up* removes its date.
 
 ### Move local history between browsers
 
@@ -65,7 +73,7 @@ By default, drafts stay in memory. **Local history → Save snapshot** stores a 
 
 The reader accepts SiteGuard manual reviews up to 256 KiB. Custom topics or dates use `siteguard-review-v3`. Other reviews use v2 for exclusions and v1 otherwise. Scanner responses use a separate format.
 
-When an older review contains duplicate topic names, SiteGuard adds a number such as `(2)` to the conflicting custom label, shortening it if needed to stay within 90 characters. This also applies to names matching built-in topics in English or Spanish. IDs, notes, owners, dates and statuses stay intact. Saving a new copy includes the adjusted names.
+When an older review contains duplicate topic names, SiteGuard adds a number such as `(2)` to the conflicting custom label, shortening it if needed to stay within 90 characters. This also applies to names matching built-in topics in any of the four board languages. IDs, notes, owners, dates and statuses stay intact. Saving a new copy includes the adjusted names.
 
 ## Run locally
 
@@ -102,6 +110,8 @@ Under **Team workspace**, enter the key and a name of 1–48 lowercase letters, 
 
 The shared key grants read and write access to every workspace. There are no individual accounts or live co-editing. The volume holds the latest copy of each review as plain JSON. Back it up, restrict access, and run only one server process per volume.
 
+See the [contributor guide](CONTRIBUTING.md) for reproducible builds and the [physical device checklist](docs/device-checks.md) for outstanding coverage.
+
 ## Branch workflow
 
 Use `dev` for day-to-day work and target it with pull requests. GitHub Actions runs the test suite on pushes to `dev` and on pull requests to either branch. After checks succeed, promote the tested commit from `dev` to `main` with a fast-forward merge. Pushes to `main` trigger deployment.
@@ -113,6 +123,7 @@ Dependabot opens routine version updates against `dev`. GitHub targets security 
 ```sh
 npm test
 npm run coverage
+npm run reproduce
 node scripts/verify-reports.mjs
 npm audit
 ```
@@ -121,9 +132,9 @@ The test suite uses locally installed Google Chrome via Playwright Core. It chec
 
 The root manifest pins two dependencies of SVGO 4.1.0 to patched versions. Revisit those overrides when upgrading SVGO. Verify the lockfile with a fresh `npm ci` before committing changes.
 
-### 126 browser regression cases
+### 136 browser regression cases
 
-The [browser tests](frontend/tests/matrix.mjs) use a local production build. Chrome and Firefox run in a fresh Playwright context per case. Safari uses Apple’s WebDriver with a fresh frame and cleared test storage per case. Ten cases each cover topic names, date round trips, invalid imports, release comparisons, responsive layouts, queue filters, issue draft links, printed content, snapshots and next-release behavior. Draft links are inspected locally. No issues are posted.
+The [browser tests](frontend/tests/matrix.mjs) use a local production build. Chrome and Firefox run in a fresh Playwright context per case. Safari uses Apple’s WebDriver with a fresh frame and cleared test storage per case. Ten cases each cover topic names, date round trips, invalid imports, release comparisons, responsive layouts, queue filters, issue draft links, printed content, snapshots and next-release behavior. Ten further cases cover starter checklists, language changes, light mode and trend filtering. Draft links are inspected locally. No issues are posted.
 
 An additional 26 cases adapt [Web Platform Tests](frontend/tests/wpt/README.md) for month boundaries, leap years and modal focus restoration. The pinned fixtures are stored locally under their BSD 3-Clause license.
 
@@ -143,7 +154,7 @@ Safari uses keyboard activation, DOM input events, in-memory files and JSON blob
 
 ### Mobile and security checks
 
-Run `npm run test:mobile-emulated --workspace frontend` for all 126 cases using Playwright’s Pixel 7 settings in desktop Chrome, including touch input, device scale and mobile user agent. This runs in CI. It is emulation, and does not establish compatibility with Android Chrome or iOS Safari on a device. The responsive layout cases also deliberately override viewport dimensions.
+Run `npm run test:mobile-emulated --workspace frontend` for all 136 cases using Playwright’s Pixel 7 settings in desktop Chrome, including touch input, device scale and mobile user agent. This runs in CI. It is emulation, and does not establish compatibility with Android Chrome or iOS Safari on a device. The responsive layout cases also deliberately override viewport dimensions.
 
 The workspace command includes [local security regression tests](frontend/tests/security.mjs) for unauthorized reads and writes, invalid and oversized bodies, stale revisions, concurrent writes and imported HTML displayed as text. These exercise a disposable local team server with a temporary key and directory. They are focused checks, not a comprehensive penetration test.
 
