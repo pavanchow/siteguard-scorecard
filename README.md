@@ -1,40 +1,59 @@
 <p align="center">
   <img src="frontend/public/favicon.svg" width="88" height="88" alt="SiteGuard logo">
 </p>
-<h1 align="center">SiteGuard Scorecard</h1>
+<h1 align="center">SiteGuard Scorecard · Sentinel Edition</h1>
+<p align="center">Open-source monitoring for your services and security checklists for your releases.</p>
 <p align="center">
-  Monitor service health, track incidents and manage website security reviews across releases.
-</p>
-<p align="center">
-  <a href="https://pavanchow.github.io/siteguard-scorecard/sentinel/"><strong>Open Sentinel</strong></a> ·
-  <a href="https://pavanchow.github.io/siteguard-scorecard/">Review board</a> ·
-  <a href="https://pavanchow.github.io/siteguard-scorecard/?example=compare">Try a comparison</a> ·
-  <a href="#run-locally">Run locally</a> ·
-  <a href="https://github.com/pavanchow/siteguard-scorecard/issues">Report an issue</a>
+  <a href="https://pavanchow.github.io/siteguard-scorecard/sentinel/"><strong>Try Sentinel</strong></a> ·
+  <a href="https://pavanchow.github.io/siteguard-scorecard/">Open the review board</a> ·
+  <a href="docs/sentinel.md">Set up monitoring</a> ·
+  <a href="https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.4.0">v1.4.0 release</a>
 </p>
 
-## v1.4.0 · Sentinel Edition
+## Start here
 
-[Open the command center](https://pavanchow.github.io/siteguard-scorecard/sentinel/) and select **Checkout** in the fictional portfolio. Compare the failing service with **Orders**, where evidence stopped arriving. Assign an owner and acknowledge the incident. Sentinel keeps it open until a fresh healthy observation confirms recovery.
+| I want to… | Start with | Where it runs |
+| --- | --- | --- |
+| See which services need attention | [Sentinel demo](https://pavanchow.github.io/siteguard-scorecard/sentinel/) with fictional incidents | Browser |
+| Monitor my own services continuously | [Schedule HTTPS checks](docs/sentinel.md#schedule-https-checks) or [import observations](docs/sentinel.md#use-existing-health-observations) | Node 24 on your host or CI runner |
+| Give my team a shared dashboard | [Connect a read-only feed](docs/sentinel.md#optional-self-hosted-feed) | Private team server |
+| Review a release and assign follow-ups | [Manual review board](#manual-review-board) or [sample release comparison](https://pavanchow.github.io/siteguard-scorecard/?example=compare) | Browser, no account required |
 
-- **Service health.** Track availability, response times, maintenance windows, stale data and renewal dates across services. Set a separate response threshold and freshness window per service.
-- **Incident management.** Triage by severity, assign an owner, acknowledge or escalate, and preserve a timeline and postmortem. Repeated failures share an open incident.
-- **Evidence history.** Inspect timestamped observations and their sources. Group services by the latest reported deployment. Availability measures successful samples, with missing intervals excluded.
-- **Automation.** Use the Node 24 CLI to ingest first-party measurements, schedule checks of your own HTTPS health endpoints or emit state changes as JSON lines. The optional private team server can serve a read-only feed.
+## Sentinel command center
 
-**GitHub Pages runs the dashboard only.** It starts with fictional data and supports local JSON import and export. Export changes before closing the tab. Continuous monitoring requires a running CLI or an external scheduler on your infrastructure. The CLI and dashboard use the same rules. No external notifications are sent.
+Open the [fictional portfolio](https://pavanchow.github.io/siteguard-scorecard/sentinel/) and compare **Checkout** with **Orders**. Checkout reported a failure. Orders stopped reporting. Sentinel marks one **Offline** and the other **Missing** so the team can distinguish an outage from a gap in monitoring.
 
-[Set up monitoring and the team feed](docs/sentinel.md) · [Release notes](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.4.0)
+1. Select **Checkout** to inspect response times, the latest deployment and timestamped observations.
+2. Assign an owner and acknowledge the incident. Repeated failures stay on the same timeline.
+3. Under **Record a current observation**, choose **Up** and enter **200** milliseconds. This is below the demo service’s threshold. A fresh healthy observation confirms recovery. Add a postmortem to record what changed.
 
-No tests were run for v1.4.0. The published v1.1.1 results do not cover Sentinel.
+**GitHub Pages hosts the interface.** It never polls service endpoints. Choose **New portfolio** before entering real data, or import a Sentinel JSON file. Export edits before closing the tab. Files include owners, deployment IDs and postmortems. Keep them private.
+
+### Run Sentinel locally
+
+With Node 24 installed, run these commands from the repository root. The CLI requires no dependency installation.
+
+```sh
+node scripts/sentinel.mjs add checkout "Store checkout" 800 10
+node scripts/sentinel.mjs status
+```
+
+This registers a service with an 800 ms response threshold and a 10-minute freshness window. It starts as **Missing** until a measurement arrives. Import `.sentinel/sentinel.json` in the command center to see it.
+
+For continuous monitoring, [configure your own health endpoints](docs/sentinel.md#schedule-https-checks) and run the watcher on a host that stays online. The CLI emits changes as JSON lines. It does not send external notifications. Certificate and domain reminders use dates you supply. Availability is the share of successful observations, excluding gaps.
+
+**Release status.** v1.4.0 shipped without a test run. The [published results](#published-test-evidence-for-v111) cover v1.1.1 only.
 
 ## Manual review board
 
 ![SiteGuard showing a fictional store with four topics passed and two to review](docs/scorecard.png)
 
-### Review workflows
+### Getting started
 
-[SiteGuard v1.3.0](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.3.0) was published without a test run. The [published results](#published-test-evidence-for-v111) cover v1.1.1 only.
+1. Choose **Take a tour** on the sample. Name a practice release, set a status and owner for Security headers, then choose **Use this review** to continue editing. Close the tour to discard the practice entries.
+2. For a separate history, choose **Local project** before starting a review. Enter a case-sensitive name and choose **Create or switch**. Save a snapshot to keep the project in the picker. Existing snapshots stay in **Default**, which opens on reload. Switching closes the current review and prompts before discarding unsaved edits.
+3. Save two snapshots in the same project. Open **Local history → Compare snapshots**, pick a baseline and a second snapshot, and read the changes in reviewed topics, follow-ups and exclusions. Completion changes use percentage points when both snapshots have applicable topics. The open draft stays untouched.
+4. On a phone, use the bottom bar to jump to the release name, focus an unreviewed topic or download the editable JSON.
 
 ### Pick up where you left off
 
@@ -51,13 +70,6 @@ No tests were run for v1.4.0. The published v1.1.1 results do not cover Sentinel
 - Under **Report branding**, save the organization, preparer, title, accent and logo with **Save project branding**. New reviews in the same local project reuse them. **Clear project branding** removes the saved settings. The executive summary stays with the current view. Recovery copies and branding are excluded from history backups and team sharing.
 - In **Take a tour**, keyboard focus moves to the first field of each step and then to the summary heading. Step announcements include the position and topic.
 
-## Getting started
-
-1. Choose **Take a tour** on the sample. Name a practice release, set a status and owner for Security headers, then choose **Use this review** to continue editing. Close the tour to discard the practice entries.
-2. For a separate history, choose **Local project** before starting a review. Enter a case-sensitive name and choose **Create or switch**. Save a snapshot to keep the project in the picker. Existing snapshots stay in **Default**, which opens on reload. Switching closes the current review and prompts before discarding unsaved edits.
-3. Save two snapshots in the same project. Open **Local history → Compare snapshots**, pick a baseline and a second snapshot, and read the changes in reviewed topics, follow-ups and exclusions. Completion changes use percentage points when both snapshots have applicable topics. The open draft stays untouched.
-4. On a phone, use the bottom bar to jump to the release name, focus an unreviewed topic or download the editable JSON.
-
 ### Bring in a review or share a spreadsheet
 
 In **Import preview and CSV**, choose or drop one SiteGuard review JSON file (up to 256 KiB). Check the title and counts before choosing **Open** or, with a draft open, **Compare**. For a history archive, use **Restore history** instead.
@@ -69,14 +81,6 @@ In **Import preview and CSV**, choose or drop one SiteGuard review JSON file (up
 Open **Report branding** to add a report title, an accent stripe and a PNG or JPEG logo up to 2 MiB. Check the preview, then choose **Print / PDF**. Unsaved branding changes reset when switching reviews. JSON, history backups and team reviews omit it.
 
 [Suggest an improvement](https://github.com/pavanchow/siteguard-scorecard/issues/new?template=feature.yml) or [make a first contribution](CONTRIBUTING.md#first-contribution).
-
-## Published test evidence for v1.1.1
-
-[SiteGuard v1.1.1](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.1.1) fixes starter comparisons and translations, protects drafts after snapshot deletion, rejects out-of-range deadlines and disconnects the previous team workspace when switching to another local review.
-
-The [testing dashboard](https://pavanchow.github.io/siteguard-scorecard/testing/#v1.1.1) shows **138 cases across four environments**. All 552 executions passed in the recorded run. The fourth environment uses Pixel 7 emulation in desktop Chrome. Physical Android and iOS remain untested.
-
-Browse the [case results](docs/reports/v1.1.1/cross-browser.csv), [test sources](https://github.com/pavanchow/siteguard-scorecard/tree/v1.1.1/frontend/tests) and [release report](docs/reports/v1.1.1/RELEASE.md) for sanitized logs, reproduction steps, build hashes and limitations. These checks cover the manual review workflow and do not establish scanner accuracy or guarantee security.
 
 ## From sample to handoff
 
@@ -180,6 +184,14 @@ Use `dev` for day-to-day work and target it with pull requests. GitHub Actions r
 
 Dependabot opens routine version updates against `dev`. GitHub targets security updates at the default branch, `main`. Bring those changes into `dev` for testing before release.
 
+## Published test evidence for v1.1.1
+
+[SiteGuard v1.1.1](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.1.1) fixes starter comparisons and translations, protects drafts after snapshot deletion, rejects out-of-range deadlines and disconnects the previous team workspace when switching to another local review.
+
+The [testing dashboard](https://pavanchow.github.io/siteguard-scorecard/testing/#v1.1.1) shows **138 cases across four environments**. All 552 executions passed in the recorded run. The fourth environment uses Pixel 7 emulation in desktop Chrome. Physical Android and iOS remain untested.
+
+Browse the [case results](docs/reports/v1.1.1/cross-browser.csv), [test sources](https://github.com/pavanchow/siteguard-scorecard/tree/v1.1.1/frontend/tests) and [release report](docs/reports/v1.1.1/RELEASE.md) for sanitized logs, reproduction steps, build hashes and limitations. These checks cover the manual review workflow and do not establish scanner accuracy or guarantee security.
+
 ## Tests and dependency checks
 
 ```sh
@@ -243,6 +255,8 @@ Run `npm run test:sites --workspace frontend` to start and stop the sites automa
 - [Worker](scanner/) contains the optional backend and its tests.
 
 ## Build modes
+
+These settings control the review board at the root of the site. Sentinel is available at `/siteguard-scorecard/sentinel/` in all modes.
 
 | Mode | Page behavior |
 | --- | --- |
