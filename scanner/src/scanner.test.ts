@@ -223,6 +223,25 @@ describe('checkTLS', () => {
   });
 });
 
+function isDnsRequest(input: RequestInfo | URL) {
+  const url = new URL(input instanceof Request ? input.url : input);
+  return url.origin === 'https://cloudflare-dns.com' && url.pathname === '/dns-query';
+}
+
+describe('DNS fixture routing', () => {
+  it('matches only the expected HTTPS endpoint', () => {
+    const endpoint = 'https://cloudflare-dns.com/dns-query?name=example.com';
+    expect(isDnsRequest(endpoint)).toBe(true);
+    expect(isDnsRequest(new URL(endpoint))).toBe(true);
+    expect(isDnsRequest(new Request(endpoint))).toBe(true);
+    expect(isDnsRequest('https://example.com/cloudflare-dns.com')).toBe(false);
+    expect(isDnsRequest('https://example.com/?host=cloudflare-dns.com')).toBe(false);
+    expect(isDnsRequest('https://cloudflare-dns.com.example/dns-query')).toBe(false);
+    expect(isDnsRequest('http://cloudflare-dns.com/dns-query')).toBe(false);
+    expect(isDnsRequest('https://cloudflare-dns.com/other')).toBe(false);
+  });
+});
+
 describe('performSecurityScan', () => {
   it('rejects an invalid url', async () => {
     await expect(performSecurityScan('not-a-url')).rejects.toThrow(/Invalid URL/);
@@ -237,8 +256,7 @@ describe('performSecurityScan', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (input: RequestInfo | URL) => {
-        const url = typeof input === 'string' ? input : input.toString();
-        if (url.includes('cloudflare-dns.com')) {
+        if (isDnsRequest(input)) {
           return makeResponse({ body: JSON.stringify({ Status: 0 }) });
         }
         return makeResponse({
