@@ -24,7 +24,7 @@ export const ScannerForm: React.FC<ScannerFormProps> = ({ onScan, isLoading, ini
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError('');
 
