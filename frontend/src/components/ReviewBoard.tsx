@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { blank, keys, parseReview, statuses, topics, type Item, type Review, type Topic } from './review';
+import Handoff from './Handoff';
+import { download } from './download';
+import { blank, keys, nextRelease, parseReview, serializeReview, summarize, statuses, topics, type Item, type Review, type Topic } from './review';
 
 const example: Record<Topic, [string, string]> = {
   headers: ['Review', 'The web team will confirm that the new content policy works with checkout before launch.'],
@@ -46,11 +48,8 @@ export default function ReviewBoard() {
   }
 
   function save() {
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' }));
-    link.download = 'siteguard-review.json';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    if (!draft) return;
+    download('siteguard-review.json', serializeReview(draft), 'application/json');
     setDirty(false);
     setError('');
   }
@@ -65,8 +64,16 @@ export default function ReviewBoard() {
     if (draft) edit({ ...draft, items: { ...draft.items, [key]: { ...draft.items[key], ...changes } } });
   }
 
-  const done = keys.filter(key => draft ? draft.items[key].status === 'Reviewed' : example[key][0] === 'Pass').length;
-  const pending = keys.filter(key => draft ? draft.items[key].status === 'Follow up' : example[key][0] === 'Review').length;
+  function startNext() {
+    if (!draft) return;
+    const message = 'Start a new release with the same owners? This clears the project name, statuses and notes in this tab.';
+    if (!window.confirm(dirty ? message + ' Unsaved changes will be lost.' : message)) return;
+    edit(nextRelease(draft));
+    project.current?.focus();
+  }
+
+  const counts = draft && summarize(draft);
+  const passed = keys.filter(key => example[key][0] === 'Pass').length;
 
   return <section className="board" aria-label="SiteGuard review">
     <div className="toolbar">
@@ -87,16 +94,25 @@ export default function ReviewBoard() {
     {draft && <div className="screen mb-6">
       <label>Project or release<input ref={project} maxLength={100} value={draft.project} placeholder="Storefront · April release"
         onChange={event => edit({ ...draft, project: event.target.value })} /></label>
-      <p className="help" role="status">{dirty ? 'Unsaved changes. ' : ''}Save JSON to resume later. Notes stay in this tab until you download or print them.</p>
+      <p className="help" role="status">{dirty ? 'Unsaved changes. ' : ''}Save JSON to resume later. Nothing is uploaded.</p>
     </div>}
     <div className="report">
-      <aside aria-live="polite">
-        {draft ? <>
-          <p className="eyebrow">Reviewed</p>
-          <p className="text-4xl font-semibold my-3">{done} / {keys.length}</p>
-          <progress value={done} max={keys.length} aria-label="Reviewed topics" />
-          <p>{pending} to follow up · {keys.length - done - pending} unreviewed</p>
-          <p className="help">Self-reported progress. No scan or grade.</p>
+      <aside>
+        {draft && counts ? <>
+          <div aria-live="polite">
+            <p className="eyebrow">Reviewed</p>
+            {counts.applicable ? <>
+              <p className="text-4xl font-semibold my-3">{counts.reviewed} / {counts.applicable}</p>
+              <progress value={counts.reviewed} max={counts.applicable} aria-label="Reviewed topics" />
+            </> : <p className="my-3">No applicable topics</p>}
+            <p>{counts.pending} to follow up · {counts.unreviewed} unreviewed</p>
+            {counts.excluded > 0 && <p>{counts.excluded} not applicable</p>}
+            <p className="help">Self-reported progress. No scan or grade.</p>
+          </div>
+          <div className="screen flex flex-col gap-3 mt-5 mx-auto max-w-56">
+            <Handoff review={draft} />
+            <button onClick={startNext}>Start next release</button>
+          </div>
         </> : <>
           <div className="dial">
             <svg viewBox="0 0 120 120" fill="none" strokeWidth="7" aria-hidden="true">
@@ -106,7 +122,7 @@ export default function ReviewBoard() {
             <p className="text-5xl font-semibold"><span className="sr-only">Grade </span>B</p>
             <p className="text-teal-200 mt-1">86 / 100</p>
           </div>
-          <p>{done} passed · {pending} to review</p>
+          <p>{passed} passed · {keys.length - passed} to review</p>
           <p className="help">Fictional score. No scan was run.</p>
         </>}
       </aside>
@@ -122,9 +138,9 @@ export default function ReviewBoard() {
               </select></label>
               <label>Owner<input maxLength={60} value={item.owner} onChange={e => update(key, { owner: e.target.value })} /></label>
             </div>
-            <label>Notes and next steps<textarea rows={2} maxLength={1000} value={item.note} onChange={e => update(key, { note: e.target.value })} /></label>
+            <label>{item.status === 'Not applicable' ? 'Reason for exclusion' : 'Notes and next steps'}<textarea rows={2} maxLength={1000} value={item.note} onChange={e => update(key, { note: e.target.value })} /></label>
             <div className="paper"><strong>{item.status}</strong> · {item.owner.trim() || 'Unassigned'}
-              <p>{item.note.trim() || 'No notes'}</p></div>
+              <p>{item.note.trim() || (item.status === 'Not applicable' ? 'No reason recorded' : 'No notes')}</p></div>
           </fieldset> : <article key={key}>
             <details>
               <summary>{topics[key]}<span className={status === 'Pass' ? 'pass' : 'review'}>{status}</span></summary>

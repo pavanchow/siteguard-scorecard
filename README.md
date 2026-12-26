@@ -16,15 +16,17 @@
 ## From sample to handoff
 
 1. **Explore the sample.** Expand any of the six topics. The example grade is fictional and the sample works without JavaScript.
-2. **Start a review.** Name the release. Every topic starts as *Unreviewed*. Choose *Follow up* to record an owner and next step, or *Reviewed* to count a topic towards completion.
+2. **Start a review.** Name the release. Every topic starts as *Unreviewed*. Choose *Follow up* to record an owner and next step, or *Reviewed* to count a topic towards completion. Choose *Not applicable* to exclude a topic from the total and record why.
 3. **Keep an editable copy.** Choose **Save JSON** before closing the tab. **Open JSON** restores the checklist for the next review.
-4. **Share a report.** Choose **Print / PDF** to include every topic and note, even when the sample rows are collapsed.
+4. **Share open work.** Choose **Export follow-ups** for a Markdown task list with owners. Review the preview, then copy or download it. Notes are excluded unless selected. Nothing posts to GitHub automatically.
+5. **Share a report.** Choose **Print / PDF** to include every topic and note, even when the sample rows are collapsed.
+6. **Start next release.** Save the current review first. Confirm to reuse owners and clear the release name, statuses and notes.
 
 The manual checklist tracks progress. It does not assign a security grade. Editing requires JavaScript but needs no account or backend.
 
 ### Where the data goes
 
-Manual notes stay in memory. The page does not autosave, upload or sync them. JSON files and printed copies contain the notes in plain text. Review them before sharing. The reader accepts SiteGuard manual reviews (`siteguard-review-v1`, up to 64 KiB). Scanner responses use a separate format.
+Manual notes stay in memory. The page does not autosave, upload or sync them. JSON files and printed copies include notes in plain text. Copied or downloaded Markdown can also include follow-up notes. Review them before sharing. The reader accepts SiteGuard manual reviews (up to 64 KiB, v1 and v2). Reviews with exclusions use `siteguard-review-v2`. All other reviews save in the original `siteguard-review-v1` format. Scanner responses use a separate format.
 
 ## Run locally
 

@@ -3,7 +3,7 @@
 .toolbar { justify-content: space-between; margin-bottom: 1.25rem; }
 .toolbar, .actions { flex-wrap: wrap; }
 .eyebrow { color: #5eead4; text-transform: uppercase; letter-spacing: .14em; font-size: .75rem; font-weight: 700; }
-.board button, .board :is(input:not([hidden]), select, textarea) {
+.board button, .board :is(input:not([hidden], [type=checkbox]), select, textarea) {
   background: #101b30;
   border: 1px solid #475569;
   padding: .65rem .9rem;
@@ -16,7 +16,7 @@
 .board .primary:hover { background: #99f6e4; }
 .board :focus-visible { outline: 3px solid #7dd3fc; outline-offset: 2px; }
 .board label { display: block; font-size: .825rem; color: #cbd5e1; margin-top: .6rem; }
-.board :is(input:not([hidden]), select, textarea) { width: 100%; display: block; color: white; margin-top: .3rem; }
+.board :is(input:not([hidden], [type=checkbox]), select, textarea) { width: 100%; display: block; color: white; margin-top: .3rem; }
 .report { display: grid; grid-template-columns: 34% minmax(0,1fr); border: 1px solid #334155; border-radius: 1.2rem; background: #152137; }
 .report aside { align-self: start; padding: 2.5rem .75rem; text-align: center; }
 .board progress { display: block; width: 80%; margin: 1rem auto; accent-color: #5eead4; }
@@ -36,13 +36,27 @@
 .board fieldset { min-width: 0; padding: 0 0 1.2rem; margin-top: .8rem; }
 .board legend { font-weight: 600; font-size: 1.1rem; }
 .paper { display: none; }
+.board .handoff {
+  width: min(36rem, 94vw);
+  margin: auto;
+  border: 1px solid #475569;
+  border-radius: 1rem;
+  padding: clamp(1rem, 4vw, 1.6rem);
+  background: #152137;
+  color: white;
+  text-align: left;
+}
+.handoff::backdrop { background: rgb(2 6 23 / 75%); }
+.board .handoff label { display: flex; margin: 1rem 0; }
+.handoff input { accent-color: #5eead4; }
+.board button { cursor: pointer; }
 @media (max-width: 720px) {
   .report { grid-template-columns: minmax(0,1fr); }
   .report aside { padding: 1.25rem .5rem; }
   .dial { width: 8rem; height: 8rem; margin-bottom: .5rem; }
   .rows { padding: .4rem 1rem; }
   .board button { padding: .65rem .7rem; }
-  .board :is(input:not([hidden]), select, textarea) { font-size: 1rem; }
+  .board :is(input:not([hidden], [type=checkbox]), select, textarea) { font-size: 1rem; }
 }
 @media print {
   :root { color-scheme: light; }
@@ -51,7 +65,7 @@
   .paper { display: block; white-space: pre-wrap; }
   .toolbar { margin: 1rem 0; }
   .report, .rows, .report aside, .dial { display: block; width: auto; height: auto; margin: 0; padding: 0; border: 0; text-align: left; }
-  .dial p, .report aside > p { display: inline; margin-right: .6rem; font-size: 10pt; }
+  .dial p, .report aside > p, .report aside > div[aria-live] > p { display: inline; margin-right: .6rem; font-size: 10pt; }
   .report aside { margin-bottom: 1rem; }
   .rows article, .board fieldset { break-inside: avoid; padding: .65rem 0; font-size: 10pt; }
   .board legend { font-size: 11pt; }
