@@ -65,7 +65,15 @@ test('static review at the Pages base path', async t => {
 
   const page = await load(1280);
   const click = name => page.getByRole('button', { name, exact: true }).click();
-  await click('Start a review');
+  const keptFocus = await page.getByRole('button', { name: 'Start a review' }).evaluate(async button => {
+    button.click();
+    await Promise.resolve();
+    const topic = document.querySelector('aside form input');
+    topic.focus();
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    return document.activeElement === topic;
+  });
+  assert(keptFocus, 'Starting a review must not steal focus on the next frame');
   assert.equal(await page.getByText('Team workspace', { exact: true }).count(), 0);
   await page.setViewportSize({ width: 320, height: 920 });
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -92,6 +100,25 @@ test('static review at the Pages base path', async t => {
   assert.equal(await page.getByLabel('Owner', { exact: true }).first().inputValue(), 'Rae');
   assert.equal(await page.locator('select').last().inputValue(), 'Reviewed');
   t.diagnostic('320px: blank review, progress and JSON round trip');
+
+  await page.evaluate(() => {
+    const read = File.prototype.text;
+    File.prototype.text = async function () {
+      File.prototype.text = read;
+      const text = await read.call(this);
+      await new Promise(resolve => { window.finishRead = resolve; });
+      return text;
+    };
+  });
+  await open(buffer);
+  await page.waitForFunction(() => typeof window.finishRead === 'function');
+  await page.getByLabel('Project or release').fill('Edited while opening');
+  await page.evaluate(() => {
+    window.finishRead();
+    return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  });
+  assert.equal(await page.getByLabel('Project or release').inputValue(), 'Edited while opening');
+  t.diagnostic('Stale file read cannot replace newer edits');
 
   await page.getByLabel('Project or release').fill('Changed');
   page.once('dialog', dialog => dialog.dismiss());

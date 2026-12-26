@@ -13,6 +13,7 @@ export const statuses = ['Unreviewed', 'Follow up', 'Reviewed', 'Not applicable'
 export type Item = { status: typeof statuses[number]; owner: string; note: string; due?: string; label?: string };
 export type Review = { project: string; items: Record<string, Item> };
 
+const customId = /^custom-[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 export const maxTopics = 30;
 export const maxBytes = 256 * 1024;
 
@@ -52,7 +53,7 @@ export function parseReview(text: string): Review {
   if (!extended && data.format !== 'siteguard-review-v1' && data.format !== 'siteguard-review-v2') throw new Error('Invalid format');
   const names = Object.keys(data.items ?? {});
   const extra = names.filter(key => !keys.includes(key as Topic));
-  if (names.length > maxTopics || extra.some(key => !extended || !/^custom-[a-f0-9-]{36}$/.test(key))
+  if (names.length > maxTopics || extra.some(key => !extended || !customId.test(key))
     || !fields(data.items, [...keys, ...extra])) throw new Error('Invalid topics');
   const review = blank();
   review.project = data.project;
@@ -74,7 +75,7 @@ export function parseReview(text: string): Review {
     }
     if (dated) {
       if (status !== 'Follow up' || !line(row.due, 10) || !/^\d{4}-\d{2}-\d{2}$/.test(row.due)
-        || new Date(row.due).toISOString().slice(0, 10) !== row.due) throw new Error('Invalid date');
+        || row.due.startsWith('0000-') || new Date(row.due).toISOString().slice(0, 10) !== row.due) throw new Error('Invalid date');
       item.due = row.due;
     }
     review.items[key] = item;

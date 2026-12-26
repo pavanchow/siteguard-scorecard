@@ -1,11 +1,11 @@
 import FollowUps from './FollowUps';
-import { Spanish, useText } from './language';
+import { Spanish, spanishText, useText } from './language';
 import Team from './Team';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { History, Comparison, ReportSettings } from './Releases';
 import Handoff from './Handoff';
 import { download } from './download';
-import { today, overdue, maxBytes, maxTopics, labelFor, blank, keys, nextRelease, parseReview, serializeReview, summarize, statuses, topics, type Item, type Review, type Topic } from './review';
+import { today, overdue, maxBytes, maxTopics, blank, keys, nextRelease, parseReview, serializeReview, summarize, statuses, topics, type Item, type Review, type Topic } from './review';
 
 const example: Record<Topic, [string, string]> = {
   headers: ['Review', 'The web team will confirm that the new content policy works with checkout before launch.'],
@@ -15,6 +15,10 @@ const example: Record<Topic, [string, string]> = {
   mixed: ['Pass', 'Images, scripts and styles on the example page load over HTTPS.'],
   domains: ['Pass', 'The operations team confirmed ownership of the storefront’s connected services.'],
 };
+
+function topicName(label: string) {
+  return label.trim().replace(/\s+/g, ' ').normalize('NFC').toLowerCase();
+}
 
 export default function ReviewBoard() {
   const [spanish, setSpanish] = useState(false);
@@ -32,6 +36,7 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
   const [baseline, setBaseline] = useState<Review | null>(null);
   const [revision, setRevision] = useState(0);
   const comparing = useRef(false);
+  const readVersion = useRef(0);
   const [carry, setCarry] = useState(false);
   const [omitNotes, setOmitNotes] = useState(false);
   const [custom, setCustom] = useState('');
@@ -44,6 +49,15 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
   const [error, setError] = useState('');
   const project = useRef<HTMLInputElement>(null);
   const file = useRef<HTMLInputElement>(null);
+  const newTopic = useRef('');
+  useLayoutEffect(() => {
+    if (revision) project.current?.focus();
+  }, [revision]);
+  useLayoutEffect(() => {
+    if (!newTopic.current) return;
+    document.getElementById(newTopic.current)?.focus();
+    newTopic.current = '';
+  }, [draft]);
   useEffect(() => {
     setReady(true);
     if (new URLSearchParams(location.search).get('example') !== 'compare') return;
@@ -67,6 +81,7 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
 
   function replace(next: Review | null) {
     if (dirty && !window.confirm(t('Discard the unsaved changes in this review?'))) return false;
+    readVersion.current++;
     setBaseline(null);
     setCustom('');
     setCarry(false);
@@ -75,7 +90,6 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
     setDraft(next);
     setDirty(false);
     setError('');
-    requestAnimationFrame(() => project.current?.focus());
     return true;
   }
 
@@ -83,15 +97,25 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
     const selected = input.files?.[0];
     input.value = '';
     if (!selected) return;
+    const version = ++readVersion.current;
     try {
       if (selected.size > maxBytes) throw new Error('File too large');
       const useAsBaseline = comparing.current;
-      const review = parseReview(await selected.text());
+      const text = await selected.text();
+      if (version !== readVersion.current) return;
+      const review = parseReview(text);
       if (useAsBaseline) { setBaseline(review); setError(''); }
       else replace(review);
     } catch {
+      if (version !== readVersion.current) return;
       setError(t('Could not open this file. Choose a SiteGuard review JSON file up to 256 KiB. Your current view is unchanged.'));
     }
+  }
+
+  function compare(review: Review | null) {
+    readVersion.current++;
+    setBaseline(review);
+    setError('');
   }
 
   function save() {
@@ -102,6 +126,7 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
   }
 
   function edit(next: Review) {
+    readVersion.current++;
     setError('');
     if (carry && !summarize(next).pending) setCarry(false);
     setDraft(next);
@@ -111,14 +136,16 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
   function addTopic() {
     const label = custom.trim();
     if (!draft || !label || Object.keys(draft.items).length >= maxTopics) return;
-    if (Object.keys(draft.items).some(k => labelFor(draft, k).toLowerCase() === label.toLowerCase())) {
+    const name = topicName(label);
+    const reserved = keys.some(k => topicName(topics[k]) === name || topicName(spanishText(topics[k])) === name);
+    if (reserved || Object.values(draft.items).some(item => item.label && topicName(item.label) === name)) {
       setError(t('Choose a different topic name.'));
       return;
     }
     const key = 'custom-' + crypto.randomUUID();
     edit({ ...draft, items: { ...draft.items, [key]: { label, status: 'Unreviewed', owner: '', note: '' } } });
     setCustom('');
-    requestAnimationFrame(() => document.getElementById(key)?.focus());
+    newTopic.current = key;
   }
 
   function removeTopic(key: string) {
@@ -146,7 +173,6 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
     setOmitNotes(false);
     setRevision(n => n + 1);
     edit(nextRelease(draft, keep));
-    project.current?.focus();
   }
 
   const late = draft ? Object.values(draft.items).filter(item => overdue(item, date)).length : 0;
@@ -174,7 +200,7 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
       </div>}
     </div>
     {ready && import.meta.env.PUBLIC_TEAM_MODE === 'true' && <Team draft={draft} restore={replace} />}
-    {ready && <History draft={draft} restore={replace} compare={setBaseline} saved={() => setDirty(false)} />}
+    {ready && <History draft={draft} restore={replace} compare={compare} saved={() => setDirty(false)} />}
     {error && <p className="text-amber-300 mb-4 screen" role="alert">{error}</p>}
     {draft && <div className="screen mb-6">
       <label>{t('Project or release')}<input ref={project} maxLength={100} value={draft.project} placeholder="Storefront · April release"
@@ -185,7 +211,7 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
       <div className="screen mb-2"><button onClick={() => { comparing.current = true; file.current?.click(); }}>{t('Compare JSON')}</button></div>
       <ReportSettings key={revision} draft={draft} omitNotes={omitNotes} setOmitNotes={setOmitNotes} />
       <FollowUps key={'queue-' + revision} draft={draft} date={date} />
-      {baseline && <Comparison before={baseline} after={draft} close={() => setBaseline(null)} />}
+      {baseline && <Comparison before={baseline} after={draft} close={() => compare(null)} />}
     </>}
     <div className="report">
       <aside>

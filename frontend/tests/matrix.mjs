@@ -1,0 +1,257 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { after, before, test } from 'node:test';
+import { preview } from 'astro';
+import { chromium } from 'playwright-core';
+
+let server, browser;
+before(async () => {
+  server = await preview({ outDir: './node_modules/.matrix-dist', logLevel: 'silent', server: { host: '127.0.0.1', port: 0 } });
+  browser = await chromium.launch({ channel: 'chrome' });
+});
+after(async () => {
+  await browser?.close();
+  await server?.stop();
+});
+
+function check(name, run) {
+  test(name, async t => {
+    const page = await browser.newPage({ serviceWorkers: 'block' });
+    t.after(() => page.context().close());
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    page.setDefaultTimeout(5000);
+    await page.goto('http://127.0.0.1:' + server.port + '/siteguard-scorecard/');
+    await click(page, 'Start a review');
+    await run(page);
+    assert.deepEqual(errors, []);
+  });
+}
+
+const click = (page, name) => page.getByRole('button', { name, exact: true }).click();
+const project = page => page.getByLabel('Project or release');
+const rows = page => page.locator('.rows fieldset');
+const custom = 'custom-a886bcd7-e355-48b7-b584-c33c5729a234';
+const item = (status = 'Unreviewed', owner = '', note = '') => ({ status, owner, note });
+function review() {
+  return { format: 'siteguard-review-v3', project: 'April', items: {
+    headers: item(), cookies: item(), files: item(), tls: item(), mixed: item(), domains: item(),
+  } };
+}
+
+async function upload(page, data, action = 'Open JSON') {
+  const chooser = page.waitForEvent('filechooser');
+  await click(page, action);
+  await (await chooser).setFiles({ name: 'review.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
+}
+async function open(page, data) {
+  await upload(page, data);
+  await page.getByRole('heading', { name: data.project, exact: true }).waitFor();
+}
+async function save(page) {
+  const downloaded = page.waitForEvent('download');
+  await click(page, 'Save JSON');
+  return JSON.parse(await readFile(await (await downloaded).path(), 'utf8'));
+}
+
+for (const [locale, label, prior] of [
+  ['en', 'security HEADERS'], ['en', ' Cookie flags '], ['en', 'TLS configuration'],
+  ['es', 'Cabeceras de seguridad'], ['es', 'CONFIGURACIÓN TLS'], ['es', 'Contenido mixto'],
+  ['en', 'copy', 'Copy'], ['en', 'Cafe\u0301', 'Café'], ['es', '  DISEÑO ', 'Diseño'], ['es', 'Review   UI', 'Review UI'],
+]) check('Duplicate topics · ' + label, async page => {
+  const add = async value => {
+    await page.getByLabel(locale === 'es' ? 'Tema personalizado' : 'Custom topic').fill(value);
+    await click(page, locale === 'es' ? 'Añadir tema' : 'Add topic');
+  };
+  if (locale === 'es') await click(page, 'Español');
+  if (prior) await add(prior);
+  await add(label);
+  assert.equal(await rows(page).count(), prior ? 7 : 6);
+  assert(await page.getByRole('alert').isVisible());
+});
+
+for (const date of ['0001-01-01', '0099-12-31', '1600-02-29', '1900-02-28', '2000-02-29',
+  '2024-02-29', '2026-12-31', '2038-01-19', '2400-02-29', '9999-12-31']) {
+  check('Date round trip · ' + date, async page => {
+    const data = review();
+    data.items.headers = { ...item('Follow up'), due: date };
+    await open(page, data);
+    assert.equal(await page.locator('input[type=date]').inputValue(), date);
+    assert.deepEqual(await save(page), data);
+  });
+}
+
+for (const [name, change] of [
+  ['year zero', d => d.items.headers.due = '0000-01-01'],
+  ['non-leap year', d => d.items.headers.due = '1900-02-29'],
+  ['April 31', d => d.items.headers.due = '2026-04-31'],
+  ['date without follow-up', d => d.items.headers.status = 'Reviewed'],
+  ['oversized project', d => d.project = 'A'.repeat(101)],
+  ['multi-line owner', d => d.items.headers.owner = 'A\nB'],
+  ['missing topic', d => delete d.items.files],
+  ['unknown version', d => d.format = 'siteguard-review-v4'],
+  ['malformed custom ID', d => d.items['custom-' + '-'.repeat(36)] = { ...item(), label: 'New' }],
+  ['blank custom label', d => d.items[custom] = { ...item(), label: '  ' }],
+]) check('Invalid import · ' + name, async page => {
+  const data = review();
+  data.items.headers = { ...item('Follow up'), due: '2026-02-01' };
+  change(data);
+  await upload(page, data);
+  await page.locator('[role=alert],.toolbar h2:not(:text("Untitled review"))').first().waitFor();
+  assert.equal(await project(page).inputValue(), '');
+  assert(await page.getByRole('alert').isVisible());
+});
+
+for (const [name, from, to] of [
+  ['Resolved', 'Follow up', 'Reviewed'], ['Reopened', 'Reviewed', 'Follow up'],
+  ['Excluded', 'Reviewed', 'Not applicable'], ['Reset', 'Not applicable', 'Unreviewed'],
+  ['New follow-up', 'Unreviewed', 'Follow up'], ['Still open', 'Follow up', 'Follow up'],
+  ['Added', null, 'Reviewed'], ['Removed', 'Reviewed', null],
+  ['Edited', 'Reviewed', 'Reviewed'], ['Changed', 'Not applicable', 'Reviewed'],
+]) check('Compare · ' + name, async page => {
+  const before = review(), after = review();
+  before.project = 'March';
+  if (from) before.items[custom] = { ...item(from), label: 'Copy' };
+  if (to) after.items[custom] = { ...item(to), label: name === 'Edited' ? 'Editorial' : 'Copy' };
+  await open(page, after);
+  await upload(page, before, 'Compare JSON');
+  const diff = page.locator('.comparison');
+  await diff.waitFor();
+  assert(await diff.getByText(name, { exact: true }).isVisible(), await diff.innerText());
+  if (name === 'Edited') assert.match(await diff.innerText(), /Copy.*Editorial/s);
+});
+
+for (const [width, height] of [[320,568],[360,740],[375,667],[390,844],[412,915],[640,360],[720,480],[721,540],[768,1024],[1280,720]]) {
+  check('Layout · ' + width + 'x' + height, async page => {
+    await page.setViewportSize({ width, height });
+    const data = review();
+    data.project = 'W'.repeat(100);
+    data.items[custom] = { ...item('Follow up', 'W'.repeat(60)), label: 'W'.repeat(90), due: '2027-01-01' };
+    await open(page, data);
+    await page.getByText('Follow-up queue (1)').click();
+    await click(page, 'Español');
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.locator('.rows fieldset').last().locator('select').focus();
+    assert(await page.evaluate(() => document.activeElement.getBoundingClientRect().bottom <= innerHeight));
+  });
+}
+
+for (const [query, expected] of [
+  ['rae', 2], ['  SAM ', 1], ['cookies', 0], ['cookie', 1], ['headers', 1],
+  ['コピー', 1], ['Design', 1], ['Élodie', 1], ['nobody', 0], ['', 4],
+]) check('Queue · ' + JSON.stringify(query), async page => {
+  const data = review();
+  data.items.headers = item('Follow up', 'Rae');
+  data.items.cookies = item('Follow up', 'Sam');
+  data.items.mixed = item('Follow up', 'Élodie');
+  data.items[custom] = { ...item('Follow up', 'Rae'), label: 'Design コピー' };
+  data.items.tls = item('Reviewed', 'Rae');
+  await open(page, data);
+  await page.getByText('Follow-up queue (4)').click();
+  await page.getByLabel('Find by topic or owner').fill(query);
+  assert.equal(await page.getByRole('button', { name: /Go to topic/ }).count(), expected);
+  assert.equal(await rows(page).count(), 7);
+});
+
+for (const text of ['R&D', 'Mañana', '新着', '🔥', 'C#', 'v1.0 + v2.0', '100%', 'Q?A', 'Sam / Alex', 'Café ☕']) {
+  check('Draft link · ' + text, async page => {
+    await project(page).fill(text);
+    const row = rows(page).first();
+    await row.locator('select').selectOption('Follow up');
+    await row.locator('textarea').fill('Confidential ' + text);
+    await click(page, 'Export follow-ups (1)');
+    await page.getByLabel('GitHub repository').fill('example/demo');
+    const url = new URL(await page.getByText('Open GitHub issue draft').getAttribute('href'));
+    assert.equal(url.searchParams.get('title'), 'Follow-ups for ' + text);
+    assert.doesNotMatch(url.searchParams.get('body'), /Confidential/);
+    assert.equal(url.hash, '');
+    assert.deepEqual([...url.searchParams.keys()], ['title', 'body']);
+  });
+}
+
+for (const [index, count] of [0,1,2,3,5,6,10,12,23,24].entries()) {
+  check('Print · ' + (count + 6) + ' topics', async page => {
+    const data = review();
+    for (let i = 0; i < count; i++) {
+      data.items[custom.slice(0, -2) + String(i).padStart(2, '0')] = { ...item('Follow up', 'Sam', 'Private task'), label: 'Task ' + i };
+    }
+    data.items.headers = item('Not applicable', 'Rae', 'Private reason');
+    await open(page, data);
+    await page.getByText('PDF report settings').click();
+    await page.getByLabel('Executive summary').fill('Public overview');
+    if (index % 2) await page.getByLabel('Omit topic notes and exclusion reasons').check();
+    await page.emulateMedia({ media: 'print' });
+    assert.equal(await page.locator('fieldset .paper:visible').count(), count + 6);
+    const body = await page.locator('body').innerText();
+    assert(body.includes('Public overview'));
+    assert.equal(body.includes('Private'), index % 2 === 0);
+  });
+}
+
+for (const [index, length] of [1,2,3,9,59,60,89,90,99,100].entries()) {
+  check('Snapshot · project length ' + length, async page => {
+    const name = 'A'.repeat(length);
+    await project(page).fill(name);
+    await rows(page).nth(index % 6).locator('textarea').fill('N'.repeat(1000));
+    await click(page, 'Local history');
+    await click(page, 'Save snapshot');
+    await page.reload();
+    await click(page, 'Local history');
+    await click(page, 'Open');
+    assert.equal(await project(page).inputValue(), name);
+    assert.equal(await rows(page).nth(index % 6).locator('textarea').inputValue(), 'N'.repeat(1000));
+  });
+}
+
+for (const [index, status] of ['Reviewed','Not applicable','Unreviewed','Follow up','Reviewed'].entries()) {
+  for (const carry of [false,true]) check('Next release · ' + index + ' ' + status + ' carry=' + carry, async page => {
+    const data = review();
+    data.items.headers = { ...item('Follow up','Rae','Pending'), due: '2028-02-29' };
+    data.items[custom] = { ...item(status,'Sam','Current'), label: 'Custom' };
+    if (index === 4) data.items[custom].owner = '';
+    await open(page, data);
+    if (carry) await page.getByLabel('Carry open follow-ups into next release').check();
+    page.once('dialog', d => d.accept());
+    await click(page, 'Start next release');
+    const next = await save(page);
+    assert.equal(next.project, '');
+    assert.deepEqual(next.items.headers, carry ? data.items.headers : item('Unreviewed','Rae'));
+    assert.deepEqual(next.items[custom], carry && status === 'Follow up' ? data.items[custom] :
+      { ...item('Unreviewed', data.items[custom].owner), label: 'Custom' });
+  });
+}
+
+const dates = JSON.parse(await readFile(new URL('./wpt/dates.json', import.meta.url), 'utf8'));
+for (const [value, expected] of dates) check('WPT date · ' + value, async page => {
+  const data = review();
+  data.items.headers = { ...item('Follow up'), due: value };
+  await upload(page, data);
+  if (expected) {
+    await page.getByRole('heading', { name: 'April' }).waitFor();
+  } else {
+    await page.getByRole('alert').waitFor();
+    assert.equal(await project(page).inputValue(), '');
+    await rows(page).first().locator('select').selectOption('Follow up');
+  }
+  const field = page.locator('input[type=date]');
+  assert.equal(await field.inputValue(), expected);
+  assert.equal(await field.evaluate((el, date) => {
+    el.value = date;
+    return el.value;
+  }, value), expected);
+});
+
+check('WPT dialog · restore focus after modal blur', async page => {
+  const trigger = page.getByRole('button', { name: 'Export follow-ups (0)' });
+  await trigger.focus();
+  await trigger.press('Enter');
+  const modal = page.getByRole('dialog');
+  await modal.waitFor();
+  assert(await modal.evaluate(el => {
+    document.activeElement.blur();
+    const blurred = document.activeElement === document.body;
+    el.close();
+    return blurred;
+  }));
+  assert(await trigger.evaluate(el => el === document.activeElement));
+});

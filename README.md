@@ -109,6 +109,14 @@ The test suite uses locally installed Google Chrome via Playwright Core. It chec
 
 The root manifest pins two dependencies of SVGO 4.1.0 to patched versions. Revisit those overrides when upgrading SVGO. Verify the lockfile with a fresh `npm ci` before committing changes.
 
+### 126 browser regression cases
+
+Run `npm run test:matrix --workspace frontend` for the [Chrome test suite](frontend/tests/matrix.mjs). It uses a local production build and a fresh browser context per case. Ten cases each cover topic names, date round trips, invalid imports, release comparisons, responsive layouts, queue filters, issue draft links, printed content, snapshots and next-release behavior. Draft links are inspected locally. No issues are posted.
+
+An additional 26 cases adapt [Web Platform Tests](frontend/tests/wpt/README.md) for month boundaries, leap years and modal focus restoration. The pinned fixtures are stored locally under their BSD 3-Clause license.
+
+The full `npm test` command also checks that a delayed JSON import cannot overwrite newer edits and that opening a review leaves focus in the field the user selects.
+
 ### Ten local demo sites
 
 Run `npm run demo:sites --workspace frontend` to print ten local URLs. Each site runs on its own loopback port until Ctrl+C. In another terminal, use `npm run dev:frontend` to open SiteGuard alongside them. All ads and stories are fictional. The demos use no external assets.

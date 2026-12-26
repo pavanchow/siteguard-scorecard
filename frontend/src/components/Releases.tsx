@@ -129,7 +129,7 @@ export function Comparison({ before, after, close }: { before: Review; after: Re
     const current = after.items[key];
     const from = previous?.status ?? 'Absent';
     const to = current?.status ?? 'Absent';
-    if (from === to && previous.due === current.due && previous.note === current.note && previous.owner === current.owner && to !== 'Follow up') return [];
+    if (from === to && previous.label === current.label && previous.due === current.due && previous.note === current.note && previous.owner === current.owner && to !== 'Follow up') return [];
     let change = from === to ? 'Edited' : 'Changed';
     if (to === 'Follow up') change = from === 'Follow up' ? 'Still open' : from === 'Reviewed' ? 'Reopened' : 'New follow-up';
     if (from === 'Follow up' && to === 'Reviewed') change = 'Resolved';
@@ -150,7 +150,8 @@ export function Comparison({ before, after, close }: { before: Review; after: Re
     </div>
     {changes.length === 0 && <p>{t('No changes or open follow-ups.')}</p>}
     {changes.map(({key, from, to, change, previous, current}) => <div key={key} className="entry">
-      <div><strong>{current?.label ?? previous?.label ?? t(labelFor(current ? after : before, key))}</strong> · {from === to ? t(to) : t(from) + ' → ' + t(to)}
+      <div><strong>{previous?.label && current?.label && previous.label !== current.label && previous.label + ' → '}
+        {current?.label ?? previous?.label ?? t(labelFor(current ? after : before, key))}</strong> · {from === to ? t(to) : t(from) + ' → ' + t(to)}
         {previous && current && previous.owner !== current.owner && <p>{t('Owner ·')} {previous.owner || t('Unassigned')} → {current.owner || t('Unassigned')}</p>}
         {previous && current && previous.due !== current.due && <p>{t('Due ·')} {previous.due || '—'} → {current.due || '—'}</p>}
         {previous && current && previous.note !== current.note && <p>{t('Notes changed')}</p>}

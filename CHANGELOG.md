@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Keep newer edits when an earlier JSON file finishes loading.
+- Show the old and new names of a renamed custom topic in release comparisons.
+- Catch duplicate topic names across English and Spanish, including equivalent Unicode spellings and repeated spaces.
+- Reject year-zero due dates and malformed custom topic IDs on import.
+- Keep focus in the selected field when a review opens or a topic is added.
+- Run 126 isolated Chrome cases, including 26 adapted from Web Platform Tests.
+
 - Refresh open local history lists when another tab saves, restores or deletes snapshots. Each tab keeps its own draft.
 - Add ten loopback demo sites and browser tests for manual reviews across tabs.
 

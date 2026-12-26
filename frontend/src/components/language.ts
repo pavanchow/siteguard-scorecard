@@ -172,7 +172,11 @@ const es: Record<string, string> = {
   "Backups contain all saved snapshots and notes. Unsaved edits stay in this tab.": "El respaldo incluye todas las copias y notas guardadas. Los cambios sin guardar permanecen en esta pestaña."
 };
 
+export function spanishText(text: string) {
+  return Object.hasOwn(es, text) ? es[text] : text;
+}
+
 export function useText() {
   const spanish = useContext(Spanish);
-  return (text: string) => spanish && Object.hasOwn(es, text) ? es[text] : text;
+  return (text: string) => spanish ? spanishText(text) : text;
 }
