@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Match built-in starter topics across independent reviews and translate their display names without changing custom labels.
+- Keep the previous deadline when a date falls outside years 0001 through 9999. Check that a snapshot can be read before reporting a successful save.
+- Restore the unsaved warning when the active snapshot is deleted in this tab or another tab.
+- Clear the team workspace connection when replacing a draft with a different local review.
+
 ## [v1.1.0](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.1.0) (2026-12-26)
 
 - Guide first reviews with starter checklists and reusable JSON templates that reset personal fields.

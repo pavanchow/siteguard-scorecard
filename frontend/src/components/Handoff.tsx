@@ -23,7 +23,7 @@ function markdown(review: Review, notes: boolean, t: (text: string) => string) {
     if (item.status !== 'Follow up') continue;
     const owner = item.owner.trim() ? literal(item.owner) : t('Unassigned');
     const note = notes && item.note.trim() ? ' · ' + literal(item.note) : '';
-    const label = item.label ? literal(item.label) : t(labelFor(review, key));
+    const label = item.label ? literal(labelFor(review, key, t)) : labelFor(review, key, t);
     lines.push('- [ ] ' + label + ' · ' + owner + (item.due ? t(' · Due ') + item.due : '') + note);
   }
   return lines.join('\n') + '\n';

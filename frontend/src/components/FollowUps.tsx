@@ -8,7 +8,7 @@ export default function FollowUps({ draft, date }: { draft: Review; date: string
   const [late, setLate] = useState(false);
   const [unassigned, setUnassigned] = useState(false);
   const pending = Object.entries(draft.items).filter(([, item]) => item.status === 'Follow up');
-  const label = (key: string) => draft.items[key].label ?? t(labelFor(draft, key));
+  const label = (key: string) => labelFor(draft, key, t);
   const search = normalizeLabel(query);
   const results = pending.filter(([key, item]) =>
     (!late || overdue(item, date)) && (!unassigned || !item.owner.trim()) &&

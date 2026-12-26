@@ -64,8 +64,19 @@ export function topicExists(review: Review, label: string) {
   return reserved.has(name) || Object.values(review.items).some(item => item.label && normalizeLabel(item.label) === name);
 }
 
-export function labelFor(review: Review, key: string) {
-  return review.items[key].label ?? topics[key as Topic];
+export const starterIds = {
+  'Checkout': 'custom-af156ce4-6681-4da5-b51b-fd0e9634f24c',
+  'Order emails': 'custom-1029d727-3c16-4188-b776-5d6c4fdca635',
+  'Release notes': 'custom-65e59db9-5ad0-4473-bf9a-97880142746b',
+  'Installation guide': 'custom-a513d79c-0916-4f22-9b23-643df4332f35',
+};
+
+export function labelFor(review: Review, key: string, t: (text: string) => string) {
+  const { label } = review.items[key];
+  if (!label) return t(topics[key as Topic]);
+  if (starterIds[label as keyof typeof starterIds] !== key) return label;
+  const translated = t(label);
+  return translated !== label && topicExists(review, translated) ? label : translated;
 }
 
 export function blank(): Review {

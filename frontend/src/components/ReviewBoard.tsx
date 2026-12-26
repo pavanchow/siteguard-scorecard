@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { History, Comparison, ReportSettings } from './Releases';
 import Handoff from './Handoff';
 import { download } from './download';
-import { topicExists, today, overdue, maxBytes, maxTopics, blank, keys, nextRelease, parseReview, serializeReview, summarize, statuses, topics, type Item, type Review, type Topic } from './review';
+import { labelFor, normalizeLabel, topicExists, today, overdue, maxBytes, maxTopics, blank, keys, nextRelease, parseReview, serializeReview, summarize, statuses, topics, type Item, type Review, type Topic } from './review';
 
 const example: Record<Topic, [string, string]> = {
   headers: ['Review', 'The web team will confirm that the new content policy works with checkout before launch.'],
@@ -37,6 +37,7 @@ function Board({ language, change }: { language: Language; change: (value: Langu
   const [ready, setReady] = useState(false);
   const [draft, setDraft] = useState<Review | null>(null);
   const [baseline, setBaseline] = useState<Review | null>(null);
+  const [teamSession, setTeamSession] = useState(0);
   const [revision, setRevision] = useState(0);
   const comparing = useRef(false);
   const readVersion = useRef(0);
@@ -48,6 +49,7 @@ function Board({ language, change }: { language: Language; change: (value: Langu
     const timer = setInterval(() => setDate(today()), 60000);
     return () => clearInterval(timer);
   }, []);
+  const [snapshot, setSnapshot] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState('');
   const project = useRef<HTMLInputElement>(null);
@@ -82,17 +84,30 @@ function Board({ language, change }: { language: Language; change: (value: Langu
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
-  function replace(next: Review | null) {
+  function saved(key: string | null) {
+    setSnapshot(key);
+    setDirty(false);
+    setDownloaded(false);
+  }
+
+  function removed(key: string | null) {
+    if (snapshot && (key === null || snapshot === key)) {
+      setSnapshot(null);
+      setDirty(true);
+    }
+  }
+
+  function replace(next: Review | null, key: string | null = null, fromTeam = false) {
     if (dirty && !window.confirm(t('Discard the unsaved changes in this review?'))) return false;
     readVersion.current++;
+    if (draft && !fromTeam) setTeamSession(n => n + 1);
     setBaseline(null);
     setCustom('');
     setCarry(false);
     setOmitNotes(false);
     setRevision(n => n + 1);
     setDraft(next);
-    setDirty(false);
-    setDownloaded(false);
+    saved(key);
     setError('');
     return true;
   }
@@ -135,13 +150,15 @@ function Board({ language, change }: { language: Language; change: (value: Langu
     if (carry && !summarize(next).pending) setCarry(false);
     setDraft(next);
     setDownloaded(false);
+    setSnapshot(null);
     setDirty(true);
   }
 
   function addTopic() {
     const label = custom.trim();
     if (!draft || !label || Object.keys(draft.items).length >= maxTopics) return;
-    if (topicExists(draft, label)) {
+    const name = normalizeLabel(label);
+    if (topicExists(draft, label) || Object.keys(draft.items).some(key => normalizeLabel(labelFor(draft, key, t)) === name)) {
       setError(t('Choose a different topic name.'));
       return;
     }
@@ -208,11 +225,11 @@ function Board({ language, change }: { language: Language; change: (value: Langu
           : <button className="primary" onClick={() => replace(blank())}>{t('Start a review')}</button>}
       </div>}
     </div>
-    {ready && import.meta.env.PUBLIC_TEAM_MODE === 'true' && <Team draft={draft} restore={replace} />}
-    {ready && <History draft={draft} restore={replace} compare={compare} saved={() => { setDirty(false); setDownloaded(false); }} />}
+    {ready && import.meta.env.PUBLIC_TEAM_MODE === 'true' && <Team key={teamSession} draft={draft} restore={review => replace(review, null, true)} />}
+    {ready && <History draft={draft} restore={replace} compare={compare} saved={saved} removed={removed} />}
     {error && <p className="text-amber-300 mb-4 screen" role="alert">{error}</p>}
     {draft && <div className="screen mb-6">
-      {dirty && downloaded && <button onClick={() => { setDirty(false); setDownloaded(false); }}>{t('I saved the JSON file')}</button>}
+      {dirty && downloaded && <button onClick={() => saved(null)}>{t('I saved the JSON file')}</button>}
       <label>{t('Project or release')}<input ref={project} maxLength={100} value={draft.project} placeholder={t('Storefront · April release')}
         onChange={event => edit({ ...draft, project: event.target.value })} /></label>
       <p className="help" role="status">{dirty ? t('Unsaved changes.') + ' ' : ''}{t('Save a snapshot in Local history or download JSON to resume later.')}</p>
@@ -268,7 +285,7 @@ function Board({ language, change }: { language: Language; change: (value: Langu
           const item = draft?.items[key];
           const [status, note] = example[key as Topic] ?? [];
           return item ? <fieldset key={key}>
-            <legend>{item.label ?? t(topics[key as Topic])}</legend>
+            <legend>{labelFor(draft!, key, t)}</legend>
             {item.label && <button className="screen" onClick={() => removeTopic(key)}>{t('Remove topic')}</button>}
             <div className="grid sm:grid-cols-2 gap-3">
               <label>{t('Status')}<select id={key} value={item.status} onChange={e => update(key, { status: e.target.value as Item['status'] })}>
@@ -277,7 +294,14 @@ function Board({ language, change }: { language: Language; change: (value: Langu
               <label>{t('Owner')}<input maxLength={60} value={item.owner} onChange={e => update(key, { owner: e.target.value })} /></label>
             </div>
             {item.status === 'Follow up' && <label>{t('Due date')} {overdue(item, date) && <strong className="text-amber-300">{t('Overdue')}</strong>}
-              <input type="date" min="0001-01-01" max="9999-12-31" value={item.due ?? ''} onChange={e => update(key, { due: e.target.value || undefined })} /></label>}
+              <input type="date" min="0001-01-01" max="9999-12-31" value={item.due ?? ''} onChange={e => {
+                  if (e.target.value && (!e.target.validity.valid || e.target.value.length !== 10)) {
+                    e.target.value = item.due ?? '';
+                    setError(t('Choose a year from 0001 to 9999.'));
+                    return;
+                  }
+                  update(key, { due: e.target.value || undefined });
+                }} /></label>}
             <label>{item.status === 'Not applicable' ? t('Reason for exclusion') : t('Notes and next steps')}<textarea rows={2} maxLength={1000} value={item.note} onChange={e => update(key, { note: e.target.value })} /></label>
             <div className="paper"><strong>{t(item.status)}</strong> · {item.owner.trim() || t('Unassigned')}
               {item.due && <strong> · {item.due}{overdue(item, date) && ' · ' + t('Overdue')}</strong>}

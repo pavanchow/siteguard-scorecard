@@ -33,6 +33,8 @@ The manual checklist tracks progress. It does not assign a security grade. Editi
 
 Choose **Core checklist**, **Store launch** or **Open-source release**. Add or remove custom topics and choose **Download template**. The JSON keeps topic names and IDs, clears the project, owners, dates and notes, and resets every status. Check custom names before sharing. Use **Open JSON** to start a new review from the template. **Next unreviewed topic** moves keyboard focus directly to the next status field.
 
+New reviews created from the same starter share topic IDs. This keeps comparisons consistent across languages. Starter names follow the selected language in the board, queue, comparisons and Markdown. JSON retains the original names and IDs. Earlier files with randomly assigned IDs remain unchanged. To compare against one of those files, create the next review from its downloaded template or use **Start next release**.
+
 ### Track completion
 
 Choose **Local history → Completion trends** after saving a snapshot. Filter snapshot names by a shared project prefix to compare releases. The chart shows up to 12 matches in chronological order, each with its reviewed and applicable counts and open follow-ups. An entirely excluded review has no completion percentage. The chart uses saved snapshots only.
@@ -67,7 +69,7 @@ Restore validates the whole backup, preserves original timestamps and skips iden
 
 ### Where the data goes
 
-By default, drafts stay in memory. **Local history → Save snapshot** stores a plain-text copy in this browser until deleted or browser data is cleared. Anyone using this profile and other apps served from the same origin can access it. Export JSON for a backup. Opening a snapshot creates an editable copy. Deleting a snapshot leaves the current draft intact. JSON files and printed copies include notes in plain text. Copied or downloaded Markdown can also include follow-up notes. Review them before sharing.
+By default, drafts stay in memory. **Local history → Save snapshot** stores a plain-text copy in this browser until deleted or browser data is cleared. Anyone using this profile and other apps served from the same origin can access it. Export JSON for a backup. Opening a snapshot creates an editable copy. Deleting a snapshot leaves the current draft intact. If that snapshot backed the draft, the unsaved warning returns even when another tab deletes it. JSON files and printed copies include notes in plain text. Copied or downloaded Markdown can also include follow-up notes. Review them before sharing.
 
 **Export follow-ups** includes owners and dates. Enter a GitHub repository as `owner/repository` to open an issue draft. Opening it sends the preview to GitHub in the URL, which can remain in browser history. Notes are opt-in. Only submit on GitHub after checking the preview. Copy Markdown for long drafts.
 
@@ -106,7 +108,7 @@ docker run --rm -p 127.0.0.1:8080:8080 -v siteguard-data:/data -e TEAM_KEY siteg
 
 Open [the local workspace](http://localhost:8080/siteguard-scorecard/). Use HTTPS behind a reverse proxy before allowing remote access.
 
-Under **Team workspace**, enter the key and a name of 1–48 lowercase letters, digits or hyphens. **Share review** creates a workspace with all notes. Teammates use **Load team review** before editing and share explicitly to save changes. If a newer version exists, save local JSON, load the shared version, compare against the file and reconcile edits manually. Disconnect clears the key field. The review remains open.
+Under **Team workspace**, enter the key and a name of 1–48 lowercase letters, digits or hyphens. **Share review** creates a workspace with all notes. Teammates use **Load team review** before editing and share explicitly to save changes. If a newer version exists, save local JSON, load the shared version, compare against the file and reconcile edits manually. Disconnect clears the key field. Switching from a draft to the sample, a JSON file or a local snapshot also disconnects the previous workspace. The review remains open.
 
 The shared key grants read and write access to every workspace. There are no individual accounts or live co-editing. The volume holds the latest copy of each review as plain JSON. Back it up, restrict access, and run only one server process per volume.
 
@@ -132,9 +134,9 @@ The test suite uses locally installed Google Chrome via Playwright Core. It chec
 
 The root manifest pins two dependencies of SVGO 4.1.0 to patched versions. Revisit those overrides when upgrading SVGO. Verify the lockfile with a fresh `npm ci` before committing changes.
 
-### 136 browser regression cases
+### 138 browser regression cases
 
-The [browser tests](frontend/tests/matrix.mjs) use a local production build. Chrome and Firefox run in a fresh Playwright context per case. Safari uses Apple’s WebDriver with a fresh frame and cleared test storage per case. Ten cases each cover topic names, date round trips, invalid imports, release comparisons, responsive layouts, queue filters, issue draft links, printed content, snapshots and next-release behavior. Ten further cases cover starter checklists, language changes, light mode and trend filtering. Draft links are inspected locally. No issues are posted.
+The [browser tests](frontend/tests/matrix.mjs) use a local production build. Chrome and Firefox run in a fresh Playwright context per case. Safari uses Apple’s WebDriver with a fresh frame and cleared test storage per case. Ten cases each cover topic names, date round trips, invalid imports, release comparisons, responsive layouts, queue filters, issue draft links, printed content, snapshots and next-release behavior. Twelve further cases cover starter checklists, language changes, light mode trend filtering and comparisons across languages. Draft links are inspected locally. No issues are posted.
 
 An additional 26 cases adapt [Web Platform Tests](frontend/tests/wpt/README.md) for month boundaries, leap years and modal focus restoration. The pinned fixtures are stored locally under their BSD 3-Clause license.
 
@@ -154,7 +156,7 @@ Safari uses keyboard activation, DOM input events, in-memory files and JSON blob
 
 ### Mobile and security checks
 
-Run `npm run test:mobile-emulated --workspace frontend` for all 136 cases using Playwright’s Pixel 7 settings in desktop Chrome, including touch input, device scale and mobile user agent. This runs in CI. It is emulation, and does not establish compatibility with Android Chrome or iOS Safari on a device. The responsive layout cases also deliberately override viewport dimensions.
+Run `npm run test:mobile-emulated --workspace frontend` for all 138 cases using Playwright’s Pixel 7 settings in desktop Chrome, including touch input, device scale and mobile user agent. This runs in CI. It is emulation, and does not establish compatibility with Android Chrome or iOS Safari on a device. The responsive layout cases also deliberately override viewport dimensions.
 
 The workspace command includes [local security regression tests](frontend/tests/security.mjs) for unauthorized reads and writes, invalid and oversized bodies, stale revisions, concurrent writes and imported HTML displayed as text. These exercise a disposable local team server with a temporary key and directory. They are focused checks, not a comprehensive penetration test.
 

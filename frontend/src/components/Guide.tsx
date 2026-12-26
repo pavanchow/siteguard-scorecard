@@ -1,5 +1,5 @@
 import { useText } from './language';
-import { blank, serializeReview, type Review } from './review';
+import { blank, serializeReview, starterIds, type Review } from './review';
 import { download } from './download';
 
 export default function Guide({ draft, start }: { draft: Review | null; start: (review: Review) => void }) {
@@ -11,10 +11,10 @@ export default function Guide({ draft, start }: { draft: Review | null; start: (
     }
     download('siteguard-template.json', serializeReview(copy), 'application/json');
   }
-  function begin(labels: string[]) {
+  function begin(labels: (keyof typeof starterIds)[]) {
     const copy = blank();
     for (const label of labels) {
-      copy.items['custom-' + crypto.randomUUID()] = { label: t(label), status: 'Unreviewed', owner: '', note: '' };
+      copy.items[starterIds[label]] = { label, status: 'Unreviewed', owner: '', note: '' };
     }
     start(copy);
   }

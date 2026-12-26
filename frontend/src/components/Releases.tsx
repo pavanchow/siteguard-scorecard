@@ -1,15 +1,16 @@
 import Trends from './Trends';
 import { useText } from './language';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { labelFor, serializeReview, summarize, type Review } from './review';
+import { labelFor, parseReview, serializeReview, summarize, type Review } from './review';
 import { download } from './download';
 import { archive, backupLimit, mergeHistory, prefix, readArchive, snapshots, type Snapshot } from './history';
 
-export function History({ draft, restore, compare, saved }: {
+export function History({ draft, restore, compare, saved, removed }: {
   draft: Review | null;
-  restore: (review: Review) => boolean;
+  restore: (review: Review, key: string) => boolean;
   compare: (review: Review) => void;
-  saved: () => void;
+  saved: (key: string) => void;
+  removed: (key: string | null) => void;
 }) {
   const t = useText();
   const historyButton = useRef<HTMLButtonElement>(null);
@@ -57,12 +58,15 @@ export function History({ draft, restore, compare, saved }: {
     }
   }
 
+  const notifyRemoved = useEffectEvent(removed);
   const refreshFromStorage = useEffectEvent(() => refresh(t('History updated in another tab.')));
   useEffect(() => {
-    if (!open) return;
     let timer: number | undefined;
     function onStorage(event: StorageEvent) {
       if (event.key !== null && !event.key.startsWith(prefix)) return;
+      if (event.storageArea !== localStorage) return;
+      if (event.newValue === null) notifyRemoved(event.key);
+      if (!open) return;
       // A backup restore sends one storage event per snapshot.
       window.clearTimeout(timer);
       timer = window.setTimeout(() => refreshFromStorage(), 60);
@@ -78,8 +82,10 @@ export function History({ draft, restore, compare, saved }: {
     if (!draft) return;
     try {
       const key = prefix + Date.now() + ':' + crypto.randomUUID();
-      localStorage.setItem(key, serializeReview(draft));
-      saved();
+      const text = serializeReview(draft);
+      parseReview(text);
+      localStorage.setItem(key, text);
+      saved(key);
       refresh(t('Snapshot saved on this device.'));
     } catch { setMessage(t('Could not save. Check browser storage or download JSON.')); }
   }
@@ -88,6 +94,7 @@ export function History({ draft, restore, compare, saved }: {
     if (!window.confirm(t('Delete this local snapshot of ') + (entry.review.project || t('Untitled review')) + ' · ' + new Date(entry.time).toLocaleString() + '?')) return;
     try {
       localStorage.removeItem(entry.key);
+      removed(entry.key);
       refresh(t('Snapshot deleted.'));
       historyButton.current?.focus();
     } catch { setMessage(t('Could not delete this snapshot.')); }
@@ -111,7 +118,7 @@ export function History({ draft, restore, compare, saved }: {
         <div id={`snapshot-${index}`}><strong>{entry.review.project.trim() || t('Untitled review')}</strong>
           <p className="help">{new Date(entry.time).toLocaleString()}</p></div>
         <div className="actions">
-          <button aria-describedby={`snapshot-${index}`} onClick={() => { if (restore(entry.review)) setOpen(false); }}>{t('Open')}</button>
+          <button aria-describedby={`snapshot-${index}`} onClick={() => { if (restore(entry.review, entry.key)) setOpen(false); }}>{t('Open')}</button>
           {draft && <button aria-describedby={`snapshot-${index}`} onClick={() => { compare(entry.review); setOpen(false); }}>{t('Compare')}</button>}
           <button aria-describedby={`snapshot-${index}`} onClick={() => remove(entry)}>{t('Delete')}</button>
         </div>
@@ -154,8 +161,8 @@ export function Comparison({ before, after, close }: { before: Review; after: Re
     </div>
     {changes.length === 0 && <p>{t('No changes or open follow-ups.')}</p>}
     {changes.map(({key, from, to, change, previous, current}) => <div key={key} className="entry">
-      <div><strong>{previous?.label && current?.label && previous.label !== current.label && previous.label + ' → '}
-        {current?.label ?? previous?.label ?? t(labelFor(current ? after : before, key))}</strong> · {from === to ? t(to) : t(from) + ' → ' + t(to)}
+      <div><strong>{previous?.label && current?.label && previous.label !== current.label && labelFor(before, key, t) + ' → '}
+        {labelFor(current ? after : before, key, t)}</strong> · {from === to ? t(to) : t(from) + ' → ' + t(to)}
         {previous && current && previous.owner !== current.owner && <p>{t('Owner ·')} {previous.owner || t('Unassigned')} → {current.owner || t('Unassigned')}</p>}
         {previous && current && previous.due !== current.due && <p>{t('Due ·')} {previous.due || '—'} → {current.due || '—'}</p>}
         {previous && current && previous.note !== current.note && <p>{t('Notes changed')}</p>}

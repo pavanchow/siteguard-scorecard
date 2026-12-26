@@ -89,7 +89,11 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
   const checkout = guide.locator('.rows fieldset').nth(6);
   await checkout.locator('select').selectOption('Follow up');
   await checkout.getByLabel('Owner').fill('Private owner');
-  await checkout.getByLabel('Due date').fill('2027-02-02');
+  const due = checkout.getByLabel('Due date');
+  await due.fill('2027-02-02');
+  await due.fill('10000-01-01');
+  await guide.getByText('Choose a year from 0001 to 9999.').waitFor();
+  assert.equal(await due.inputValue(), '2027-02-02');
   await checkout.locator('textarea').fill('Private text');
   await guide.getByLabel('Project or release').fill('Private release');
   const id = await checkout.locator('select').getAttribute('id');
@@ -101,6 +105,8 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
   assert.equal(Object.keys(parseReview(JSON.stringify(template)).items).length, 8);
   await button(guide, 'Local history');
   await button(guide, 'Save snapshot');
+  const stored = await guide.evaluate(() => localStorage.getItem(Object.keys(localStorage).find(k => k.startsWith('siteguard:release:'))));
+  assert.equal(parseReview(stored).items[id].due, '2027-02-02');
   await guide.getByText('Completion trends').click();
   assert.match(await guide.getByRole('button', { name: 'Delete', exact: true }).getAttribute('aria-describedby'), /^snapshot-/);
   async function accessibility() {
@@ -111,6 +117,12 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
     assert(await guide.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }
   await accessibility();
+  guide.once('dialog', d => d.accept());
+  await button(guide, 'Delete');
+  await guide.getByText(/Unsaved changes/).waitFor();
+  guide.once('dialog', d => d.dismiss());
+  await button(guide, 'Sample');
+  assert.equal(await due.inputValue(), '2027-02-02');
   guide.once('dialog', d => d.accept());
   await checkout.getByRole('button').click();
   assert(await guide.getByLabel('Custom topic').evaluate(el => document.activeElement === el));
@@ -177,6 +189,11 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
   await a.getByText(/A newer copy exists/).waitFor();
   assert.equal(await a.getByLabel('Project or release').inputValue(), 'Site refresh');
   t.diagnostic('Shared workspace load, save and stale-write protection');
+  b.once('dialog', d => d.accept());
+  await button(b, 'Sample');
+  await b.getByText('Team workspace', { exact: true }).click();
+  assert.equal(await b.getByLabel('Workspace', { exact: true }).inputValue(), '');
+  assert.equal(await b.getByLabel('Team key').inputValue(), '');
   await button(a, 'Local history');
   await button(a, 'Save snapshot');
   await a.waitForFunction(() => !!navigator.serviceWorker.controller);

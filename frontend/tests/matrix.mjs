@@ -313,3 +313,27 @@ for (const count of [0, 3, 6]) check('Trend · ' + count, async page => {
   await page.getByLabel('Filter snapshot names').fill('unrelated');
   assert.equal(await page.locator('.trend').count(), 0);
 });
+
+for (const [starter, expected] of [
+  ['Store launch', ['Paiement', 'E-mails de commande']],
+  ['Open-source release', ['Notes de version', 'Guide d’installation']],
+]) check('Starter comparison · ' + starter, async page => {
+  await click(page, 'Sample');
+  await click(page, starter);
+  await click(page, 'Local history');
+  await click(page, 'Save snapshot');
+  await click(page, 'Sample');
+  await click(page, starter);
+  await click(page, 'Compare');
+  assert.match(await page.locator('.comparison').innerText(), /No changes or open follow-ups/);
+  await rows(page).nth(6).locator('select').selectOption('Follow up');
+  await click(page, 'Français');
+  for (const [i, name] of expected.entries()) {
+    assert.equal(await rows(page).nth(6 + i).locator('legend').innerText(), name);
+  }
+  assert((await page.locator('.comparison').innerText()).includes(expected[0]));
+  await page.getByText('File de suivi (1)').click();
+  assert.equal(await page.locator('.report-options[open] .entry strong').innerText(), expected[0]);
+  await click(page, 'Exporter les suivis (1)');
+  assert((await page.locator('dialog textarea').inputValue()).includes(expected[0]));
+});
