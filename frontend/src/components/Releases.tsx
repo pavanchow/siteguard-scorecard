@@ -1,9 +1,8 @@
 import { useText } from './language';
-import { useState } from 'react';
-import { labelFor, parseReview, serializeReview, summarize, type Review } from './review';
-
-const prefix = 'siteguard:release:';
-type Snapshot = { key: string; time: number; review: Review };
+import { useRef, useState } from 'react';
+import { labelFor, serializeReview, summarize, type Review } from './review';
+import { download } from './download';
+import { archive, backupLimit, mergeHistory, prefix, readArchive, snapshots, type Snapshot } from './history';
 
 export function History({ draft, restore, compare, saved }: {
   draft: Review | null;
@@ -16,18 +15,39 @@ export function History({ draft, restore, compare, saved }: {
   const [entries, setEntries] = useState<Snapshot[]>([]);
   const [message, setMessage] = useState('');
 
+  const file = useRef<HTMLInputElement>(null);
+
+  function backup() {
+    try {
+      const { entries, invalid } = snapshots();
+      if (!entries.length || invalid) return refresh(t('Could not back up all snapshots.'));
+      const text = archive(entries);
+      if (new Blob([text]).size > backupLimit) throw new Error();
+      download('siteguard-history.json', text, 'application/json');
+      refresh(t('Snapshots exported') + ' · ' + entries.length);
+    } catch { setMessage(t('Could not back up all snapshots.')); }
+  }
+
+  async function importFile(input: HTMLInputElement) {
+    const selected = input.files?.[0];
+    input.value = '';
+    if (!selected) return;
+    let records: Map<string, string>;
+    try {
+      if (selected.size > backupLimit) throw new Error();
+      records = readArchive(await selected.text());
+    } catch { return setMessage(t('Invalid history backup. Choose a SiteGuard history file up to 16 MiB.')); }
+    if (!window.confirm(t('Merge these snapshots into local history?') + ' (' + records.size + ')')) return;
+    try {
+      const added = mergeHistory(records);
+      refresh(t('Restored') + ' · ' + added + ' / ' + records.size + '. ' + t('Existing copies skipped.'));
+    } catch { refresh(t('Restore failed. Check available space and conflicting snapshots.')); }
+  }
+
   function refresh(notice = '') {
     try {
-      const list: Snapshot[] = [];
-      let invalid = 0;
-      for (const key of Object.keys(localStorage).filter(key => key.startsWith(prefix))) {
-        try {
-          const time = Number(key.split(':')[2]);
-          if (!Number.isFinite(new Date(time).getTime())) throw new Error();
-          list.push({ key, time, review: parseReview(localStorage.getItem(key) ?? '') });
-        } catch { invalid++; }
-      }
-      setEntries(list.sort((a, b) => b.time - a.time));
+      const { entries, invalid } = snapshots();
+      setEntries(entries);
       setMessage(invalid ? notice + t(' Unreadable entries skipped: ') + invalid : notice);
     } catch {
       setEntries([]);
@@ -57,7 +77,13 @@ export function History({ draft, restore, compare, saved }: {
     <button aria-expanded={open} onClick={() => { refresh(); setOpen(!open); }}>{t('Local history')}</button>
     {open && <section className="release-panel" aria-label={t('Local history')}>
       <p className="help">{t('Snapshots include notes in plain text. Anyone using this browser profile or another app on this origin may access them. Keep a JSON backup.')}</p>
-      {draft && <button className="my-3" onClick={save}>{t('Save snapshot')}</button>}
+      <div className="actions my-3">
+        {draft && <button onClick={save}>{t('Save snapshot')}</button>}
+        {entries.length > 0 && <button onClick={backup}>{t('Back up history')}</button>}
+        <input ref={file} type="file" hidden accept=".json,application/json" onChange={e => importFile(e.currentTarget)} />
+        <button onClick={() => file.current?.click()}>{t('Restore history')}</button>
+      </div>
+      <p className="help">{t('Backups contain all saved snapshots and notes. Unsaved edits stay in this tab.')}</p>
       <p role="status">{message}</p>
       {!entries.length && <p className="help">{t('No saved reviews on this device.')}</p>}
       {entries.map(entry => <div className="entry" key={entry.key}>
@@ -117,7 +143,9 @@ export function Comparison({ before, after, close }: { before: Review; after: Re
   </section>;
 }
 
-export function ReportSettings({ draft }: { draft: Review }) {
+export function ReportSettings({ draft, omitNotes, setOmitNotes }: {
+  draft: Review; omitNotes: boolean; setOmitNotes: (value: boolean) => void;
+}) {
   const t = useText();
   const [organization, setOrganization] = useState('');
   const [author, setAuthor] = useState('');
@@ -131,11 +159,13 @@ export function ReportSettings({ draft }: { draft: Review }) {
         <label>{t('Prepared by')}<input maxLength={90} value={author} onChange={e => setAuthor(e.target.value)} /></label>
       </div>
       <label>{t('Executive summary')}<textarea rows={3} maxLength={650} value={summary} onChange={e => setSummary(e.target.value)} /></label>
-      <p>{t('These fields apply to this report only. Use Print / PDF and select Save as PDF. All current notes and the active comparison are included.')}</p>
+      <label><input type="checkbox" checked={omitNotes} onChange={e => setOmitNotes(e.target.checked)} /> {t('Omit topic notes and exclusion reasons')}</label>
+      <p>{t('Report settings reset when switching reviews. The summary, owners, dates and active comparison still print.')}</p>
       <button onClick={() => window.print()}>{t('Print report')}</button>
     </details>
     <section className="print-summary">
       <p>{[organization, author && t('Prepared by') + ' ' + author, new Date().toLocaleDateString()].filter(Boolean).join('   ·   ')}</p>
+      {omitNotes && <strong>{t('Topic notes and exclusion reasons omitted.')}</strong>}
       {summary && <p className="executive">{summary}</p>}
       <div className="metrics">
         <div><b>{counts.applicable ? Math.round(100 * counts.reviewed / counts.applicable) + '%' : 'N/A'}</b>{t('Completion')}</div>

@@ -74,7 +74,7 @@ test('static review at the Pages base path', async t => {
   await page.getByLabel('Project or release').fill('Release 7');
   await page.locator('select').first().selectOption('Follow up');
   await page.locator('select').last().selectOption('Reviewed');
-  await page.getByLabel('Owner').first().fill('Rae');
+  await page.getByLabel('Owner', { exact: true }).first().fill('Rae');
   const note = 'Review with team\n<example> & café';
   await page.locator('fieldset textarea').first().fill(note);
   assert.match(await page.locator('aside').innerText(), /1 to follow up · 4 unreviewed/);
@@ -89,7 +89,7 @@ test('static review at the Pages base path', async t => {
   await open(buffer);
   await page.getByText('Release 7', { exact: true }).waitFor();
   assert.equal(await page.locator('fieldset textarea').first().inputValue(), note);
-  assert.equal(await page.getByLabel('Owner').first().inputValue(), 'Rae');
+  assert.equal(await page.getByLabel('Owner', { exact: true }).first().inputValue(), 'Rae');
   assert.equal(await page.locator('select').last().inputValue(), 'Reviewed');
   t.diagnostic('320px: blank review, progress and JSON round trip');
 
@@ -107,7 +107,7 @@ test('static review at the Pages base path', async t => {
   await page.emulateMedia({ media: 'print' });
   assert.equal(await page.locator('fieldset .paper:visible').count(), 6);
   assert((await page.locator('.paper').first().innerText()).includes(note));
-  assert(await page.locator('.actions').isHidden());
+  assert.equal(await page.locator('.actions:visible').count(), 0);
   await page.emulateMedia({ media: 'screen' });
   const rows = page.locator('fieldset');
   const status = i => rows.nth(i).locator('select');
@@ -174,7 +174,7 @@ test('static review at the Pages base path', async t => {
   page.once('dialog', prompt => prompt.accept());
   await click('Start next release');
   assert.equal(await page.getByLabel('Project or release').inputValue(), '');
-  assert.equal(await page.getByLabel('Owner').first().inputValue(), 'Rae');
+  assert.equal(await page.getByLabel('Owner', { exact: true }).first().inputValue(), 'Rae');
   assert(await rows.locator('select').evaluateAll(all => all.every(el => el.value === 'Unreviewed')));
   assert(await rows.locator('textarea').evaluateAll(all => all.every(el => el.value === '')));
   assert(await page.getByText(/Unsaved changes/).isVisible());

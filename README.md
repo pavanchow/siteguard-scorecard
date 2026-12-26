@@ -21,9 +21,13 @@
 3. **Keep an editable copy.** Choose **Save JSON** before closing the tab. **Open JSON** restores the checklist for the next review.
 4. **Share open work.** Choose **Export follow-ups** for a Markdown task list with owners. Review the preview, then copy or download it. Notes are excluded unless selected. Nothing posts to GitHub automatically.
 5. **Share a report.** Choose **Print / PDF** to include every topic and note, even when the sample rows are collapsed.
-6. **Start next release.** Save the current review first. Confirm to reuse topics and owners and clear the release name, due dates, statuses and notes.
+6. **Start next release.** Save the current review first. By default, this keeps topics and owners and clears the release name, due dates, statuses and notes. Select **Carry open follow-ups into next release** before confirming to keep pending items, including their dates and notes. They appear as *Still open* in the comparison.
 
 The manual checklist tracks progress. It does not assign a security grade. Editing requires JavaScript but needs no account or backend.
+
+### Find the next action
+
+Open **Follow-up queue** to see open items in deadline order, with undated items last. Search by topic or owner, combine **Overdue only** and **Unassigned only**, or choose **Go to topic** to edit the matching row. Filters affect the queue only. The checklist, downloads and printed report retain the full review.
 
 ### Compare two releases
 
@@ -33,13 +37,19 @@ For real releases, open the newer review. Choose **Compare JSON** and select the
 
 ### Report for a release meeting
 
-Use **PDF report settings** to enter the organization, author and executive summary. Choose **Print report** and select **Save as PDF** in the browser. Turn off browser headers and footers for a clean page. Report-only fields stay in this view and are cleared when switching releases. The report includes all current notes and any active comparison.
+Use **PDF report settings** to enter the organization, author and executive summary. Choose **Print report** and select **Save as PDF** in the browser. Turn off browser headers and footers for a clean page. Report-only fields stay in this view and are cleared when switching releases. By default the report includes all current notes. Select **Omit topic notes and exclusion reasons** to remove those fields from print. Check the summary, topic titles, owners, dates and active comparison before sharing because those remain visible. This option applies only to printing.
 
 ### Work offline or switch languages
 
 Open the production page online first. Once the app has cached its files, reopen it offline in the same browser profile. Use the browser’s install or Add to Home Screen option where available. Save a snapshot or JSON before closing. Offline caching keeps the app files only. GitHub and team sharing require a connection.
 
 Choose **Español** or **English** on the review board. This changes labels and exports for this session and preserves entered text. Dates become overdue the day after the deadline in the device’s local time. Switching away from *Follow up* removes its date.
+
+### Move local history between browsers
+
+Under **Local history**, choose **Back up history** to download all saved snapshots as one plain-text JSON file. Save current edits as a snapshot first if they should travel too. In the destination browser choose **Restore history**, select the backup (up to 16 MiB) and confirm. Use **Open JSON** for an individual review instead.
+
+Restore validates the whole backup, preserves original timestamps and skips identical copies. Conflicting snapshots or insufficient storage stop the import and roll back new entries. The current draft stays open. Store the backup privately because it includes every saved note, even when notes are hidden in a PDF.
 
 ### Where the data goes
 

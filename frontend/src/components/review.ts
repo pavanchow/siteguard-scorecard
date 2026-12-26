@@ -89,10 +89,11 @@ export function serializeReview(review: Review): string {
   return JSON.stringify({ format, ...review }, null, 2);
 }
 
-export function nextRelease(review: Review): Review {
+export function nextRelease(review: Review, carryOpen = false): Review {
   const next = blank();
   for (const [key, item] of Object.entries(review.items)) {
-    next.items[key] = { owner: item.owner, label: item.label, status: 'Unreviewed', note: '' };
+    next.items[key] = carryOpen && item.status === 'Follow up' ? { ...item }
+      : { owner: item.owner, label: item.label, status: 'Unreviewed', note: '' };
   }
   return next;
 }

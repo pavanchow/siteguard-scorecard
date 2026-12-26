@@ -1,3 +1,4 @@
+import FollowUps from './FollowUps';
 import { Spanish, useText } from './language';
 import Team from './Team';
 import { useEffect, useRef, useState } from 'react';
@@ -31,6 +32,8 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
   const [baseline, setBaseline] = useState<Review | null>(null);
   const [revision, setRevision] = useState(0);
   const comparing = useRef(false);
+  const [carry, setCarry] = useState(false);
+  const [omitNotes, setOmitNotes] = useState(false);
   const [custom, setCustom] = useState('');
   const [date, setDate] = useState(today);
   useEffect(() => {
@@ -66,6 +69,8 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
     if (dirty && !window.confirm(t('Discard the unsaved changes in this review?'))) return false;
     setBaseline(null);
     setCustom('');
+    setCarry(false);
+    setOmitNotes(false);
     setRevision(n => n + 1);
     setDraft(next);
     setDirty(false);
@@ -98,6 +103,7 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
 
   function edit(next: Review) {
     setError('');
+    if (carry && !summarize(next).pending) setCarry(false);
     setDraft(next);
     setDirty(true);
   }
@@ -129,12 +135,17 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
 
   function startNext() {
     if (!draft) return;
-    const message = t('Start a new release with the same owners? This clears the project name, statuses and notes in this tab.');
+    const keep = carry && summarize(draft).pending > 0;
+    const message = keep
+      ? t('Keep open follow-ups with their notes and dates? All other topics reset. Owners stay assigned.')
+      : t('Start a new release with the same owners? This clears the project name, statuses, dates and notes in this tab.');
     if (!window.confirm(dirty ? message + ' ' + t('Unsaved changes will be lost.') : message)) return;
     setBaseline(draft);
     setCustom('');
+    setCarry(false);
+    setOmitNotes(false);
     setRevision(n => n + 1);
-    edit(nextRelease(draft));
+    edit(nextRelease(draft, keep));
     project.current?.focus();
   }
 
@@ -172,7 +183,8 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
     </div>}
     {draft && <>
       <div className="screen mb-2"><button onClick={() => { comparing.current = true; file.current?.click(); }}>{t('Compare JSON')}</button></div>
-      <ReportSettings key={revision} draft={draft} />
+      <ReportSettings key={revision} draft={draft} omitNotes={omitNotes} setOmitNotes={setOmitNotes} />
+      <FollowUps key={'queue-' + revision} draft={draft} date={date} />
       {baseline && <Comparison before={baseline} after={draft} close={() => setBaseline(null)} />}
     </>}
     <div className="report">
@@ -196,6 +208,10 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
               <button className="mt-2 w-full" disabled={!custom.trim() || Object.keys(draft.items).length >= maxTopics}>{t('Add topic')}</button>
               {Object.keys(draft.items).length >= maxTopics && <p>{t('30 topics maximum')}</p>}
             </form>
+            {counts.pending > 0 && <label className="text-left">
+              <input type="checkbox" checked={carry} onChange={e => setCarry(e.target.checked)} /> {t('Carry open follow-ups into next release')}
+              {carry && <span className="block help">{t('Includes owners, dates and notes.')}</span>}
+            </label>}
             <button onClick={startNext}>{t('Start next release')}</button>
           </div>
         </> : <>
@@ -229,7 +245,7 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
             <label>{item.status === 'Not applicable' ? t('Reason for exclusion') : t('Notes and next steps')}<textarea rows={2} maxLength={1000} value={item.note} onChange={e => update(key, { note: e.target.value })} /></label>
             <div className="paper"><strong>{t(item.status)}</strong> · {item.owner.trim() || t('Unassigned')}
               {item.due && <strong> · {item.due}{overdue(item, date) && ' · ' + t('Overdue')}</strong>}
-              <p>{item.note.trim() || (item.status === 'Not applicable' ? t('No reason recorded') : t('No notes'))}</p></div>
+              {!omitNotes && <p>{item.note.trim() || (item.status === 'Not applicable' ? t('No reason recorded') : t('No notes'))}</p>}</div>
           </fieldset> : <article key={key}>
             <details>
               <summary>{t(topics[key as Topic])}<span className={status === 'Pass' ? 'pass' : 'review'}>{t(status)}</span></summary>
