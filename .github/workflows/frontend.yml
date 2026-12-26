@@ -1,11 +1,10 @@
-name: Frontend review checks
+name: SiteGuard checks
 
 on:
+  push:
+    branches: [dev]
   pull_request:
-    paths:
-      - 'frontend/**'
-      - 'package*.json'
-      - '.github/workflows/frontend.yml'
+    branches: [dev, main]
 
 permissions:
   contents: read
@@ -20,5 +19,5 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - run: npm ci --workspace frontend
-      - run: npm test --workspace frontend
+      - run: npm ci
+      - run: npm test

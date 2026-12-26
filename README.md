@@ -40,6 +40,12 @@ npm run preview --workspace frontend
 
 Open [the local scorecard](http://localhost:4321/siteguard-scorecard/). If the port is busy, use the URL printed by Astro. For hot reload, run `npm run dev:frontend`.
 
+## Branch workflow
+
+Use `dev` for day-to-day work and target it with pull requests. GitHub Actions runs the test suite on pushes to `dev` and on pull requests to either branch. After checks succeed, promote the tested commit from `dev` to `main` with a fast-forward merge. Pushes to `main` trigger deployment.
+
+Dependabot opens routine version updates against `dev`. GitHub targets security updates at the default branch, `main`. Bring those changes into `dev` for testing before release.
+
 ## Tests and dependency checks
 
 ```sh
