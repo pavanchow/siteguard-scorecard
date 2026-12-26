@@ -24,9 +24,17 @@
 
 The manual checklist tracks progress. It does not assign a security grade. Editing requires JavaScript but needs no account or backend.
 
+### Compare two releases
+
+Open the newer review. Choose **Compare JSON** and select the previous file, or choose **Compare** beside a snapshot in **Local history**. The current draft stays open. Starting the next release compares against the previous draft automatically. Only a change from Follow up to Reviewed counts as resolved. Excluded and reset topics are shown separately.
+
+### Report for a release meeting
+
+Use **PDF report settings** to enter the organization, author and executive summary. Choose **Print report** and select **Save as PDF** in the browser. Turn off browser headers and footers for a clean page. Report-only fields stay in this view and are cleared when switching releases. The report includes all current notes and any active comparison.
+
 ### Where the data goes
 
-Manual notes stay in memory. The page does not autosave, upload or sync them. JSON files and printed copies include notes in plain text. Copied or downloaded Markdown can also include follow-up notes. Review them before sharing. The reader accepts SiteGuard manual reviews (up to 64 KiB, v1 and v2). Reviews with exclusions use `siteguard-review-v2`. All other reviews save in the original `siteguard-review-v1` format. Scanner responses use a separate format.
+By default, drafts stay in memory. **Local history → Save snapshot** stores a plain-text copy in this browser until deleted or browser data is cleared. Anyone using this profile and other apps served from the same origin can access it. Export JSON for a backup. Opening a snapshot creates an editable copy. Deleting a snapshot leaves the current draft intact. JSON files and printed copies include notes in plain text. Copied or downloaded Markdown can also include follow-up notes. Review them before sharing. The reader accepts SiteGuard manual reviews (up to 64 KiB, v1 and v2). Reviews with exclusions use `siteguard-review-v2`. All other reviews save in the original `siteguard-review-v1` format. Scanner responses use a separate format.
 
 ## Run locally
 

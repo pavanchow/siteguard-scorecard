@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { History, Comparison, ReportSettings } from './Releases';
 import Handoff from './Handoff';
 import { download } from './download';
 import { blank, keys, nextRelease, parseReview, serializeReview, summarize, statuses, topics, type Item, type Review, type Topic } from './review';
@@ -15,6 +16,9 @@ const example: Record<Topic, [string, string]> = {
 export default function ReviewBoard() {
   const [ready, setReady] = useState(false);
   const [draft, setDraft] = useState<Review | null>(null);
+  const [baseline, setBaseline] = useState<Review | null>(null);
+  const [revision, setRevision] = useState(0);
+  const comparing = useRef(false);
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState('');
   const project = useRef<HTMLInputElement>(null);
@@ -28,11 +32,14 @@ export default function ReviewBoard() {
   }, [dirty]);
 
   function replace(next: Review | null) {
-    if (dirty && !window.confirm('Discard the unsaved changes in this review?')) return;
+    if (dirty && !window.confirm('Discard the unsaved changes in this review?')) return false;
+    setBaseline(null);
+    setRevision(n => n + 1);
     setDraft(next);
     setDirty(false);
     setError('');
     requestAnimationFrame(() => project.current?.focus());
+    return true;
   }
 
   async function open(input: HTMLInputElement) {
@@ -41,7 +48,10 @@ export default function ReviewBoard() {
     if (!selected) return;
     try {
       if (selected.size > 65536) throw new Error('File too large');
-      replace(parseReview(await selected.text()));
+      const useAsBaseline = comparing.current;
+      const review = parseReview(await selected.text());
+      if (useAsBaseline) { setBaseline(review); setError(''); }
+      else replace(review);
     } catch {
       setError('Could not open this file. Choose a SiteGuard review JSON file up to 64 KB. Your current view is unchanged.');
     }
@@ -68,6 +78,8 @@ export default function ReviewBoard() {
     if (!draft) return;
     const message = 'Start a new release with the same owners? This clears the project name, statuses and notes in this tab.';
     if (!window.confirm(dirty ? message + ' Unsaved changes will be lost.' : message)) return;
+    setBaseline(draft);
+    setRevision(n => n + 1);
     edit(nextRelease(draft));
     project.current?.focus();
   }
@@ -84,18 +96,24 @@ export default function ReviewBoard() {
       {ready && <div className="actions">
         {draft && <button onClick={() => replace(null)}>Sample</button>}
         <input ref={file} type="file" accept=".json,application/json" hidden onChange={event => open(event.currentTarget)} />
-        <button onClick={() => file.current?.click()}>Open JSON</button>
+        <button onClick={() => { comparing.current = false; file.current?.click(); }}>Open JSON</button>
         <button onClick={() => window.print()}>Print / PDF</button>
         {draft ? <button className="primary" onClick={save}>Save JSON</button>
           : <button className="primary" onClick={() => replace(blank())}>Start a review</button>}
       </div>}
     </div>
+    {ready && <History draft={draft} restore={replace} compare={setBaseline} saved={() => setDirty(false)} />}
     {error && <p className="text-amber-300 mb-4 screen" role="alert">{error}</p>}
     {draft && <div className="screen mb-6">
       <label>Project or release<input ref={project} maxLength={100} value={draft.project} placeholder="Storefront · April release"
         onChange={event => edit({ ...draft, project: event.target.value })} /></label>
-      <p className="help" role="status">{dirty ? 'Unsaved changes. ' : ''}Save JSON to resume later. Nothing is uploaded.</p>
+      <p className="help" role="status">{dirty ? 'Unsaved changes. ' : ''}Save a snapshot in Local history or download JSON to resume later.</p>
     </div>}
+    {draft && <>
+      <div className="screen mb-2"><button onClick={() => { comparing.current = true; file.current?.click(); }}>Compare JSON</button></div>
+      <ReportSettings key={revision} draft={draft} />
+      {baseline && <Comparison before={baseline} after={draft} close={() => setBaseline(null)} />}
+    </>}
     <div className="report">
       <aside>
         {draft && counts ? <>
