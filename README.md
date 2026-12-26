@@ -49,6 +49,8 @@ Choose **Español** or **English** on the review board. This changes labels and 
 
 Under **Local history**, choose **Back up history** to download all saved snapshots as one plain-text JSON file. Save current edits as a snapshot first if they should travel too. In the destination browser choose **Restore history**, select the backup (up to 16 MiB) and confirm. Use **Open JSON** for an individual review instead.
 
+When local history is open in two tabs of the same browser profile, saving, restoring or deleting snapshots updates both lists. In-progress drafts stay separate.
+
 Restore validates the whole backup, preserves original timestamps and skips identical copies. Conflicting snapshots or insufficient storage stop the import and roll back new entries. The current draft stays open. Store the backup privately because it includes every saved note, even when notes are hidden in a PDF.
 
 ### Where the data goes
@@ -106,6 +108,20 @@ npm audit
 The test suite uses locally installed Google Chrome via Playwright Core. It checks Astro diagnostics, four production configurations, keyboard controls, file handling, small screens and print visibility. The workspace suite tests two independent browser sessions, offline reload, Spanish controls and serious or critical axe findings on a mobile draft. It also runs the Worker type check and mocked Vitest suite. No live website is required.
 
 The root manifest pins two dependencies of SVGO 4.1.0 to patched versions. Revisit those overrides when upgrading SVGO. Verify the lockfile with a fresh `npm ci` before committing changes.
+
+### Ten local demo sites
+
+Run `npm run demo:sites --workspace frontend` to print ten local URLs. Each site runs on its own loopback port until Ctrl+C. In another terminal, use `npm run dev:frontend` to open SiteGuard alongside them. All ads and stories are fictional. The demos use no external assets.
+
+| Demo sites | Browser interactions |
+| --- | --- |
+| City Ledger, Trail Maps, Market Box | Stacked ads, dismissible fixed banner and rotating offer |
+| Sunday Post, River Cinema | Newsletter dialog and separate ticket window |
+| Station Journal, Green Line | HTTP redirect and browser navigation |
+| Harbor Weather, Orchard Studio | Delayed forecast and image |
+| Local Festival | Ad, interstitial, redirect and delayed lineup |
+
+Run `npm run test:sites --workspace frontend` to start and stop the sites automatically and exercise the production review UI in Chrome. Each scenario uses a fresh browser context. The test switches tabs, records the displayed content in a custom follow-up, checks the Markdown preview with and without notes, checks keyboard focus and reopens a snapshot after reload. A separate check covers history across two tabs. These tests run inside `npm test` and cover manual reviews only.
 
 ### Project layout
 

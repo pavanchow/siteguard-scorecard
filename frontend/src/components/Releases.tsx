@@ -1,5 +1,5 @@
 import { useText } from './language';
-import { useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { labelFor, serializeReview, summarize, type Review } from './review';
 import { download } from './download';
 import { archive, backupLimit, mergeHistory, prefix, readArchive, snapshots, type Snapshot } from './history';
@@ -54,6 +54,23 @@ export function History({ draft, restore, compare, saved }: {
       setMessage(t('Browser storage unavailable. Use JSON files instead.'));
     }
   }
+
+  const refreshFromStorage = useEffectEvent(() => refresh(t('History updated in another tab.')));
+  useEffect(() => {
+    if (!open) return;
+    let timer: number | undefined;
+    function onStorage(event: StorageEvent) {
+      if (event.key !== null && !event.key.startsWith(prefix)) return;
+      // A backup restore sends one storage event per snapshot.
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => refreshFromStorage(), 60);
+    }
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.clearTimeout(timer);
+    };
+  }, [open]);
 
   function save() {
     if (!draft) return;

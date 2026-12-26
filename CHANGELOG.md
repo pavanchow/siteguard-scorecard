@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Refresh open local history lists when another tab saves, restores or deletes snapshots. Each tab keeps its own draft.
+- Add ten loopback demo sites and browser tests for manual reviews across tabs.
+
 - Carry open follow-ups into the next release and jump to tasks by owner, topic or deadline.
 - Omit topic notes and exclusion reasons from print without changing the saved review.
 - Back up and restore all local snapshots with duplicate detection and validation.

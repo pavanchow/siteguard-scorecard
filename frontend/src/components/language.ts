@@ -66,6 +66,7 @@ const es: Record<string, string> = {
   "Open": "Abrir",
   "Compare": "Comparar",
   "Delete": "Eliminar",
+  "History updated in another tab.": "Historial actualizado en otra pestaña.",
   "Snapshot deleted.": "Copia eliminada.",
   "Release comparison": "Comparación de versiones",
   "Completion": "Avance",
