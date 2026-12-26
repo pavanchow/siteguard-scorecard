@@ -1,3 +1,4 @@
+import Walkthrough from './Walkthrough';
 import { useText } from './language';
 import { blank, serializeReview, starterIds, type Review } from './review';
 import { download } from './download';
@@ -29,6 +30,7 @@ export default function Guide({ draft, start }: { draft: Review | null; start: (
       </ol>
       <p className="help">{t('Every checklist includes six core topics. Add custom topics to make your own template.')}</p>
       <div className="actions mt-3">
+        <Walkthrough start={start} />
         <button onClick={() => begin(['Checkout', 'Order emails'])}>{t('Store launch')}</button>
         <button onClick={() => begin(['Release notes', 'Installation guide'])}>{t('Open-source release')}</button>
         <button onClick={() => begin([])}>{t('Core checklist')}</button>

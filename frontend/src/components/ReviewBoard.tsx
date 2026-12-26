@@ -1,3 +1,6 @@
+import Branding from './Branding';
+import Projects from './Projects';
+import Transfer from './Transfer';
 import FollowUps from './FollowUps';
 import Guide from './Guide';
 import { Locale, languages, useText, type Language } from './language';
@@ -37,6 +40,7 @@ function Board({ language, change }: { language: Language; change: (value: Langu
   const [ready, setReady] = useState(false);
   const [draft, setDraft] = useState<Review | null>(null);
   const [baseline, setBaseline] = useState<Review | null>(null);
+  const [workspace, setWorkspace] = useState('');
   const [teamSession, setTeamSession] = useState(0);
   const [revision, setRevision] = useState(0);
   const comparing = useRef(false);
@@ -131,6 +135,13 @@ function Board({ language, change }: { language: Language; change: (value: Langu
     }
   }
 
+  function switchProject(name: string) {
+    if (!replace(null)) return false;
+    if (!draft) setTeamSession(n => n + 1);
+    setWorkspace(name);
+    return true;
+  }
+
   function compare(review: Review | null) {
     readVersion.current++;
     setBaseline(review);
@@ -210,7 +221,10 @@ function Board({ language, change }: { language: Language; change: (value: Langu
           <p className="text-3xl sm:text-4xl font-semibold tracking-tight mb-3">{t('Website security review')}</p>
           <p className="text-slate-300">{t('Explore the sample or start a blank checklist. Assign owners, record next steps and print a copy.')}</p>
         </div>
-    {ready && <Guide draft={draft} start={review => { if (replace(review) && Object.keys(review.items).length > keys.length) edit(review); }} />}
+    {ready && <Projects active={workspace} change={switchProject} />}
+    {ready && <Guide draft={draft} start={review => {
+      if (replace(review) && (review.project || Object.keys(review.items).length > keys.length)) edit(review);
+    }} />}
     <div className="toolbar">
       <div>
         <p className="eyebrow">{t(draft ? 'Manual review' : 'Sample scorecard')}</p>
@@ -226,7 +240,8 @@ function Board({ language, change }: { language: Language; change: (value: Langu
       </div>}
     </div>
     {ready && import.meta.env.PUBLIC_TEAM_MODE === 'true' && <Team key={teamSession} draft={draft} restore={review => replace(review, null, true)} />}
-    {ready && <History draft={draft} restore={replace} compare={compare} saved={saved} removed={removed} />}
+    {ready && <Transfer key={'transfer-' + revision} draft={draft} restore={replace} compare={compare} />}
+    {ready && <History key={'history-' + workspace} project={workspace} draft={draft} restore={replace} compare={compare} saved={saved} removed={removed} />}
     {error && <p className="text-amber-300 mb-4 screen" role="alert">{error}</p>}
     {draft && <div className="screen mb-6">
       {dirty && downloaded && <button onClick={() => saved(null)}>{t('I saved the JSON file')}</button>}
@@ -236,6 +251,7 @@ function Board({ language, change }: { language: Language; change: (value: Langu
     </div>}
     {draft && <>
       <div className="screen mb-2"><button onClick={() => { comparing.current = true; file.current?.click(); }}>{t('Compare JSON')}</button></div>
+      <Branding key={'branding-' + revision} />
       <ReportSettings key={revision} draft={draft} omitNotes={omitNotes} setOmitNotes={setOmitNotes} />
       <FollowUps key={'queue-' + revision} draft={draft} date={date} />
       {baseline && <Comparison before={baseline} after={draft} close={() => compare(null)} />}
@@ -316,5 +332,13 @@ function Board({ language, change }: { language: Language; change: (value: Langu
         })}
       </div>
     </div>
+    {draft && counts && <nav className="screen mobile-rail" aria-label={t('Review shortcuts')}>
+      <button onClick={() => project.current?.focus()}>{t('Project or release')}</button>
+      <button disabled={!counts.unreviewed} aria-label={t('Next unreviewed topic')} onClick={() => {
+        const key = Object.keys(draft.items).find(k => draft.items[k].status === 'Unreviewed') ?? keys[0];
+        document.getElementById(key)?.focus();
+      }}>{t('Next')} · {counts.applicable ? counts.reviewed + '/' + counts.applicable : '—'}</button>
+      <button className="primary" onClick={save}>{t('Download JSON')}</button>
+    </nav>}
   </section>;
 }

@@ -2,6 +2,14 @@
 
 Start from the latest `dev`. Open pull requests against `dev`. Use [private reporting](SECURITY.md) for security issues.
 
+## First contribution
+
+- **Documentation only**. Edit a confusing step in the README or add a fictional example. Use GitHub’s editor on a branch from `dev`. No local setup is needed for wording changes.
+- **Translations**. Improve a label in `frontend/src/components/language.ts`. Include the language and where the label appears. Keep saved status values unchanged.
+- **Feedback**. [Report a bug](https://github.com/pavanchow/siteguard-scorecard/issues/new?template=bug.yml) with steps, expected behavior and browser details, or [suggest a feature](https://github.com/pavanchow/siteguard-scorecard/issues/new?template=feature.yml) with a concrete release workflow. Use fictional names and remove private notes, logos and customer data from screenshots.
+
+## Code changes
+
 1. Install Node 24, npm and Google Chrome. Run `npm ci` at the repository root.
 2. Run `npm run dev:frontend` and use fictional reviews. Avoid committing notes, generated reports or environment files.
 3. Add a regression test alongside the relevant browser or unit tests. Keep saved files readable and update the translated strings when changing the interface.

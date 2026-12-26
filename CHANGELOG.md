@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.2.0 (unreleased)
+
+- Practice a first review in a guided tour and use shortcuts on mobile.
+- Organize snapshots, backups and trends by local project. Compare two saved reviews without opening either as a draft.
+- Preview review JSON before importing and export spreadsheet CSV with optional notes.
+- Customize printed reports with a title, accent color and local logo.
+- Add contributor guidance and direct links for feedback.
+
 ## [v1.1.1](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.1.1) (2026-12-26)
 
 - Match built-in starter topics across independent reviews and translate their display names without changing custom labels.

@@ -1,6 +1,26 @@
 import { parseReview, serializeReview, type Review } from './review';
 
 export const prefix = 'siteguard:release:';
+const projects = 'siteguard:project:';
+
+export function scopeFor(project: string) {
+  return project ? projects + encodeURIComponent(project.toWellFormed()) + ':' : '';
+}
+
+export function projectNames() {
+  const names = new Set<string>();
+  for (const key of Object.keys(localStorage)) {
+    if (!key.startsWith(projects)) continue;
+    try {
+      const name = decodeURIComponent(key.slice(projects.length).split(':')[0]);
+      const scope = scopeFor(name);
+      if (!name || name.length > 60 || !key.startsWith(scope + prefix)) continue;
+      timestamp(key.slice(scope.length));
+      names.add(name);
+    } catch { continue; }
+  }
+  return [...names].sort((a, b) => a.localeCompare(b));
+}
 export const backupLimit = 16 * 1024 * 1024;
 const format = 'siteguard-history-v1';
 export type Snapshot = { key: string; time: number; review: Review };
@@ -11,12 +31,12 @@ function timestamp(key: string) {
   return Number(match[1]);
 }
 
-export function snapshots() {
+export function snapshots(scope: string) {
   const entries: Snapshot[] = [];
   let invalid = 0;
-  for (const key of Object.keys(localStorage).filter(key => key.startsWith(prefix))) {
+  for (const key of Object.keys(localStorage).filter(key => key.startsWith(scope + prefix))) {
     try {
-      entries.push({ key, time: timestamp(key), review: parseReview(localStorage.getItem(key) ?? '') });
+      entries.push({ key: key.slice(scope.length), time: timestamp(key.slice(scope.length)), review: parseReview(localStorage.getItem(key) ?? '') });
     } catch { invalid++; }
   }
   return { entries: entries.sort((a, b) => b.time - a.time), invalid };
@@ -39,10 +59,11 @@ export function readArchive(text: string) {
   return records;
 }
 
-export function mergeHistory(records: Map<string, string>) {
+export function mergeHistory(records: Map<string, string>, scope: string) {
   const added: string[] = [];
   try {
-    for (const [key, value] of records) {
+    for (const [id, value] of records) {
+      const key = scope + id;
       const existing = localStorage.getItem(key);
       if (existing !== null) {
         if (serializeReview(parseReview(existing)) !== value) throw new Error('Conflicting snapshot');

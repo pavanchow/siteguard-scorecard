@@ -139,3 +139,29 @@
   .light .board :is(input,textarea)::placeholder { color: #556477; }
   .light .board :is(.report-options, .entry, article) { border-color: #a3b5c7; }
 }
+
+.projects { margin: -1rem 0 1rem; }
+.projects button, .history-pair label { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.projects [aria-pressed=true] { text-decoration: underline; text-underline-offset: .25rem; }
+.board .tour label { display: block; text-align: left; }
+.tour .actions { justify-content: space-between; }
+.board .dropzone { border: 1px dashed currentColor; border-radius: .7rem; padding: .8rem; }
+.board input[type=file] { max-width: 100%; overflow: hidden; }
+.board input[type=file]::file-selector-button { text-decoration: underline; cursor: pointer; margin-right: .6rem; }
+.board input[type=color] { height: 3rem; padding: .25rem; cursor: pointer; }
+.brand { display: flex; gap: 1rem; align-items: center; margin: 1rem 0; padding: .8rem; border-left: .4rem solid; font-size: 1.25rem; break-inside: avoid; }
+.brand img { max-width: 30%; max-height: 4rem; object-fit: contain; }
+.delta { margin: .5rem 0; font-variant-numeric: tabular-nums; }
+.history-pair select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.mobile-rail { display: none; }
+@media screen and (max-width: 720px) {
+  .board :is(button, summary) { min-height: 44px; }
+  .board :is(input, select, textarea, button) { scroll-margin-block: 1rem 8rem; }
+  .board .actions > *, .toolbar > *, .board .grid > * { max-width: 100%; min-width: 0; }
+  .board button { white-space: normal; overflow-wrap: anywhere; }
+  .board .handoff { max-height: 90dvh; overflow: auto; overscroll-behavior: contain; }
+  .board .report-options, .board .release-panel { padding: .75rem; }
+  .mobile-rail { position: sticky; bottom: 0; z-index: 1; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .35rem; background: #101b30; padding: .5rem .3rem max(.5rem, env(safe-area-inset-bottom)); border-top: 1px solid #74889f; }
+  .light .mobile-rail { background: #f4f7fb; }
+  .mobile-rail button { padding: .4rem; font-size: .8rem; }
+}

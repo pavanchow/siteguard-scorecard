@@ -3,9 +3,10 @@ import { useText } from './language';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { labelFor, parseReview, serializeReview, summarize, type Review } from './review';
 import { download } from './download';
-import { archive, backupLimit, mergeHistory, prefix, readArchive, snapshots, type Snapshot } from './history';
+import { archive, backupLimit, mergeHistory, prefix, readArchive, scopeFor, snapshots, type Snapshot } from './history';
 
-export function History({ draft, restore, compare, saved, removed }: {
+export function History({ project, draft, restore, compare, saved, removed }: {
+  project: string;
   draft: Review | null;
   restore: (review: Review, key: string) => boolean;
   compare: (review: Review) => void;
@@ -13,16 +14,19 @@ export function History({ draft, restore, compare, saved, removed }: {
   removed: (key: string | null) => void;
 }) {
   const t = useText();
+  const scope = scopeFor(project);
   const historyButton = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [entries, setEntries] = useState<Snapshot[]>([]);
   const [message, setMessage] = useState('');
 
   const file = useRef<HTMLInputElement>(null);
+  const importVersion = useRef(0);
+  useEffect(() => () => { importVersion.current++; }, []);
 
   function backup() {
     try {
-      const { entries, invalid } = snapshots();
+      const { entries, invalid } = snapshots(scope);
       if (!entries.length || invalid) return refresh(t('Could not back up all snapshots.'));
       const text = archive(entries);
       if (new Blob([text]).size > backupLimit) throw new Error();
@@ -35,21 +39,23 @@ export function History({ draft, restore, compare, saved, removed }: {
     const selected = input.files?.[0];
     input.value = '';
     if (!selected) return;
+    const version = ++importVersion.current;
     let records: Map<string, string>;
     try {
       if (selected.size > backupLimit) throw new Error();
       records = readArchive(await selected.text());
     } catch { return setMessage(t('Invalid history backup. Choose a SiteGuard history file up to 16 MiB.')); }
-    if (!window.confirm(t('Merge these snapshots into local history?') + ' (' + records.size + ')')) return;
+    if (version !== importVersion.current) return;
+    if (!window.confirm(t('Merge these snapshots into local history?') + ' · ' + (project ? '“' + project + '”' : t('Default')) + ' (' + records.size + ')')) return;
     try {
-      const added = mergeHistory(records);
+      const added = mergeHistory(records, scope);
       refresh(t('Restored') + ' · ' + added + ' / ' + records.size + '. ' + t('Existing copies skipped.'));
     } catch { refresh(t('Restore failed. Check available space and conflicting snapshots.')); }
   }
 
   function refresh(notice = '') {
     try {
-      const { entries, invalid } = snapshots();
+      const { entries, invalid } = snapshots(scope);
       setEntries(entries);
       setMessage(invalid ? notice + t(' Unreadable entries skipped: ') + invalid : notice);
     } catch {
@@ -63,7 +69,7 @@ export function History({ draft, restore, compare, saved, removed }: {
   useEffect(() => {
     let timer: number | undefined;
     function onStorage(event: StorageEvent) {
-      if (event.key !== null && !event.key.startsWith(prefix)) return;
+      if (event.key !== null && !event.key.startsWith(scope + prefix)) return;
       if (event.storageArea !== localStorage) return;
       if (event.newValue === null) notifyRemoved(event.key);
       if (!open) return;
@@ -76,12 +82,12 @@ export function History({ draft, restore, compare, saved, removed }: {
       window.removeEventListener('storage', onStorage);
       window.clearTimeout(timer);
     };
-  }, [open]);
+  }, [open, scope]);
 
   function save() {
     if (!draft) return;
     try {
-      const key = prefix + Date.now() + ':' + crypto.randomUUID();
+      const key = scope + prefix + Date.now() + ':' + crypto.randomUUID();
       const text = serializeReview(draft);
       parseReview(text);
       localStorage.setItem(key, text);
@@ -93,8 +99,8 @@ export function History({ draft, restore, compare, saved, removed }: {
   function remove(entry: Snapshot) {
     if (!window.confirm(t('Delete this local snapshot of ') + (entry.review.project || t('Untitled review')) + ' · ' + new Date(entry.time).toLocaleString() + '?')) return;
     try {
-      localStorage.removeItem(entry.key);
-      removed(entry.key);
+      localStorage.removeItem(scope + entry.key);
+      removed(scope + entry.key);
       refresh(t('Snapshot deleted.'));
       historyButton.current?.focus();
     } catch { setMessage(t('Could not delete this snapshot.')); }
@@ -103,6 +109,7 @@ export function History({ draft, restore, compare, saved, removed }: {
   return <div className="screen mb-4">
     <button ref={historyButton} aria-expanded={open} onClick={() => { refresh(); setOpen(!open); }}>{t('Local history')}</button>
     {open && <section className="release-panel" aria-label={t('Local history')}>
+      <p className="eyebrow">{t('Local project')} · {project ? '“' + project + '”' : t('Default')}</p>
       <p className="help">{t('Snapshots include notes in plain text. Anyone using this browser profile or another app on this origin may access them. Keep a JSON backup.')}</p>
       <div className="actions my-3">
         {draft && <button onClick={save}>{t('Save snapshot')}</button>}
@@ -114,17 +121,44 @@ export function History({ draft, restore, compare, saved, removed }: {
       <p role="status">{message}</p>
       {!entries.length && <p className="help">{t('No saved reviews on this device.')}</p>}
       {!!entries.length && <Trends entries={entries} />}
+      {entries.length > 1 && <HistoryComparison entries={entries} />}
       {entries.map((entry, index) => <div className="entry" key={entry.key}>
         <div id={`snapshot-${index}`}><strong>{entry.review.project.trim() || t('Untitled review')}</strong>
           <p className="help">{new Date(entry.time).toLocaleString()}</p></div>
         <div className="actions">
-          <button aria-describedby={`snapshot-${index}`} onClick={() => { if (restore(entry.review, entry.key)) setOpen(false); }}>{t('Open')}</button>
+          <button aria-describedby={`snapshot-${index}`} onClick={() => { if (restore(entry.review, scope + entry.key)) setOpen(false); }}>{t('Open')}</button>
           {draft && <button aria-describedby={`snapshot-${index}`} onClick={() => { compare(entry.review); setOpen(false); }}>{t('Compare')}</button>}
           <button aria-describedby={`snapshot-${index}`} onClick={() => remove(entry)}>{t('Delete')}</button>
         </div>
       </div>)}
     </section>}
   </div>;
+}
+
+function HistoryComparison({ entries }: { entries: Snapshot[] }) {
+  const t = useText();
+  const [pair, setPair] = useState<[string, string] | null>(null);
+  const selected = pair?.map(key => entries.find(e => e.key === key));
+  const before = selected?.[0];
+  const after = selected?.[1];
+  return <>
+    <button aria-expanded={!!pair} onClick={() => setPair(pair ? null : [entries[1].key, entries[0].key])}>{t('Compare snapshots')}</button>
+    {pair && <div className="history-pair">
+      <div className="grid sm:grid-cols-2 gap-3">
+        {pair.map((key, i) => <label key={i}>{t(i ? 'Comparison snapshot' : 'Baseline snapshot')}
+          <select value={selected?.[i] ? key : ''} onChange={e => setPair(i ? [pair[0], e.target.value] : [e.target.value, pair[1]])}>
+            <option value="" disabled>{t('Choose a snapshot')}</option>
+            {entries.map((entry, index) => <option key={entry.key} value={entry.key}>
+              {entries.length - index} · {entry.review.project || t('Untitled review')} · {new Date(entry.time).toLocaleString()}
+            </option>)}
+          </select>
+        </label>)}
+      </div>
+      {before && after && before.key !== after.key
+        ? <Comparison before={before.review} after={after.review} close={() => setPair(null)} />
+        : <p role="status">{t('Choose two different snapshots.')}</p>}
+    </div>}
+  </>;
 }
 
 function completion(review: Review) {
@@ -134,6 +168,11 @@ function completion(review: Review) {
 
 export function Comparison({ before, after, close }: { before: Review; after: Review; close: () => void }) {
   const t = useText();
+  const a = summarize(before);
+  const b = summarize(after);
+  const delta = (value: number) => value > 0 ? '+' + value : String(value);
+  const points = a.applicable && b.applicable
+    ? Math.round(100 * b.reviewed / b.applicable) - Math.round(100 * a.reviewed / a.applicable) : null;
   const keys = [...new Set([...Object.keys(before.items), ...Object.keys(after.items)])];
   const changes = keys.flatMap(key => {
     const previous = before.items[key];
@@ -159,6 +198,10 @@ export function Comparison({ before, after, close }: { before: Review; after: Re
       </div>
       <button className="screen" onClick={close}>{t('Stop comparing')}</button>
     </div>
+    <p className="delta">
+      {points !== null && <strong>{delta(points)} {t('percentage points')} · </strong>}
+      {t('Reviewed')} {delta(b.reviewed - a.reviewed)} · {t('Follow-ups')} {delta(b.pending - a.pending)} · {t('Excluded')} {delta(b.excluded - a.excluded)}
+    </p>
     {changes.length === 0 && <p>{t('No changes or open follow-ups.')}</p>}
     {changes.map(({key, from, to, change, previous, current}) => <div key={key} className="entry">
       <div><strong>{previous?.label && current?.label && previous.label !== current.label && labelFor(before, key, t) + ' → '}

@@ -3,7 +3,7 @@
 </p>
 <h1 align="center">SiteGuard Scorecard</h1>
 <p align="center">
-  A website security checklist for release day. Give each follow-up an owner and take the review with you.
+  Track website security reviews across releases. Assign follow-ups, compare snapshots and share a branded PDF.
 </p>
 <p align="center">
   <a href="https://pavanchow.github.io/siteguard-scorecard/"><strong>Try the scorecard</strong></a> ·
@@ -14,7 +14,28 @@
 
 ![SiteGuard showing a fictional store with four topics passed and two to review](docs/scorecard.png)
 
-## Published test evidence
+## What’s new in 1.2.0
+
+These changes are in the source tree and have **not been tested**. Use [the local setup](#run-locally) for this version. The hosted demo and published results below refer to v1.1.1.
+
+1. Choose **Take a tour** on the sample. Name a practice release, set a status and owner for Security headers, then choose **Use this review** to continue editing. Close the tour to discard the practice entries.
+2. For a separate history, choose **Local project** before starting a review. Enter a case-sensitive name and choose **Create or switch**. Save a snapshot to keep the project in the picker. Existing snapshots stay in **Default**, which opens on reload. Switching closes the current review and prompts before discarding unsaved edits.
+3. Save two snapshots in the same project. Open **Local history → Compare snapshots**, pick a baseline and a second snapshot, and read the changes in reviewed topics, follow-ups and exclusions. Completion changes use percentage points when both snapshots have applicable topics. The open draft stays untouched.
+4. On a phone, use the bottom bar to jump to the release name, focus an unreviewed topic or download the editable JSON.
+
+### Bring in a review or share a spreadsheet
+
+In **Import preview and CSV**, choose or drop one SiteGuard review JSON file (up to 256 KiB). Check the title and counts before choosing **Open** or, with a draft open, **Compare**. For a history archive, use **Restore history** instead.
+
+**Download CSV** exports all topics, statuses, owners and deadlines in the selected language. Notes and exclusion reasons are opt-in. Formula-like values receive an apostrophe prefix. Keep JSON for editing and re-import. CSV is for spreadsheets only.
+
+### Customize a PDF
+
+Open **Report branding** to add a report title, an accent stripe and a PNG or JPEG logo up to 2 MiB. Check the preview, then choose **Print / PDF**. Branding stays in the current view and resets when switching reviews. JSON, history backups and team reviews omit it.
+
+[Suggest an improvement](https://github.com/pavanchow/siteguard-scorecard/issues/new?template=feature.yml) or [make a first contribution](CONTRIBUTING.md#first-contribution).
+
+## Published test evidence for v1.1.1
 
 [SiteGuard v1.1.1](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.1.1) fixes starter comparisons and translations, protects drafts after snapshot deletion, rejects out-of-range deadlines and disconnects the previous team workspace when switching to another local review.
 
@@ -65,7 +86,7 @@ Choose **English**, **Español**, **Français** or **Português** (Brazil) on th
 
 ### Move local history between browsers
 
-Under **Local history**, choose **Back up history** to download all saved snapshots as one plain-text JSON file. Save current edits as a snapshot first if they should travel too. In the destination browser choose **Restore history**, select the backup (up to 16 MiB) and confirm. Use **Open JSON** for an individual review instead.
+Under **Local history**, choose **Back up history** to download the selected project’s saved snapshots as one plain-text JSON file. Back up each project separately. Save current edits as a snapshot first if they should travel too. In the destination browser select the receiving project first, then choose **Restore history**, select the backup (up to 16 MiB) and confirm. Use **Open JSON** for an individual review instead.
 
 When local history is open in two tabs of the same browser profile, saving, restoring or deleting snapshots updates both lists. In-progress drafts stay separate.
 
@@ -73,7 +94,7 @@ Restore validates the whole backup, preserves original timestamps and skips iden
 
 ### Where the data goes
 
-By default, drafts stay in memory. **Local history → Save snapshot** stores a plain-text copy in this browser until deleted or browser data is cleared. Anyone using this profile and other apps served from the same origin can access it. Export JSON for a backup. Opening a snapshot creates an editable copy. Deleting a snapshot leaves the current draft intact. If that snapshot backed the draft, the unsaved warning returns even when another tab deletes it. JSON files and printed copies include notes in plain text. Copied or downloaded Markdown can also include follow-up notes. Review them before sharing.
+Projects group snapshots within the same browser profile and share its storage and access permissions. Project names are visible in storage. Deleting the last snapshot removes a named project from the picker after switching away. By default, drafts stay in memory. **Local history → Save snapshot** stores a plain-text copy in this browser until deleted or browser data is cleared. Anyone using this profile and other apps served from the same origin can access it. Export JSON for a backup. Opening a snapshot creates an editable copy. Deleting a snapshot leaves the current draft intact. If that snapshot backed the draft, the unsaved warning returns even when another tab deletes it. JSON files and printed copies include notes in plain text. Copied or downloaded Markdown can also include follow-up notes. Review them before sharing.
 
 **Export follow-ups** includes owners and dates. Enter a GitHub repository as `owner/repository` to open an issue draft. Opening it sends the preview to GitHub in the URL, which can remain in browser history. Notes are opt-in. Only submit on GitHub after checking the preview. Copy Markdown for long drafts.
 
