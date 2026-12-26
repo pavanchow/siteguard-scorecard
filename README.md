@@ -14,9 +14,26 @@
 
 ![SiteGuard showing a fictional store with four topics passed and two to review](docs/scorecard.png)
 
-## What’s new in 1.2.0
+## What’s new in 1.3.0
 
-[SiteGuard v1.2.0](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.2.0) ships without a new test run. The published results below cover v1.1.1 only.
+[SiteGuard v1.3.0](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.3.0) was published without a test run. The [published results](#published-test-evidence-for-v111) cover v1.1.1 only.
+
+### Pick up where you left off
+
+- Open **Local project** for a dashboard sorted by the latest saved snapshot. Each card shows the release, save time, completion and open follow-ups. Select a project and open **Local history** to resume a snapshot. Unsaved edits do not change these totals.
+- On a private device, enable **Draft recovery → Remember unfinished reviews on this device** for the selected project. SiteGuard writes checklist edits, including notes, to local browser storage. Return to the same project and choose **Restore draft** by name and time. Each editing session has its own copy. Restoring starts a new session and keeps the original available for manual deletion.
+- Saving a snapshot or confirming a JSON download clears the active session’s recovery copy. Closing a review or switching away can leave an unfinished copy. Delete individual copies in **Draft recovery** or turn recovery off to delete all recovery copies in that project across tabs. This leaves snapshots and branding intact. Browser storage can fill up or be cleared. Keep a separate JSON backup.
+
+### Prepare a handoff
+
+- **Review readiness** points to unreviewed topics, unassigned follow-ups, missing deadlines and overdue work. Select a count to jump to the first match. One topic can count in multiple groups. These are planning reminders, not a security rating.
+- In **Follow-up queue**, filter by exact owner or an inclusive **Due by** date, which excludes undated items. **Export matching items** previews just those results for Markdown or a GitHub issue draft. Notes are optional. **Export follow-ups** on the main checklist still exports the full queue.
+- In **Local history → Compare snapshots**, select two snapshots and choose **Print this comparison** to print their names, timestamps and changes separately from the open review. Choose **Save as PDF** in the browser to keep a copy.
+- Comparisons show owner and deadline changes. **Show and print changed notes** reveals before and after text, including notes on removed topics. Leave it off to hide those details. The standalone comparison has its own setting. For an active draft report, **Omit topic notes and exclusion reasons** also hides the note changes in print.
+- Under **Report branding**, save the organization, preparer, title, accent and logo with **Save project branding**. New reviews in the same local project reuse them. **Clear project branding** removes the saved settings. The executive summary stays with the current view. Recovery copies and branding are excluded from history backups and team sharing.
+- In **Take a tour**, keyboard focus moves to the first field of each step and then to the summary heading. Step announcements include the position and topic.
+
+## Getting started
 
 1. Choose **Take a tour** on the sample. Name a practice release, set a status and owner for Security headers, then choose **Use this review** to continue editing. Close the tour to discard the practice entries.
 2. For a separate history, choose **Local project** before starting a review. Enter a case-sensitive name and choose **Create or switch**. Save a snapshot to keep the project in the picker. Existing snapshots stay in **Default**, which opens on reload. Switching closes the current review and prompts before discarding unsaved edits.
@@ -31,7 +48,7 @@ In **Import preview and CSV**, choose or drop one SiteGuard review JSON file (up
 
 ### Customize a PDF
 
-Open **Report branding** to add a report title, an accent stripe and a PNG or JPEG logo up to 2 MiB. Check the preview, then choose **Print / PDF**. Branding stays in the current view and resets when switching reviews. JSON, history backups and team reviews omit it.
+Open **Report branding** to add a report title, an accent stripe and a PNG or JPEG logo up to 2 MiB. Check the preview, then choose **Print / PDF**. Unsaved branding changes reset when switching reviews. JSON, history backups and team reviews omit it.
 
 [Suggest an improvement](https://github.com/pavanchow/siteguard-scorecard/issues/new?template=feature.yml) or [make a first contribution](CONTRIBUTING.md#first-contribution).
 
@@ -66,7 +83,7 @@ Choose **Local history → Completion trends** after saving a snapshot. Filter s
 
 ### Find the next action
 
-Open **Follow-up queue** to see open items in deadline order, with undated items last. Search by topic or owner, combine **Overdue only** and **Unassigned only**, or choose **Go to topic** to edit the matching row. Filters affect the queue only. The checklist, downloads and printed report retain the full review.
+Open **Follow-up queue** to see open items in deadline order, with undated items last. Search by topic or owner, combine **Overdue only** and **Unassigned only**, or choose **Go to topic** to edit the matching row. Filters apply to the queue and its matching-item export. The checklist, CSV, JSON and printed review retain all topics.
 
 ### Compare two releases
 
@@ -76,7 +93,7 @@ For real releases, open the newer review. Choose **Compare JSON** and select the
 
 ### Report for a release meeting
 
-Use **PDF report settings** to enter the organization, author and executive summary. Choose **Print report** and select **Save as PDF** in the browser. Turn off browser headers and footers for a clean page. Report-only fields stay in this view and are cleared when switching releases. By default the report includes all current notes. Select **Omit topic notes and exclusion reasons** to remove those fields from print. Check the summary, topic titles, owners, dates and active comparison before sharing because those remain visible. This option applies only to printing.
+Enter the organization and author under **Report branding** and the executive summary under **PDF report settings**. Choose **Print report** and select **Save as PDF** in the browser. Turn off browser headers and footers for a clean page. The executive summary resets when switching releases. By default the report includes all current notes. Select **Omit topic notes and exclusion reasons** to remove those fields from print. Check the summary, topic titles, owners, dates and active comparison before sharing because those remain visible. This option applies only to printing.
 
 ### Work offline or switch languages
 
@@ -94,7 +111,7 @@ Restore validates the whole backup, preserves original timestamps and skips iden
 
 ### Where the data goes
 
-Projects group snapshots within the same browser profile and share its storage and access permissions. Project names are visible in storage. Deleting the last snapshot removes a named project from the picker after switching away. By default, drafts stay in memory. **Local history → Save snapshot** stores a plain-text copy in this browser until deleted or browser data is cleared. Anyone using this profile and other apps served from the same origin can access it. Export JSON for a backup. Opening a snapshot creates an editable copy. Deleting a snapshot leaves the current draft intact. If that snapshot backed the draft, the unsaved warning returns even when another tab deletes it. JSON files and printed copies include notes in plain text. Copied or downloaded Markdown can also include follow-up notes. Review them before sharing.
+Projects group snapshots within the same browser profile and share its storage and access permissions. Project names are visible in storage. A named project stays in the picker while it has snapshots, saved branding or recovery data. By default, drafts stay in memory. **Local history → Save snapshot** stores a plain-text copy in this browser until deleted or browser data is cleared. Anyone using this profile and other apps served from the same origin can access it. Export JSON for a backup. Opening a snapshot creates an editable copy. Deleting a snapshot leaves the current draft intact. If that snapshot backed the draft, the unsaved warning returns even when another tab deletes it. JSON files and printed copies include notes in plain text. Copied or downloaded Markdown can also include follow-up notes. Review them before sharing.
 
 **Export follow-ups** includes owners and dates. Enter a GitHub repository as `owner/repository` to open an issue draft. Opening it sends the preview to GitHub in the URL, which can remain in browser history. Notes are opt-in. Only submit on GitHub after checking the preview. Copy Markdown for long drafts.
 

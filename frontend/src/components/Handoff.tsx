@@ -1,5 +1,5 @@
 import { useText } from './language';
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { download } from './download';
 import { labelFor, summarize, type Review } from './review';
 
@@ -9,16 +9,16 @@ function literal(value: string) {
   return fence + ' ' + text + ' ' + fence;
 }
 
-function markdown(review: Review, notes: boolean, t: (text: string) => string) {
+function markdown(review: Review, selection: string[] | undefined, notes: boolean, t: (text: string) => string) {
   const { reviewed, applicable, unreviewed, excluded } = summarize(review);
   const lines = [
     '## ' + t('Follow-ups for ') + literal(review.project.trim() || t('Untitled review')),
     '',
-    (applicable ? reviewed + '/' + applicable + t(' reviewed') : t('No applicable topics')) +
+    selection ? t('Follow-ups') + ' · ' + selection.length : (applicable ? reviewed + '/' + applicable + t(' reviewed') : t('No applicable topics')) +
       ' · ' + unreviewed + t(' unreviewed · ') + excluded + t(' not applicable'),
     '',
   ];
-  for (const key of Object.keys(review.items)) {
+  for (const key of selection ?? Object.keys(review.items)) {
     const item = review.items[key];
     if (item.status !== 'Follow up') continue;
     const owner = item.owner.trim() ? literal(item.owner) : t('Unassigned');
@@ -29,14 +29,15 @@ function markdown(review: Review, notes: boolean, t: (text: string) => string) {
   return lines.join('\n') + '\n';
 }
 
-export default function Handoff({ review }: { review: Review }) {
+export default function Handoff({ review, selection }: { review: Review; selection?: string[] }) {
+  const titleId = useId();
   const t = useText();
   const dialog = useRef<HTMLDialogElement>(null);
   const [repo, setRepo] = useState('');
   const [notes, setNotes] = useState(false);
   const [message, setMessage] = useState('');
-  const { pending } = summarize(review);
-  const text = markdown(review, notes, t);
+  const pending = selection?.length ?? summarize(review).pending;
+  const text = markdown(review, selection, notes, t);
 
   const valid = /^[a-zA-Z0-9-]+\/[a-zA-Z0-9_.-]+$/.test(repo) && !/\/\.{1,2}$/.test(repo);
   const path = repo.split('/').map(part => encodeURIComponent(part.toWellFormed())).join('/');
@@ -59,10 +60,10 @@ export default function Handoff({ review }: { review: Review }) {
       setNotes(false);
       setMessage('');
       dialog.current?.showModal();
-    }}>{t('Export follow-ups (')}{pending})</button>
-    <dialog ref={dialog} aria-labelledby="handoff-title" className="handoff screen">
+    }}>{t(selection ? 'Export matching items (' : 'Export follow-ups (')}{pending})</button>
+    <dialog ref={dialog} aria-labelledby={titleId} className="handoff screen">
       <div className="flex justify-between items-center gap-3">
-        <h3 id="handoff-title" className="font-semibold text-lg">{t('Markdown checklist')}</h3>
+        <h3 id={titleId} className="font-semibold text-lg">{t('Markdown checklist')}</h3>
         <button onClick={() => dialog.current?.close()}>{t('Close')}</button>
       </div>
       {pending ? <>

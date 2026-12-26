@@ -14,8 +14,9 @@ export function projectNames() {
     try {
       const name = decodeURIComponent(key.slice(projects.length).split(':')[0]);
       const scope = scopeFor(name);
-      if (!name || name.length > 60 || !key.startsWith(scope + prefix)) continue;
-      timestamp(key.slice(scope.length));
+      if (!name || name.length > 60 || !key.startsWith(scope)) continue;
+      const id = key.slice(scope.length);
+      if (id !== 'siteguard:branding' && !id.startsWith('siteguard:recovery')) timestamp(id);
       names.add(name);
     } catch { continue; }
   }

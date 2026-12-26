@@ -1,3 +1,4 @@
+import { createPortal, flushSync } from 'react-dom';
 import Trends from './Trends';
 import { useText } from './language';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
@@ -155,9 +156,34 @@ function HistoryComparison({ entries }: { entries: Snapshot[] }) {
         </label>)}
       </div>
       {before && after && before.key !== after.key
-        ? <Comparison before={before.review} after={after.review} close={() => setPair(null)} />
+        ? <SnapshotReport key={JSON.stringify(pair)} before={before} after={after} close={() => setPair(null)} />
         : <p role="status">{t('Choose two different snapshots.')}</p>}
     </div>}
+  </>;
+}
+
+function SnapshotReport({ before, after, close }: { before: Snapshot; after: Snapshot; close: () => void }) {
+  const t = useText();
+  const [printing, setPrinting] = useState(false);
+  const [notes, setNotes] = useState(false);
+  useEffect(() => {
+    const finish = () => setPrinting(false);
+    window.addEventListener('afterprint', finish);
+    return () => window.removeEventListener('afterprint', finish);
+  }, []);
+  const report = <>
+    <p>{t('Baseline snapshot')} · {new Date(before.time).toLocaleString()}</p>
+    <p>{t('Comparison snapshot')} · {new Date(after.time).toLocaleString()}</p>
+    <Comparison before={before.review} after={after.review} close={close} showNotes={notes} />
+  </>;
+  return <>
+    <label><input type="checkbox" checked={notes} onChange={e => setNotes(e.target.checked)} /> {t('Show and print changed notes')}</label>
+    <button className="my-3" onClick={() => {
+      flushSync(() => setPrinting(true));
+      window.print();
+    }}>{t('Print this comparison')}</button>
+    {report}
+    {printing && createPortal(<div className="print-pair board">{report}</div>, document.body)}
   </>;
 }
 
@@ -166,8 +192,12 @@ function completion(review: Review) {
   return applicable ? Math.round(100 * reviewed / applicable) + '% (' + reviewed + '/' + applicable + ')' : 'No applicable topics';
 }
 
-export function Comparison({ before, after, close }: { before: Review; after: Review; close: () => void }) {
+export function Comparison({ before, after, close, showNotes, omitNotes }: {
+  before: Review; after: Review; close: () => void; showNotes?: boolean; omitNotes?: boolean;
+}) {
   const t = useText();
+  const [reveal, setReveal] = useState(false);
+  const visible = showNotes ?? reveal;
   const a = summarize(before);
   const b = summarize(after);
   const delta = (value: number) => value > 0 ? '+' + value : String(value);
@@ -198,6 +228,9 @@ export function Comparison({ before, after, close }: { before: Review; after: Re
       </div>
       <button className="screen" onClick={close}>{t('Stop comparing')}</button>
     </div>
+    {showNotes === undefined && <label className="screen">
+      <input type="checkbox" checked={reveal} onChange={e => setReveal(e.target.checked)} /> {t('Show and print changed notes')}
+    </label>}
     <p className="delta">
       {points !== null && <strong>{delta(points)} {t('percentage points')} · </strong>}
       {t('Reviewed')} {delta(b.reviewed - a.reviewed)} · {t('Follow-ups')} {delta(b.pending - a.pending)} · {t('Excluded')} {delta(b.excluded - a.excluded)}
@@ -208,7 +241,14 @@ export function Comparison({ before, after, close }: { before: Review; after: Re
         {labelFor(current ? after : before, key, t)}</strong> · {from === to ? t(to) : t(from) + ' → ' + t(to)}
         {previous && current && previous.owner !== current.owner && <p>{t('Owner ·')} {previous.owner || t('Unassigned')} → {current.owner || t('Unassigned')}</p>}
         {previous && current && previous.due !== current.due && <p>{t('Due ·')} {previous.due || '—'} → {current.due || '—'}</p>}
-        {previous && current && previous.note !== current.note && <p>{t('Notes changed')}</p>}
+        {(!previous || !current) && <p>{t('Owner ·')} {(previous ?? current).owner || t('Unassigned')} · {t('Due ·')} {(previous ?? current).due || '—'}</p>}
+        {(previous?.note ?? '') !== (current?.note ?? '') && <>
+          <p>{t('Notes changed')}</p>
+          {visible && <div className={omitNotes ? 'screen note-pair' : 'note-pair'}>
+            <div><strong>{t('Before')}</strong><p>{previous?.note || '—'}</p></div>
+            <div><strong>{t('After')}</strong><p>{current?.note || '—'}</p></div>
+          </div>}
+        </>}
       </div>
       <strong>{t(change)}</strong>
     </div>)}
@@ -219,24 +259,18 @@ export function ReportSettings({ draft, omitNotes, setOmitNotes }: {
   draft: Review; omitNotes: boolean; setOmitNotes: (value: boolean) => void;
 }) {
   const t = useText();
-  const [organization, setOrganization] = useState('');
-  const [author, setAuthor] = useState('');
   const [summary, setSummary] = useState('');
   const counts = summarize(draft);
   return <>
     <details className="screen report-options">
       <summary>{t('PDF report settings')}</summary>
-      <div className="grid sm:grid-cols-2 gap-3">
-        <label>{t('Organization')}<input maxLength={90} value={organization} onChange={e => setOrganization(e.target.value)} /></label>
-        <label>{t('Prepared by')}<input maxLength={90} value={author} onChange={e => setAuthor(e.target.value)} /></label>
-      </div>
       <label>{t('Executive summary')}<textarea rows={3} maxLength={650} value={summary} onChange={e => setSummary(e.target.value)} /></label>
       <label><input type="checkbox" checked={omitNotes} onChange={e => setOmitNotes(e.target.checked)} /> {t('Omit topic notes and exclusion reasons')}</label>
       <p>{t('Report settings reset when switching reviews. The summary, owners, dates and active comparison still print.')}</p>
       <button onClick={() => window.print()}>{t('Print report')}</button>
     </details>
     <section className="print-summary">
-      <p>{[organization, author && t('Prepared by') + ' ' + author, new Date().toLocaleDateString()].filter(Boolean).join('   ·   ')}</p>
+      <p>{new Date().toLocaleDateString()}</p>
       {omitNotes && <strong>{t('Topic notes and exclusion reasons omitted.')}</strong>}
       {summary && <p className="executive">{summary}</p>}
       <div className="metrics">

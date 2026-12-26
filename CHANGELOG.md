@@ -1,5 +1,14 @@
 # Changelog
 
+## [v1.3.0](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.3.0)
+
+No tests were run for this release. The latest published evidence covers v1.1.1.
+
+- Browse recent project snapshots and opt into local draft recovery per project.
+- Print a standalone historical comparison and optionally show before-and-after notes.
+- Jump to missing assignments, missing dates, overdue items and unreviewed topics. Export a filtered follow-up list by owner and deadline.
+- Save reusable project branding locally and navigate the guided tour with step-specific keyboard focus.
+
 ## [v1.2.0](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.2.0)
 
 No tests were run for this release. The latest published evidence covers v1.1.1.

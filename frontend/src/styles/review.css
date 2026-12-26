@@ -165,3 +165,18 @@
   .light .mobile-rail { background: #f4f7fb; }
   .mobile-rail button { padding: .4rem; font-size: .8rem; }
 }
+
+.project-list, .note-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .7rem; margin: .75rem 0; }
+.project-list button { text-align: left; }
+.project-list button span { display: block; font-weight: 400; margin-top: .35rem; }
+.projects .project-list button[aria-pressed=true] { border-color: currentColor; text-decoration: none; }
+.note-pair > div { border-inline-start: 2px solid #548e89; padding-inline-start: .65rem; }
+.note-pair p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.comparison .entry > div { flex: 1 1 70%; }
+.readiness { padding: .8rem 0; }
+.print-pair { display: none; }
+@media print {
+  body:has(> .print-pair) > :not(.print-pair) { display: none !important; }
+  body > .print-pair { display: block; }
+  .comparison .entry { break-inside: avoid; }
+}
