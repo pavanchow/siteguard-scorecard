@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Run the 126 browser cases with Pixel 7 emulation in desktop Chrome.
+- Add local security regression tests for authentication, invalid imports, concurrency and literal HTML rendering.
+
 - Match equivalent Unicode spellings and repeated spaces when searching for follow-up owners and topics.
 - Run the 126 browser cases in Chrome, Firefox and desktop Safari. Firefox joins CI and Safari is available on a Mac.
 

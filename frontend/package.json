@@ -9,12 +9,13 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "npm run check && node --test tests/review.mjs && npm run test:sites && npm run test:matrix",
-    "test:workspace": "PUBLIC_TEAM_MODE=true npm run build -- --outDir ./node_modules/.team-dist && node --test tests/workspace.mjs",
+    "test:workspace": "PUBLIC_TEAM_MODE=true npm run build -- --outDir ./node_modules/.team-dist && node --test tests/workspace.mjs && node --test tests/security.mjs",
     "test:sites": "PUBLIC_TEAM_MODE=false PUBLIC_WORKER_URL= npm run build -- --outDir ./node_modules/.sites-dist && node --test tests/sites/ui.mjs",
     "demo:sites": "node tests/sites/server.mjs",
     "test:matrix": "PUBLIC_TEAM_MODE=false PUBLIC_WORKER_URL= npm run build -- --outDir ./node_modules/.matrix-dist && node --test tests/matrix.mjs",
     "test:firefox": "MATRIX_BROWSER=firefox npm run test:matrix",
-    "test:safari": "MATRIX_BROWSER=safari npm run test:matrix"
+    "test:safari": "MATRIX_BROWSER=safari npm run test:matrix",
+    "test:mobile-emulated": "MATRIX_BROWSER=android-emulated npm run test:matrix"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.11",

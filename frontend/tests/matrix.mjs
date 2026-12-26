@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { preview } from 'astro';
-import { chromium, firefox } from 'playwright-core';
+import { chromium, devices, firefox } from 'playwright-core';
 import { launchSafari } from './safari.mjs';
 
 const engine = process.env.MATRIX_BROWSER || 'chrome';
@@ -12,7 +12,7 @@ before(async () => {
   server = await preview({ outDir: './node_modules/.matrix-dist', logLevel: 'silent', server: { host: '127.0.0.1', port: 0 } });
   if (safari) browser = await launchSafari('http://127.0.0.1:' + server.port + '/siteguard-scorecard/');
   else if (engine === 'firefox') browser = await firefox.launch();
-  else if (engine === 'chrome') browser = await chromium.launch({ channel: 'chrome' });
+  else if (engine === 'chrome' || engine === 'android-emulated') browser = await chromium.launch({ channel: 'chrome' });
   else throw new Error('Unknown test browser: ' + engine);
   console.log(engine, browser.version());
 });
@@ -23,7 +23,7 @@ after(async () => {
 
 function check(name, run) {
   test(name, async t => {
-    const page = await browser.newPage({ serviceWorkers: 'block' });
+    const page = await browser.newPage({ ...(engine === 'android-emulated' ? devices['Pixel 7'] : {}), serviceWorkers: 'block' });
     const errors = [];
     if (!safari) {
       t.after(() => page.context().close());

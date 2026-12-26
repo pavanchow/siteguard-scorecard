@@ -129,6 +129,12 @@ For native desktop Safari, use a Mac with Remote Automation enabled and run `npm
 
 Safari uses keyboard activation, DOM input events, in-memory files and JSON blobs, and a test frame for exact viewport sizes. Print checks activate the app’s print CSS in that frame. These tests do not cover mouse hit testing, native file dialogs, printer output or iOS Safari.
 
+### Mobile and security checks
+
+Run `npm run test:mobile-emulated --workspace frontend` for all 126 cases using Playwright’s Pixel 7 settings in desktop Chrome, including touch input, device scale and mobile user agent. This runs in CI. It is emulation, and does not establish compatibility with Android Chrome or iOS Safari on a device. The responsive layout cases also deliberately override viewport dimensions.
+
+The workspace command includes [local security regression tests](frontend/tests/security.mjs) for unauthorized reads and writes, invalid and oversized bodies, stale revisions, concurrent writes and imported HTML displayed as text. These exercise a disposable local team server with a temporary key and directory. They are focused checks, not a comprehensive penetration test.
+
 ### Ten local demo sites
 
 Run `npm run demo:sites --workspace frontend` to print ten local URLs. Each site runs on its own loopback port until Ctrl+C. In another terminal, use `npm run dev:frontend` to open SiteGuard alongside them. All ads and stories are fictional. The demos use no external assets.
