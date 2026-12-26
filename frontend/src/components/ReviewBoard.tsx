@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { History, Comparison, ReportSettings } from './Releases';
 import Handoff from './Handoff';
 import { download } from './download';
-import { today, overdue, maxBytes, maxTopics, blank, keys, nextRelease, parseReview, serializeReview, summarize, statuses, topics, type Item, type Review, type Topic } from './review';
+import { normalizeLabel, today, overdue, maxBytes, maxTopics, blank, keys, nextRelease, parseReview, serializeReview, summarize, statuses, topics, type Item, type Review, type Topic } from './review';
 
 const example: Record<Topic, [string, string]> = {
   headers: ['Review', 'The web team will confirm that the new content policy works with checkout before launch.'],
@@ -15,10 +15,6 @@ const example: Record<Topic, [string, string]> = {
   mixed: ['Pass', 'Images, scripts and styles on the example page load over HTTPS.'],
   domains: ['Pass', 'The operations team confirmed ownership of the storefront’s connected services.'],
 };
-
-function topicName(label: string) {
-  return label.trim().replace(/\s+/g, ' ').normalize('NFC').toLowerCase();
-}
 
 export default function ReviewBoard() {
   const [spanish, setSpanish] = useState(false);
@@ -136,9 +132,9 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
   function addTopic() {
     const label = custom.trim();
     if (!draft || !label || Object.keys(draft.items).length >= maxTopics) return;
-    const name = topicName(label);
-    const reserved = keys.some(k => topicName(topics[k]) === name || topicName(spanishText(topics[k])) === name);
-    if (reserved || Object.values(draft.items).some(item => item.label && topicName(item.label) === name)) {
+    const name = normalizeLabel(label);
+    const reserved = keys.some(k => normalizeLabel(topics[k]) === name || normalizeLabel(spanishText(topics[k])) === name);
+    if (reserved || Object.values(draft.items).some(item => item.label && normalizeLabel(item.label) === name)) {
       setError(t('Choose a different topic name.'));
       return;
     }

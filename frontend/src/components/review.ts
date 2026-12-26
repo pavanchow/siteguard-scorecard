@@ -26,6 +26,10 @@ export function overdue(item: Item, date: string) {
   return item.status === 'Follow up' && !!item.due && item.due < date;
 }
 
+export function normalizeLabel(label: string) {
+  return label.trim().replace(/\s+/g, ' ').normalize('NFC').toLowerCase();
+}
+
 export function labelFor(review: Review, key: string) {
   return review.items[key].label ?? topics[key as Topic];
 }

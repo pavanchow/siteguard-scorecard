@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { preview } from 'astro';
-import { chromium } from 'playwright-core';
+import { chromium, firefox } from 'playwright-core';
 import { startSites } from './server.mjs';
 
 const button = (page, name) => page.getByRole('button', { name, exact: true });
@@ -73,7 +73,7 @@ test('SiteGuard manual review alongside ten local demo sites', async t => {
   const app = await preview({ outDir: './node_modules/.sites-dist', logLevel: 'silent', server: { host: '127.0.0.1', port: 0 } });
   t.after(() => app.stop());
   const url = 'http://127.0.0.1:' + app.port + '/siteguard-scorecard/';
-  const browser = await chromium.launch({ channel: 'chrome' });
+  const browser = process.env.MATRIX_BROWSER === 'firefox' ? await firefox.launch() : await chromium.launch({ channel: 'chrome' });
   t.after(() => browser.close());
 
   for (const [index, site] of demos.entries()) {

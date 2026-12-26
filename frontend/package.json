@@ -12,7 +12,9 @@
     "test:workspace": "PUBLIC_TEAM_MODE=true npm run build -- --outDir ./node_modules/.team-dist && node --test tests/workspace.mjs",
     "test:sites": "PUBLIC_TEAM_MODE=false PUBLIC_WORKER_URL= npm run build -- --outDir ./node_modules/.sites-dist && node --test tests/sites/ui.mjs",
     "demo:sites": "node tests/sites/server.mjs",
-    "test:matrix": "PUBLIC_TEAM_MODE=false PUBLIC_WORKER_URL= npm run build -- --outDir ./node_modules/.matrix-dist && node --test tests/matrix.mjs"
+    "test:matrix": "PUBLIC_TEAM_MODE=false PUBLIC_WORKER_URL= npm run build -- --outDir ./node_modules/.matrix-dist && node --test tests/matrix.mjs",
+    "test:firefox": "MATRIX_BROWSER=firefox npm run test:matrix",
+    "test:safari": "MATRIX_BROWSER=safari npm run test:matrix"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.11",

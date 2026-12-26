@@ -111,11 +111,23 @@ The root manifest pins two dependencies of SVGO 4.1.0 to patched versions. Revis
 
 ### 126 browser regression cases
 
-Run `npm run test:matrix --workspace frontend` for the [Chrome test suite](frontend/tests/matrix.mjs). It uses a local production build and a fresh browser context per case. Ten cases each cover topic names, date round trips, invalid imports, release comparisons, responsive layouts, queue filters, issue draft links, printed content, snapshots and next-release behavior. Draft links are inspected locally. No issues are posted.
+The [browser tests](frontend/tests/matrix.mjs) use a local production build. Chrome and Firefox run in a fresh Playwright context per case. Safari uses Apple’s WebDriver with a fresh frame and cleared test storage per case. Ten cases each cover topic names, date round trips, invalid imports, release comparisons, responsive layouts, queue filters, issue draft links, printed content, snapshots and next-release behavior. Draft links are inspected locally. No issues are posted.
 
 An additional 26 cases adapt [Web Platform Tests](frontend/tests/wpt/README.md) for month boundaries, leap years and modal focus restoration. The pinned fixtures are stored locally under their BSD 3-Clause license.
 
 The full `npm test` command also checks that a delayed JSON import cannot overwrite newer edits and that opening a review leaves focus in the field the user selects.
+
+Run from the repository root after `npm ci`. The default `npm test` includes the Chrome run. CI also runs Firefox in a separate job.
+
+```sh
+npm run test:matrix --workspace frontend
+node node_modules/playwright-core/cli.js install firefox
+npm run test:firefox --workspace frontend
+```
+
+For native desktop Safari, use a Mac with Remote Automation enabled and run `npm run test:safari --workspace frontend`. The [Safari runner](frontend/tests/safari.mjs) launches a temporary SafariDriver session. Run browser commands sequentially because they share a build directory. The local demo suite can also use Firefox via `MATRIX_BROWSER=firefox npm run test:sites --workspace frontend`.
+
+Safari uses keyboard activation, DOM input events, in-memory files and JSON blobs, and a test frame for exact viewport sizes. Print checks activate the app’s print CSS in that frame. These tests do not cover mouse hit testing, native file dialogs, printer output or iOS Safari.
 
 ### Ten local demo sites
 

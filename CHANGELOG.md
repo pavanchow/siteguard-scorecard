@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Match equivalent Unicode spellings and repeated spaces when searching for follow-up owners and topics.
+- Run the 126 browser cases in Chrome, Firefox and desktop Safari. Firefox joins CI and Safari is available on a Mac.
+
 - Keep newer edits when an earlier JSON file finishes loading.
 - Show the old and new names of a renamed custom topic in release comparisons.
 - Catch duplicate topic names across English and Spanish, including equivalent Unicode spellings and repeated spaces.

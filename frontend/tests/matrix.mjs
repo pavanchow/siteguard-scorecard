@@ -2,12 +2,19 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { preview } from 'astro';
-import { chromium } from 'playwright-core';
+import { chromium, firefox } from 'playwright-core';
+import { launchSafari } from './safari.mjs';
 
+const engine = process.env.MATRIX_BROWSER || 'chrome';
+const safari = engine === 'safari';
 let server, browser;
 before(async () => {
   server = await preview({ outDir: './node_modules/.matrix-dist', logLevel: 'silent', server: { host: '127.0.0.1', port: 0 } });
-  browser = await chromium.launch({ channel: 'chrome' });
+  if (safari) browser = await launchSafari('http://127.0.0.1:' + server.port + '/siteguard-scorecard/');
+  else if (engine === 'firefox') browser = await firefox.launch();
+  else if (engine === 'chrome') browser = await chromium.launch({ channel: 'chrome' });
+  else throw new Error('Unknown test browser: ' + engine);
+  console.log(engine, browser.version());
 });
 after(async () => {
   await browser?.close();
@@ -17,14 +24,16 @@ after(async () => {
 function check(name, run) {
   test(name, async t => {
     const page = await browser.newPage({ serviceWorkers: 'block' });
-    t.after(() => page.context().close());
     const errors = [];
-    page.on('pageerror', e => errors.push(e.message));
-    page.setDefaultTimeout(5000);
-    await page.goto('http://127.0.0.1:' + server.port + '/siteguard-scorecard/');
+    if (!safari) {
+      t.after(() => page.context().close());
+      page.on('pageerror', e => errors.push(e.message));
+      page.setDefaultTimeout(5000);
+      await page.goto('http://127.0.0.1:' + server.port + '/siteguard-scorecard/');
+    }
     await click(page, 'Start a review');
     await run(page);
-    assert.deepEqual(errors, []);
+    assert.deepEqual(safari ? await page.errors() : errors, []);
   });
 }
 
@@ -40,6 +49,7 @@ function review() {
 }
 
 async function upload(page, data, action = 'Open JSON') {
+  if (safari) return page.upload(action, data);
   const chooser = page.waitForEvent('filechooser');
   await click(page, action);
   await (await chooser).setFiles({ name: 'review.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
@@ -49,6 +59,7 @@ async function open(page, data) {
   await page.getByRole('heading', { name: data.project, exact: true }).waitFor();
 }
 async function save(page) {
+  if (safari) return page.save();
   const downloaded = page.waitForEvent('download');
   await click(page, 'Save JSON');
   return JSON.parse(await readFile(await (await downloaded).path(), 'utf8'));
@@ -97,7 +108,7 @@ for (const [name, change] of [
   data.items.headers = { ...item('Follow up'), due: '2026-02-01' };
   change(data);
   await upload(page, data);
-  await page.locator('[role=alert],.toolbar h2:not(:text("Untitled review"))').first().waitFor();
+  await page.getByRole('alert').waitFor();
   assert.equal(await project(page).inputValue(), '');
   assert(await page.getByRole('alert').isVisible());
 });
@@ -148,8 +159,17 @@ for (const [query, expected] of [
   data.items.tls = item('Reviewed', 'Rae');
   await open(page, data);
   await page.getByText('Follow-up queue (4)').click();
-  await page.getByLabel('Find by topic or owner').fill(query);
+  const search = page.getByLabel('Find by topic or owner');
+  await search.fill(query);
   assert.equal(await page.getByRole('button', { name: /Go to topic/ }).count(), expected);
+  if (query === 'Design') {
+    await search.fill('Design   コピー');
+    assert.equal(await page.getByRole('button', { name: /Go to topic/ }).count(), 1, 'Equivalent spacing');
+  }
+  if (query === 'Élodie') {
+    await search.fill('E\u0301lodie');
+    assert.equal(await page.getByRole('button', { name: /Go to topic/ }).count(), 1, 'Equivalent accent input');
+  }
   assert.equal(await rows(page).count(), 7);
 });
 
@@ -181,7 +201,7 @@ for (const [index, count] of [0,1,2,3,5,6,10,12,23,24].entries()) {
     await page.getByLabel('Executive summary').fill('Public overview');
     if (index % 2) await page.getByLabel('Omit topic notes and exclusion reasons').check();
     await page.emulateMedia({ media: 'print' });
-    assert.equal(await page.locator('fieldset .paper:visible').count(), count + 6);
+    assert.equal(await page.evaluate(() => Array.from(document.querySelectorAll('fieldset .paper')).filter(el => el.getClientRects().length).length), count + 6);
     const body = await page.locator('body').innerText();
     assert(body.includes('Public overview'));
     assert.equal(body.includes('Private'), index % 2 === 0);
@@ -211,8 +231,9 @@ for (const [index, status] of ['Reviewed','Not applicable','Unreviewed','Follow 
     if (index === 4) data.items[custom].owner = '';
     await open(page, data);
     if (carry) await page.getByLabel('Carry open follow-ups into next release').check();
-    page.once('dialog', d => d.accept());
+    if (!safari) page.once('dialog', d => d.accept());
     await click(page, 'Start next release');
+    if (safari) await page.request('/alert/accept', {});
     const next = await save(page);
     assert.equal(next.project, '');
     assert.deepEqual(next.items.headers, carry ? data.items.headers : item('Unreviewed','Rae'));
