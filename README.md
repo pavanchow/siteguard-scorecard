@@ -1,159 +1,61 @@
 # SiteGuard Scorecard
 
-A comprehensive website security scanning tool built with modern web technologies.
-Enter a URL and get a graded (A-F) security scorecard covering headers, cookies,
-exposed files, TLS, mixed content, and subdomain-takeover risk.
+Keep a website release review in one file. Start with a six-topic checklist, give each follow-up an owner, then print a handoff or reopen the review for the next release.
 
-## Status
+[Project page](https://pavanchow.github.io/siteguard-scorecard/) · [Report an issue](https://github.com/pavanchow/siteguard-scorecard/issues)
 
-- Frontend (Astro + React): builds clean, deploys to GitHub Pages via GitHub Actions.
-  Live URL: https://pavanchow.github.io/siteguard-scorecard/
-- Scanner (Cloudflare Worker): builds clean, 17 passing `vitest` tests, verified
-  end-to-end against live sites with `wrangler dev`. Not yet deployed to Cloudflare
-  (needs a Cloudflare account/API token, see Deployment below).
-- Because the Worker is not deployed yet, the hosted frontend defaults its API base
-  to `http://localhost:8787`. Run the Worker locally, or set `PUBLIC_WORKER_URL`
-  (see Configuration) to point the hosted UI at a deployed Worker.
+## Try a review
 
-## Features
+1. Expand a topic in the fictional **store.example** sample. The grade is illustrative.
+2. Choose **Start a review**. Name the release and mark each topic **Unreviewed**, **Follow up** or **Reviewed**. Record the owner and next step.
+3. Choose **Save JSON** before leaving. **Open JSON** restores the editable file. **Print / PDF** includes all six topics, even when the sample is collapsed.
 
-- **Security Headers Analysis**: Checks for HSTS, CSP, X-Frame-Options, X-Content-Type-Options
-- **Cookie Security Audit**: Validates Secure, HttpOnly, and SameSite flags
-- **Exposed Files Detection**: Scans for .git, .env, package.json, wp-config.php
-- **TLS Configuration Check**: Verifies modern TLS usage
-- **Mixed Content Detection**: Finds insecure HTTP resources on HTTPS pages
-- **Subdomain Takeover Risk**: Identifies dangling CNAME records pointing to vulnerable providers
+Manual progress counts reviewed topics. It never generates a security grade. The sample works without JavaScript. Editing requires JavaScript but needs no account or backend.
 
-## Tech Stack
+### Where the data goes
 
-- **Frontend**: Astro, React, TailwindCSS, TypeScript
-- **Backend**: Cloudflare Workers, Hono framework, TypeScript
-- **CI/CD**: GitHub Actions
+Manual notes stay in memory. The page does not autosave, upload or sync them. Downloaded JSON and printed copies contain the notes in plain text. Keep private material out of shared copies. The reader accepts SiteGuard manual reviews (`siteguard-review-v1`, up to 64 KiB). Scanner responses use a separate format.
 
-## Repository Structure
+## Run the frontend
 
-```
-/
-├── frontend/           # Astro frontend application
-│   ├── src/
-│   │   ├── pages/     # Astro pages
-│   │   ├── components/# React components
-│   │   ├── scripts/   # Client-side JavaScript
-│   │   ├── styles/    # TailwindCSS styles
-│   │   └── types/     # TypeScript type definitions
-│   └── package.json
-├── scanner/            # Cloudflare Worker backend
-│   ├── src/
-│   │   ├── index.ts   # Hono app entry point
-│   │   └── scanner.ts # Security scanning logic
-│   ├── package.json
-│   └── wrangler.toml
-├── .github/
-│   └── workflows/
-│       └── deploy.yml # CI/CD pipeline
-└── package.json       # Root workspace config
+From a checkout with Node.js 22 and npm, run these commands at the repository root.
+
+```sh
+git clone https://github.com/pavanchow/siteguard-scorecard.git
+cd siteguard-scorecard
+npm ci --workspace frontend
+npm run build:frontend
+npm run preview --workspace frontend
 ```
 
-## Getting Started
+Open the printed preview URL under [the project path](http://localhost:4321/siteguard-scorecard/). For hot reload, use `npm run dev:frontend`.
 
-### Prerequisites
+## Contribute
 
-- Node.js 20+
-- npm or pnpm
-- Cloudflare account (for deploying the scanner)
-- GitHub account (for CI/CD)
-
-### Installation
-
-1. Clone the repository:
-```bash
-git clone https://github.com/pavanchow/v1.git
-cd v1
+```sh
+npm run check --workspace frontend
+npm test --workspace frontend
 ```
 
-2. Install dependencies:
-```bash
-npm install
-```
+The frontend suite runs Astro diagnostics, builds with four configuration variants, then uses a locally installed Google Chrome via Playwright Core. It intercepts browser requests and serves built assets from disk. No live endpoint is required.
 
-3. Install frontend dependencies:
-```bash
-cd frontend && npm install
-```
+- `frontend/src/components/ReviewBoard.tsx` renders the sample and manual review.
+- `frontend/src/components/review.ts` defines the file format, input limits and status values.
+- `frontend/src/styles/review.css` includes print styles.
+- `frontend/tests/review.mjs` covers configuration, keyboard navigation, narrow screens, file handling and print visibility.
+- `scanner/` is the separate Cloudflare Worker workspace. The existing scanner tests and type checks live there.
 
-4. Install scanner dependencies:
-```bash
-cd ../scanner && npm install
-```
+## Build modes
 
-### Local Development
+| Mode | Page behavior |
+| --- | --- |
+| Production with no Worker URL, empty string or whitespace | Sample and manual review only |
+| Development without a configured URL | Also shows the existing local Worker form |
+| Configured `PUBLIC_WORKER_URL` | Also shows the separate form and its destination |
 
-**Run Scanner (Cloudflare Worker) first:**
-```bash
-cd scanner
-npm run dev          # wrangler dev, serves at http://localhost:8787
-```
+The optional scanner form sends a website URL to the configured service. Only use it with websites you own or have permission to assess. A grade summarizes the checks performed and cannot certify a site as secure.
 
-**Run Frontend:**
-```bash
-cd frontend
-npm run dev          # astro dev, serves at http://localhost:4321/v1/
-```
-The frontend defaults to calling the Worker at `http://localhost:8787`, so with
-both running you can scan a site end to end from the browser.
-
-### Testing
-
-```bash
-cd scanner
-npm test             # vitest run - 17 unit tests for the core checks + grading
-npm run typecheck    # tsc --noEmit
-```
-
-### Configuration
-
-The frontend reads the Worker API base URL from the `PUBLIC_WORKER_URL` build-time
-environment variable (Astro `PUBLIC_` convention), defaulting to
-`http://localhost:8787`.
-
-- Local build against a custom Worker:
-  ```bash
-  cd frontend
-  PUBLIC_WORKER_URL="https://your-worker.workers.dev" npm run build
-  ```
-- In CI (GitHub Actions), set a repository **variable** named `PUBLIC_WORKER_URL`
-  (Settings -> Secrets and variables -> Actions -> Variables). The deploy workflow
-  passes it into the build automatically.
-
-The GitHub Pages base path is configured as `/v1` in `frontend/astro.config.mjs`
-(`site`/`base`) to match the project page `https://pavanchow.github.io/v1/`.
-
-### Deployment
-
-#### Frontend -> GitHub Pages (automated, live)
-
-Pages is enabled with the "GitHub Actions" build source. Every push to `main`
-runs `.github/workflows/deploy.yml`, which builds the Astro site and publishes it
-to `https://pavanchow.github.io/v1/`. No secrets required.
-
-#### Scanner -> Cloudflare Workers (needs a Cloudflare account)
-
-The Worker is fully runnable locally but not yet deployed, because deploying
-requires Cloudflare credentials. To deploy it:
-
-```bash
-cd scanner
-npx wrangler login          # interactive, OR export CLOUDFLARE_API_TOKEN
-npm run deploy              # wrangler deploy
-```
-
-For CI deployment, add a repository **secret** `CLOUDFLARE_API_TOKEN` (a Cloudflare
-API token with the "Edit Cloudflare Workers" permission). The `deploy-scanner` job
-in the workflow runs the tests on every push and deploys the Worker only when that
-secret is present, so the pipeline stays green without it.
-
-After deploying the Worker, set the `PUBLIC_WORKER_URL` repo variable to the
-Worker's URL and re-run the frontend deploy so the hosted UI targets it.
+GitHub Pages uses the `/siteguard-scorecard/` base path. The deployment workflow reads `PUBLIC_WORKER_URL` from repository variables at build time.
 
 ## API Reference
 
@@ -168,8 +70,8 @@ Scan a website for security vulnerabilities.
 }
 ```
 
-**Response:**
-```json
+**Response shape** (abbreviated)
+```text
 {
   "url": "https://example.com",
   "overallScore": 85,
@@ -203,47 +105,16 @@ Health check endpoint.
 }
 ```
 
-## Grading System
+## Scanner grade bands
 
-| Grade | Score Range | Description |
-|-------|-------------|-------------|
-| A     | 90-100      | Excellent security posture |
-| B     | 80-89       | Good security, minor improvements needed |
-| C     | 70-79       | Average security, several issues to address |
-| D     | 60-69       | Below average, significant vulnerabilities |
-| F     | 0-59        | Critical security issues present |
-
-## Security Checks Explained
-
-### Security Headers
-Evaluates presence of critical HTTP security headers that protect against common web vulnerabilities.
-
-### Cookie Flags
-Ensures cookies are configured with appropriate security flags to prevent theft and misuse.
-
-### Exposed Files
-Detects accidentally exposed sensitive files that could leak credentials or source code.
-
-### TLS Configuration
-Verifies the website uses modern encryption protocols.
-
-### Mixed Content
-Identifies insecure HTTP resources loaded on HTTPS pages.
-
-### Subdomain Takeover
-Checks for CNAME records pointing to services that may have been abandoned.
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Submit a pull request
+| Grade | Score |
+| --- | --- |
+| A | 90–100 |
+| B | 80–89 |
+| C | 70–79 |
+| D | 60–69 |
+| F | 0–59 |
 
 ## License
 
 MIT License
-
-## Disclaimer
-
-This tool is for educational and authorized security testing purposes only. Always obtain proper authorization before scanning websites you do not own.

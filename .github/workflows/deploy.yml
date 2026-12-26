@@ -37,14 +37,11 @@ jobs:
           cache-dependency-path: package-lock.json
 
       - name: Install frontend dependencies
-        working-directory: ./frontend
-        run: npm install
+        run: npm ci --workspace frontend
 
       - name: Build Astro frontend
         working-directory: ./frontend
-        # Set the deployed Worker URL as the PUBLIC_WORKER_URL repo variable
-        # (Settings -> Secrets and variables -> Actions -> Variables). Falls
-        # back to http://localhost:8787 for local use if unset.
+        # An empty variable builds the standalone review page.
         env:
           PUBLIC_WORKER_URL: ${{ vars.PUBLIC_WORKER_URL }}
         run: npm run build
