@@ -1,5 +1,15 @@
 # Changelog
 
+## [v1.4.0 · Sentinel Edition](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.4.0)
+
+- Add a service command center with an interactive example, service policies, response charts, renewal reminders and deployment groups.
+- Track incidents, assignments, acknowledgments, escalation, maintenance, recovery and postmortems.
+- Keep rolling evidence history and distinguish missing measurements from outages.
+- Add the Node 24 CLI for scheduled HTTPS health checks, evidence ingestion and JSON-line events.
+- Add an optional authenticated, read-only portfolio feed to the self-hosted team server.
+
+No tests were run for this release. The published v1.1.1 evidence predates Sentinel.
+
 ## [v1.3.0](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.3.0)
 
 No tests were run for this release. The latest published evidence covers v1.1.1.

@@ -3,18 +3,36 @@
 </p>
 <h1 align="center">SiteGuard Scorecard</h1>
 <p align="center">
-  Track website security reviews across releases. Assign follow-ups, compare snapshots and share a branded PDF.
+  Monitor service health, track incidents and manage website security reviews across releases.
 </p>
 <p align="center">
-  <a href="https://pavanchow.github.io/siteguard-scorecard/"><strong>Try the scorecard</strong></a> ·
+  <a href="https://pavanchow.github.io/siteguard-scorecard/sentinel/"><strong>Open Sentinel</strong></a> ·
+  <a href="https://pavanchow.github.io/siteguard-scorecard/">Review board</a> ·
   <a href="https://pavanchow.github.io/siteguard-scorecard/?example=compare">Try a comparison</a> ·
   <a href="#run-locally">Run locally</a> ·
   <a href="https://github.com/pavanchow/siteguard-scorecard/issues">Report an issue</a>
 </p>
 
+## v1.4.0 · Sentinel Edition
+
+[Open the command center](https://pavanchow.github.io/siteguard-scorecard/sentinel/) and select **Checkout** in the fictional portfolio. Compare the failing service with **Orders**, where evidence stopped arriving. Assign an owner and acknowledge the incident. Sentinel keeps it open until a fresh healthy observation confirms recovery.
+
+- **Service health.** Track availability, response times, maintenance windows, stale data and renewal dates across services. Set a separate response threshold and freshness window per service.
+- **Incident management.** Triage by severity, assign an owner, acknowledge or escalate, and preserve a timeline and postmortem. Repeated failures share an open incident.
+- **Evidence history.** Inspect timestamped observations and their sources. Group services by the latest reported deployment. Availability measures successful samples, with missing intervals excluded.
+- **Automation.** Use the Node 24 CLI to ingest first-party measurements, schedule checks of your own HTTPS health endpoints or emit state changes as JSON lines. The optional private team server can serve a read-only feed.
+
+**GitHub Pages runs the dashboard only.** It starts with fictional data and supports local JSON import and export. Export changes before closing the tab. Continuous monitoring requires a running CLI or an external scheduler on your infrastructure. The CLI and dashboard use the same rules. No external notifications are sent.
+
+[Set up monitoring and the team feed](docs/sentinel.md) · [Release notes](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.4.0)
+
+No tests were run for v1.4.0. The published v1.1.1 results do not cover Sentinel.
+
+## Manual review board
+
 ![SiteGuard showing a fictional store with four topics passed and two to review](docs/scorecard.png)
 
-## What’s new in 1.3.0
+### Review workflows
 
 [SiteGuard v1.3.0](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.3.0) was published without a test run. The [published results](#published-test-evidence-for-v111) cover v1.1.1 only.
 

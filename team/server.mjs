@@ -20,6 +20,8 @@ for (const file of readdirSync(root, { recursive: true })) {
 assets.set(base, assets.get(base + 'index.html'));
 assets.set(base + 'testing/', assets.get(base + 'testing/index.html'));
 
+assets.set(base + 'sentinel/', assets.get(base + 'sentinel/index.html'));
+
 const server = createServer(async (req, res) => {
   const path = req.url.split('?')[0];
   res.setHeader('Cache-Control', 'no-store');
@@ -37,9 +39,15 @@ const server = createServer(async (req, res) => {
       return end(200, readFileSync(asset.file));
     }
     const name = path.match(/^\/siteguard-scorecard\/team\/([a-z0-9-]{1,48})$/)?.[1];
-    if (!name) return end(404);
+    const feed = path === base + 'operations/feed' && process.env.SENTINEL_FILE;
+    if (!name && !feed) return end(404);
     const supplied = Buffer.from(req.headers.authorization || '');
     if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) return end(401);
+    if (feed) {
+      if (req.method !== 'GET') return end(405);
+      res.setHeader('Content-Type', 'application/json');
+      return existsSync(feed) ? end(200, readFileSync(feed)) : end(404);
+    }
     const file = join(data, name + '.json');
     res.setHeader('Content-Type', 'application/json');
     if (req.method === 'GET') return existsSync(file) ? end(200, readFileSync(file)) : end(404);

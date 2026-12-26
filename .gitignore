@@ -57,3 +57,5 @@ id_ecdsa*
 .env
 .env.*
 /data/
+
+/.sentinel/

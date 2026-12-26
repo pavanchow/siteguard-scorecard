@@ -44,6 +44,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         <h1 class="flex items-center gap-2 font-semibold sm:text-xl">
           <img src={`${base}/favicon.svg`} width="30" height="30" alt="" /> SiteGuard Scorecard
         </h1>
+        <a href={base + '/sentinel/'} class="text-sm text-teal-200 font-semibold hover:underline">Sentinel · Service health →</a>
         <a href={`${base}/testing/`} class="text-sm text-teal-200 hover:underline">Test results</a>
         <a href="https://github.com/pavanchow/siteguard-scorecard" class="text-sm text-teal-200 hover:underline">GitHub ↗</a>
       </header>

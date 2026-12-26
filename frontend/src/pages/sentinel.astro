@@ -1,0 +1,25 @@
+---
+import '../styles/global.css';
+import '../styles/sentinel.css';
+import Sentinel from '../components/SentinelBoard';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sentinel · SiteGuard</title>
+    <link rel="icon" href={base + '/favicon.svg'} />
+  </head>
+  <body class="sentinel">
+    <header>
+      <a href={base + '/'}><img src={base + '/favicon.svg'} width="30" height="30" alt="" /> SiteGuard</a>
+      <nav><a href={base + '/'}>Review board</a><a href="https://github.com/pavanchow/siteguard-scorecard/blob/main/docs/sentinel.md">Set up monitoring ↗</a></nav>
+    </header>
+    <main>
+      <noscript>Enable JavaScript to view operational evidence.</noscript>
+      <Sentinel client:only="react" />
+    </main>
+  </body>
+</html>

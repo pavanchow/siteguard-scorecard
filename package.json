@@ -1,6 +1,6 @@
 {
   "name": "siteguard-scorecard",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Website security scorecards and release reviews",
   "private": true,
   "workspaces": [
@@ -8,6 +8,7 @@
     "scanner"
   ],
   "scripts": {
+    "sentinel": "node scripts/sentinel.mjs",
     "dev:frontend": "cd frontend && npm run dev",
     "dev:scanner": "cd scanner && npm run dev",
     "build:frontend": "cd frontend && npm run build",
