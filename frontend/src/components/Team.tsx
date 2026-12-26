@@ -13,6 +13,7 @@ export default function Team({ draft, restore }: {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
 
+  const [shared, setShared] = useState<Review | null>(null);
   const latest = useRef(draft);
   useLayoutEffect(() => { latest.current = draft; }, [draft]);
 
@@ -24,6 +25,7 @@ export default function Team({ draft, restore }: {
     if (write && !window.confirm(t('Share this review including all notes with everyone in ') + room + '?')) return;
     setBusy(true);
     setNotice('');
+    setShared(null);
     try {
       const response = await fetch(import.meta.env.BASE_URL.replace(/\/$/, '') + '/team/' + room, {
         method: write ? 'PUT' : 'GET',
@@ -40,9 +42,10 @@ export default function Team({ draft, restore }: {
       if (response.status === 404) return setNotice(t('Workspace not found. Share a review to create it.'));
       if (!response.ok) throw new Error();
       const result = await response.json();
-      if (!write && latest.current !== draft) return setNotice(t(t('Review changed during loading. Try again.')));
+      if (!write && latest.current !== draft) return setNotice(t('Review changed during loading. Try again.'));
       if (!write && !restore(parseReview(JSON.stringify(result.review)))) return;
       setRevision(result.revision);
+      if (write) setShared(draft);
       setNotice(t(write ? 'Shared with the team.' : 'Team copy loaded.'));
     } catch { setNotice(t('Team workspace unavailable. Keep a local copy and try again.')); }
     finally { setBusy(false); }
@@ -52,7 +55,7 @@ export default function Team({ draft, restore }: {
     <summary>{t('Team workspace')}</summary>
     <p>{t('Everyone with the server key can read and edit all workspaces. Updates are manual. Save local changes first.')}</p>
     <label>{t('Workspace')}<input disabled={busy} value={room} maxLength={48} onChange={e => {
-      setRoom(e.target.value); setRevision('new'); setNotice('');
+      setRoom(e.target.value); setRevision('new'); setNotice(''); setShared(null);
     }} /></label>
     <label>{t('Team key')}<input ref={password} disabled={busy} type="password" autoComplete="off" /></label>
     <div className="actions mt-3">
@@ -60,9 +63,11 @@ export default function Team({ draft, restore }: {
       {draft && <button disabled={busy} onClick={() => sync(true)}>{t('Share review')}</button>}
       <button disabled={busy} onClick={() => {
         if (password.current) password.current.value = '';
-        setRoom(''); setRevision('new'); setNotice('');
+        setRoom(''); setRevision('new'); setNotice(''); setShared(null);
       }}>{t('Disconnect')}</button>
     </div>
-    <p role="status">{notice}</p>
+    <p role="status">{shared && shared !== draft
+      ? t('An earlier version was shared. Current changes are local.')
+      : notice}</p>
   </details>;
 }

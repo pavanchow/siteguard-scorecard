@@ -20,7 +20,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: cd docs/reports/v1.0.0 && sha256sum -c SHA256SUMS
+      - run: node scripts/verify-reports.mjs
       - run: npm test
       - run: npm run test:mobile-emulated --workspace frontend
       - name: Review and Worker coverage

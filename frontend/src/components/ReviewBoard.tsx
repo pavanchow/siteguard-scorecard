@@ -1,11 +1,11 @@
 import FollowUps from './FollowUps';
-import { Spanish, spanishText, useText } from './language';
+import { Spanish, useText } from './language';
 import Team from './Team';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { History, Comparison, ReportSettings } from './Releases';
 import Handoff from './Handoff';
 import { download } from './download';
-import { normalizeLabel, today, overdue, maxBytes, maxTopics, blank, keys, nextRelease, parseReview, serializeReview, summarize, statuses, topics, type Item, type Review, type Topic } from './review';
+import { topicExists, today, overdue, maxBytes, maxTopics, blank, keys, nextRelease, parseReview, serializeReview, summarize, statuses, topics, type Item, type Review, type Topic } from './review';
 
 const example: Record<Topic, [string, string]> = {
   headers: ['Review', 'The web team will confirm that the new content policy works with checkout before launch.'],
@@ -132,9 +132,7 @@ function Board({ toggle, language }: { toggle: () => void; language: string }) {
   function addTopic() {
     const label = custom.trim();
     if (!draft || !label || Object.keys(draft.items).length >= maxTopics) return;
-    const name = normalizeLabel(label);
-    const reserved = keys.some(k => normalizeLabel(topics[k]) === name || normalizeLabel(spanishText(topics[k])) === name);
-    if (reserved || Object.values(draft.items).some(item => item.label && normalizeLabel(item.label) === name)) {
+    if (topicExists(draft, label)) {
       setError(t('Choose a different topic name.'));
       return;
     }

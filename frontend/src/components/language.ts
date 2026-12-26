@@ -1,3 +1,4 @@
+import { spanishTopics } from './review';
 import { createContext, useContext } from 'react';
 
 export const Spanish = createContext(false);
@@ -44,12 +45,7 @@ const es: Record<string, string> = {
   "Unassigned": "Sin asignar",
   "No reason recorded": "Sin motivo registrado",
   "No notes": "Sin notas",
-  "Security headers": "Cabeceras de seguridad",
-  "Cookie flags": "Atributos de cookies",
-  "Exposed files": "Archivos expuestos",
-  "TLS configuration": "Configuración TLS",
-  "Mixed content": "Contenido mixto",
-  "Subdomain takeover": "Control de subdominios",
+  ...spanishTopics,
   "Pass": "Aprobado",
   "Review": "Revisar",
   "The web team will confirm that the new content policy works with checkout before launch.": "El equipo web comprobará la nueva política de contenido en la página de pago antes del lanzamiento.",
@@ -118,6 +114,7 @@ const es: Record<string, string> = {
   "Share review": "Compartir revisión",
   "Disconnect": "Desconectar",
   "Team copy loaded.": "Copia del equipo cargada.",
+  "An earlier version was shared. Current changes are local.": "Se compartió una versión anterior. Los cambios actuales son locales.",
   "Shared with the team.": "Compartido con el equipo.",
   "Check your team key.": "Comprueba la clave del equipo.",
   "Team workspace unavailable. Keep a local copy and try again.": "Espacio no disponible. Guarda una copia y vuelve a intentarlo.",

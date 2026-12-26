@@ -25,6 +25,16 @@ test('v3 reviews, dates, custom topics and legacy formats', () => {
   assert.throws(() => parseReview(text.replace(key, '__proto__')));
   assert.throws(() => parseReview(text.replace('review-v3', 'review-v1')));
   assert.throws(() => parseReview(text.replace('Design QA', ' ')));
+  for (const name of [' SECURITY  headers ', 'Configuracio\u0301n TLS', 'design   qa', '😀'.repeat(45)]) {
+    const copy = structuredClone(draft);
+    const id = 'custom-' + randomUUID();
+    if (name.startsWith('😀')) copy.items[key].label = name;
+    copy.items[id] = { label: name, status: 'Reviewed', owner: 'Lee', note: 'Separate check' };
+    const loaded = parseReview(serializeReview(copy));
+    assert.deepEqual(loaded.items[key], copy.items[key]);
+    assert.deepEqual(loaded.items[id], { ...copy.items[id], label: name.trim().slice(0, 86) + ' (2)' });
+    assert.deepEqual(parseReview(serializeReview(loaded)), loaded);
+  }
   draft.items.cookies = { status: 'Reviewed', owner: 'Sam', note: 'Old release' };
   const carried = nextRelease(draft, true);
   assert.deepEqual(carried.items[key], draft.items[key]);
@@ -112,6 +122,9 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
   }
   await share(a);
   await a.getByText('Shared with the team.').waitFor();
+  await a.getByLabel('Project or release').fill('Local edit');
+  await a.getByText('An earlier version was shared. Current changes are local.').waitFor();
+  await a.getByLabel('Project or release').fill('Site refresh');
   await button(b, 'Load team review');
   await b.getByText('Team copy loaded.').waitFor();
   assert.equal(await b.locator('.rows fieldset').last().getByLabel('Owner').inputValue(), 'Jordan');

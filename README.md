@@ -65,6 +65,8 @@ By default, drafts stay in memory. **Local history → Save snapshot** stores a 
 
 The reader accepts SiteGuard manual reviews up to 256 KiB. Custom topics or dates use `siteguard-review-v3`. Other reviews use v2 for exclusions and v1 otherwise. Scanner responses use a separate format.
 
+When an older review contains duplicate topic names, SiteGuard adds a number such as `(2)` to the conflicting custom label, shortening it if needed to stay within 90 characters. This also applies to names matching built-in topics in English or Spanish. IDs, notes, owners, dates and statuses stay intact. Saving a new copy includes the adjusted names.
+
 ## Run locally
 
 Use Node.js 24 and npm. The repository includes an `.nvmrc` for nvm users.
@@ -86,10 +88,15 @@ Use one server per trusted group. The public site has no team server. To try a p
 ```sh
 docker build -t siteguard .
 export TEAM_KEY="$(openssl rand -hex 32)"
+```
+
+In the same private terminal, run `printenv TEAM_KEY` and store the key in a password manager. Then start the container in that shell.
+
+```sh
 docker run --rm -p 127.0.0.1:8080:8080 -v siteguard-data:/data -e TEAM_KEY siteguard
 ```
 
-Open [the local workspace](http://localhost:8080/siteguard-scorecard/). Retrieve the generated key from the launching shell with `printenv TEAM_KEY` in a private terminal before starting the container. Store it in a password manager for reuse. Use HTTPS behind a reverse proxy before allowing remote access.
+Open [the local workspace](http://localhost:8080/siteguard-scorecard/). Use HTTPS behind a reverse proxy before allowing remote access.
 
 Under **Team workspace**, enter the key and a name of 1–48 lowercase letters, digits or hyphens. **Share review** creates a workspace with all notes. Teammates use **Load team review** before editing and share explicitly to save changes. If a newer version exists, save local JSON, load the shared version, compare against the file and reconcile edits manually. Disconnect clears the key field. The review remains open.
 
@@ -106,6 +113,7 @@ Dependabot opens routine version updates against `dev`. GitHub targets security 
 ```sh
 npm test
 npm run coverage
+node scripts/verify-reports.mjs
 npm audit
 ```
 

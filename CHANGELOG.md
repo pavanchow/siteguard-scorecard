@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Distinguish duplicate topic names in imported reviews and saved history while retaining both records.
+- Indicate when local changes are newer than the review shared with the team.
+- Check every release report in CI and block publication of unlisted files.
+
+## [v1.0.0](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.0.0) (2026-12-26)
+
+- Publish sanitized test evidence with reproduction steps and coverage limitations.
+
 - Run the 126 browser cases with Pixel 7 emulation in desktop Chrome.
 - Add local security regression tests for authentication, invalid imports, concurrency and literal HTML rendering.
 

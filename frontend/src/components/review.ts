@@ -7,6 +7,15 @@ export const topics = {
   domains: 'Subdomain takeover',
 };
 
+export const spanishTopics = {
+  "Security headers": "Cabeceras de seguridad",
+  "Cookie flags": "Atributos de cookies",
+  "Exposed files": "Archivos expuestos",
+  "TLS configuration": "Configuración TLS",
+  "Mixed content": "Contenido mixto",
+  "Subdomain takeover": "Control de subdominios",
+};
+
 export type Topic = keyof typeof topics;
 export const keys = Object.keys(topics) as Topic[];
 export const statuses = ['Unreviewed', 'Follow up', 'Reviewed', 'Not applicable'] as const;
@@ -28,6 +37,13 @@ export function overdue(item: Item, date: string) {
 
 export function normalizeLabel(label: string) {
   return label.trim().replace(/\s+/g, ' ').normalize('NFC').toLowerCase();
+}
+
+const reserved = new Set([...Object.values(topics), ...Object.values(spanishTopics)].map(normalizeLabel));
+
+export function topicExists(review: Review, label: string) {
+  const name = normalizeLabel(label);
+  return reserved.has(name) || Object.values(review.items).some(item => item.label && normalizeLabel(item.label) === name);
 }
 
 export function labelFor(review: Review, key: string) {
@@ -75,7 +91,13 @@ export function parseReview(text: string): Review {
     const item: Item = { status, owner: row.owner, note: row.note };
     if (custom) {
       if (!line(row.label, 90) || !row.label.trim()) throw new Error('Invalid name');
-      item.label = row.label.trim();
+      const label = row.label.trim();
+      item.label = label;
+      // Preserve both records when loading older snapshots with ambiguous names.
+      for (let n = 2; topicExists(review, item.label); n++) {
+        const suffix = ' (' + n + ')';
+        item.label = label.slice(0, 90 - suffix.length).replace(/[\uD800-\uDBFF]$/, '').trimEnd() + suffix;
+      }
     }
     if (dated) {
       if (status !== 'Follow up' || !line(row.due, 10) || !/^\d{4}-\d{2}-\d{2}$/.test(row.due)
