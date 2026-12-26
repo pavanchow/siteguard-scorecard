@@ -11,16 +11,16 @@
     "test": "npm run check && node --test tests/review.mjs"
   },
   "dependencies": {
-    "@astrojs/react": "^3.6.2",
+    "@astrojs/react": "^7.1.11",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
-    "astro": "^4.16.0",
+    "astro": "^7.5.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@types/node": "^22.5.4",
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.0.0",
     "autoprefixer": "^10.4.20",
     "playwright-core": "^1.66.1",
     "postcss": "^8.4.45",

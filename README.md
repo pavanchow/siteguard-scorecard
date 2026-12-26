@@ -1,49 +1,63 @@
-# SiteGuard Scorecard
+<p align="center">
+  <img src="frontend/public/favicon.svg" width="88" height="88" alt="SiteGuard logo">
+</p>
+<h1 align="center">SiteGuard Scorecard</h1>
+<p align="center">
+  A website security checklist for release day. Give each follow-up an owner and take the review with you.
+</p>
+<p align="center">
+  <a href="https://pavanchow.github.io/siteguard-scorecard/"><strong>Try the scorecard</strong></a> ·
+  <a href="#run-locally">Run locally</a> ·
+  <a href="https://github.com/pavanchow/siteguard-scorecard/issues">Report an issue</a>
+</p>
 
-Keep a website release review in one file. Start with a six-topic checklist, give each follow-up an owner, then print a handoff or reopen the review for the next release.
+![SiteGuard showing a fictional store with four topics passed and two to review](docs/scorecard.png)
 
-[Project page](https://pavanchow.github.io/siteguard-scorecard/) · [Report an issue](https://github.com/pavanchow/siteguard-scorecard/issues)
+## From sample to handoff
 
-## Try a review
+1. **Explore the sample.** Expand any of the six topics. The example grade is fictional and the sample works without JavaScript.
+2. **Start a review.** Name the release. Every topic starts as *Unreviewed*. Choose *Follow up* to record an owner and next step, or *Reviewed* to count a topic towards completion.
+3. **Keep an editable copy.** Choose **Save JSON** before closing the tab. **Open JSON** restores the checklist for the next review.
+4. **Share a report.** Choose **Print / PDF** to include every topic and note, even when the sample rows are collapsed.
 
-1. Expand a topic in the fictional **store.example** sample. The grade is illustrative.
-2. Choose **Start a review**. Name the release and mark each topic **Unreviewed**, **Follow up** or **Reviewed**. Record the owner and next step.
-3. Choose **Save JSON** before leaving. **Open JSON** restores the editable file. **Print / PDF** includes all six topics, even when the sample is collapsed.
-
-Manual progress counts reviewed topics. It never generates a security grade. The sample works without JavaScript. Editing requires JavaScript but needs no account or backend.
+The manual checklist tracks progress. It does not assign a security grade. Editing requires JavaScript but needs no account or backend.
 
 ### Where the data goes
 
-Manual notes stay in memory. The page does not autosave, upload or sync them. Downloaded JSON and printed copies contain the notes in plain text. Keep private material out of shared copies. The reader accepts SiteGuard manual reviews (`siteguard-review-v1`, up to 64 KiB). Scanner responses use a separate format.
+Manual notes stay in memory. The page does not autosave, upload or sync them. JSON files and printed copies contain the notes in plain text. Review them before sharing. The reader accepts SiteGuard manual reviews (`siteguard-review-v1`, up to 64 KiB). Scanner responses use a separate format.
 
-## Run the frontend
+## Run locally
 
-From a checkout with Node.js 22 and npm, run these commands at the repository root.
+Use Node.js 24 and npm. The repository includes an `.nvmrc` for nvm users.
 
 ```sh
 git clone https://github.com/pavanchow/siteguard-scorecard.git
 cd siteguard-scorecard
-npm ci --workspace frontend
+npm ci
 npm run build:frontend
 npm run preview --workspace frontend
 ```
 
-Open the printed preview URL under [the project path](http://localhost:4321/siteguard-scorecard/). For hot reload, use `npm run dev:frontend`.
+Open [the local scorecard](http://localhost:4321/siteguard-scorecard/). If the port is busy, use the URL printed by Astro. For hot reload, run `npm run dev:frontend`.
 
-## Contribute
+## Tests and dependency checks
 
 ```sh
-npm run check --workspace frontend
-npm test --workspace frontend
+npm test
+npm audit
 ```
 
-The frontend suite runs Astro diagnostics, builds with four configuration variants, then uses a locally installed Google Chrome via Playwright Core. It intercepts browser requests and serves built assets from disk. No live endpoint is required.
+The test suite uses locally installed Google Chrome via Playwright Core. It checks Astro diagnostics, four production configurations, keyboard controls, file handling, small screens and print visibility. It also runs the Worker type check and mocked Vitest suite. No live website is required.
 
-- `frontend/src/components/ReviewBoard.tsx` renders the sample and manual review.
-- `frontend/src/components/review.ts` defines the file format, input limits and status values.
-- `frontend/src/styles/review.css` includes print styles.
-- `frontend/tests/review.mjs` covers configuration, keyboard navigation, narrow screens, file handling and print visibility.
-- `scanner/` is the separate Cloudflare Worker workspace. The existing scanner tests and type checks live there.
+The root manifest pins two dependencies of SVGO 4.1.0 to patched versions. Revisit those overrides when upgrading SVGO. Verify the lockfile with a fresh `npm ci` before committing changes.
+
+### Project layout
+
+- [Review board](frontend/src/components/ReviewBoard.tsx) renders the sample and editable checklist.
+- [Review format](frontend/src/components/review.ts) defines the saved fields and input limits.
+- [Review styles](frontend/src/styles/review.css) include the print layout.
+- [Browser tests](frontend/tests/review.mjs) exercise the built page.
+- [Worker](scanner/) contains the optional backend and its tests.
 
 ## Build modes
 
