@@ -21,3 +21,20 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Review and Worker coverage
+        shell: bash
+        run: |
+          npm run coverage | tee "$RUNNER_TEMP/coverage.txt"
+          {
+            echo '### Test coverage'
+            echo '```'
+            cat "$RUNNER_TEMP/coverage.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Build and start the self-hosted edition
+        run: |
+          docker build -t siteguard:test .
+          docker run -d --name siteguard -p 127.0.0.1:8080:8080 -e TEAM_KEY="$(openssl rand -hex 32)" siteguard:test
+          trap 'docker logs siteguard; docker rm -f siteguard' EXIT
+          curl --fail --retry 6 --retry-connrefused http://127.0.0.1:8080/siteguard-scorecard/ -o "$RUNNER_TEMP/home"
+          grep -q 'SiteGuard Scorecard' "$RUNNER_TEMP/home"

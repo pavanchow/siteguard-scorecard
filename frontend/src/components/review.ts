@@ -10,8 +10,24 @@ export const topics = {
 export type Topic = keyof typeof topics;
 export const keys = Object.keys(topics) as Topic[];
 export const statuses = ['Unreviewed', 'Follow up', 'Reviewed', 'Not applicable'] as const;
-export type Item = { status: typeof statuses[number]; owner: string; note: string };
-export type Review = { project: string; items: Record<Topic, Item> };
+export type Item = { status: typeof statuses[number]; owner: string; note: string; due?: string; label?: string };
+export type Review = { project: string; items: Record<string, Item> };
+
+export const maxTopics = 30;
+export const maxBytes = 256 * 1024;
+
+export function today() {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+export function overdue(item: Item, date: string) {
+  return item.status === 'Follow up' && !!item.due && item.due < date;
+}
+
+export function labelFor(review: Review, key: string) {
+  return review.items[key].label ?? topics[key as Topic];
+}
 
 export function blank(): Review {
   const items = {} as Review['items'];
@@ -31,34 +47,58 @@ function line(value: unknown, length: number): value is string {
 
 export function parseReview(text: string): Review {
   const data: unknown = JSON.parse(text);
-  if (!fields(data, ['format', 'project', 'items']) || (data.format !== 'siteguard-review-v1' && data.format !== 'siteguard-review-v2')
-    || !line(data.project, 100) || !fields(data.items, keys)) throw new Error('Invalid review');
+  if (!fields(data, ['format', 'project', 'items']) || !line(data.project, 100)) throw new Error('Invalid review');
+  const extended = data.format === 'siteguard-review-v3';
+  if (!extended && data.format !== 'siteguard-review-v1' && data.format !== 'siteguard-review-v2') throw new Error('Invalid format');
+  const names = Object.keys(data.items ?? {});
+  const extra = names.filter(key => !keys.includes(key as Topic));
+  if (names.length > maxTopics || extra.some(key => !extended || !/^custom-[a-f0-9-]{36}$/.test(key))
+    || !fields(data.items, [...keys, ...extra])) throw new Error('Invalid topics');
   const review = blank();
   review.project = data.project;
-  for (const key of keys) {
+  for (const key of [...keys, ...extra]) {
     const row = data.items[key];
-    if (!fields(row, ['status', 'owner', 'note']) || !line(row.owner, 60)
+    const custom = extra.includes(key);
+    const allowed = ['status', 'owner', 'note'];
+    if (custom) allowed.push('label');
+    const dated = extended && row && typeof row === 'object' && 'due' in row;
+    if (dated) allowed.push('due');
+    if (!fields(row, allowed) || !line(row.owner, 60)
       || typeof row.note !== 'string' || row.note.length > 1000) throw new Error('Invalid item');
     const status = statuses.find(value => value === row.status);
     if (!status || (data.format === 'siteguard-review-v1' && status === 'Not applicable')) throw new Error('Invalid status');
-    review.items[key] = { status, owner: row.owner, note: row.note };
+    const item: Item = { status, owner: row.owner, note: row.note };
+    if (custom) {
+      if (!line(row.label, 90) || !row.label.trim()) throw new Error('Invalid name');
+      item.label = row.label.trim();
+    }
+    if (dated) {
+      if (status !== 'Follow up' || !line(row.due, 10) || !/^\d{4}-\d{2}-\d{2}$/.test(row.due)
+        || new Date(row.due).toISOString().slice(0, 10) !== row.due) throw new Error('Invalid date');
+      item.due = row.due;
+    }
+    review.items[key] = item;
   }
   return review;
 }
 
 export function serializeReview(review: Review): string {
-  const format = keys.some(key => review.items[key].status === 'Not applicable')
+  const format = Object.values(review.items).some(item => item.label || item.due)
+    ? 'siteguard-review-v3' : keys.some(key => review.items[key].status === 'Not applicable')
     ? 'siteguard-review-v2' : 'siteguard-review-v1';
   return JSON.stringify({ format, ...review }, null, 2);
 }
 
 export function nextRelease(review: Review): Review {
   const next = blank();
-  for (const key of keys) next.items[key].owner = review.items[key].owner;
+  for (const [key, item] of Object.entries(review.items)) {
+    next.items[key] = { owner: item.owner, label: item.label, status: 'Unreviewed', note: '' };
+  }
   return next;
 }
 
 export function summarize(review: Review) {
+  const keys = Object.keys(review.items);
   const count = (status: Item['status']) => keys.filter(key => review.items[key].status === status).length;
   const excluded = count('Not applicable');
   return {

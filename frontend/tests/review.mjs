@@ -8,7 +8,7 @@ const base = 'https://siteguard.test/siteguard-scorecard/';
 const dist = new URL('../node_modules/.review-dist/', import.meta.url);
 
 function build(value) {
-  const env = { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' };
+  const env = { ...process.env, PUBLIC_TEAM_MODE: 'false', ASTRO_TELEMETRY_DISABLED: '1' };
   if (value === undefined) delete env.PUBLIC_WORKER_URL;
   else env.PUBLIC_WORKER_URL = value;
   execFileSync(process.execPath, [process.env.npm_execpath, 'run', 'build', '--', '--outDir', './node_modules/.review-dist'], { env });
@@ -66,6 +66,7 @@ test('static review at the Pages base path', async t => {
   const page = await load(1280);
   const click = name => page.getByRole('button', { name, exact: true }).click();
   await click('Start a review');
+  assert.equal(await page.getByText('Team workspace', { exact: true }).count(), 0);
   await page.setViewportSize({ width: 320, height: 920 });
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.equal(await page.locator('select').evaluateAll(rows => rows.every(row => row.value === 'Unreviewed')), true);
@@ -95,7 +96,7 @@ test('static review at the Pages base path', async t => {
   await page.getByLabel('Project or release').fill('Changed');
   page.once('dialog', dialog => dialog.dismiss());
   await click('Sample');
-  for (const invalid of [Buffer.from('{'), Buffer.from('{}'), Buffer.alloc(65537), Buffer.from(JSON.stringify(data).replace('Follow up', 'Pass'))]) {
+  for (const invalid of [Buffer.from('{'), Buffer.from('{}'), Buffer.alloc(262145), Buffer.from(JSON.stringify(data).replace('Follow up', 'Pass'))]) {
     await page.getByLabel('Project or release').fill('Changed again');
     await page.getByLabel('Project or release').fill('Changed');
     await page.getByRole('alert').waitFor({ state: 'hidden' });

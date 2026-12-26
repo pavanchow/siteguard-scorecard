@@ -1,0 +1,13 @@
+**
+!package*.json
+!frontend/
+!frontend/**
+!scanner/
+!scanner/package.json
+!team/
+!team/server.mjs
+**/node_modules
+**/dist
+**/.astro
+**/.env*
+**/.wrangler

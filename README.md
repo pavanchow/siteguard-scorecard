@@ -7,6 +7,7 @@
 </p>
 <p align="center">
   <a href="https://pavanchow.github.io/siteguard-scorecard/"><strong>Try the scorecard</strong></a> ·
+  <a href="https://pavanchow.github.io/siteguard-scorecard/?example=compare">Try a comparison</a> ·
   <a href="#run-locally">Run locally</a> ·
   <a href="https://github.com/pavanchow/siteguard-scorecard/issues">Report an issue</a>
 </p>
@@ -16,25 +17,37 @@
 ## From sample to handoff
 
 1. **Explore the sample.** Expand any of the six topics. The example grade is fictional and the sample works without JavaScript.
-2. **Start a review.** Name the release. Every topic starts as *Unreviewed*. Choose *Follow up* to record an owner and next step, or *Reviewed* to count a topic towards completion. Choose *Not applicable* to exclude a topic from the total and record why.
+2. **Start a review.** Name the release. Add up to 24 custom topics alongside the six defaults. Every topic starts as *Unreviewed*. Choose *Follow up* to record an owner, optional due date and next step, or *Reviewed* to count a topic towards completion. Choose *Not applicable* to exclude a topic from the total and record why.
 3. **Keep an editable copy.** Choose **Save JSON** before closing the tab. **Open JSON** restores the checklist for the next review.
 4. **Share open work.** Choose **Export follow-ups** for a Markdown task list with owners. Review the preview, then copy or download it. Notes are excluded unless selected. Nothing posts to GitHub automatically.
 5. **Share a report.** Choose **Print / PDF** to include every topic and note, even when the sample rows are collapsed.
-6. **Start next release.** Save the current review first. Confirm to reuse owners and clear the release name, statuses and notes.
+6. **Start next release.** Save the current review first. Confirm to reuse topics and owners and clear the release name, due dates, statuses and notes.
 
 The manual checklist tracks progress. It does not assign a security grade. Editing requires JavaScript but needs no account or backend.
 
 ### Compare two releases
 
-Open the newer review. Choose **Compare JSON** and select the previous file, or choose **Compare** beside a snapshot in **Local history**. The current draft stays open. Starting the next release compares against the previous draft automatically. Only a change from Follow up to Reviewed counts as resolved. Excluded and reset topics are shown separately.
+[Open the editable March and April example](https://pavanchow.github.io/siteguard-scorecard/?example=compare). One follow-up is resolved and one remains open. Change Cookie flags to *Reviewed* and watch the comparison update. Save a snapshot to keep edits.
+
+For real releases, open the newer review. Choose **Compare JSON** and select the previous file, or choose **Compare** beside a snapshot in **Local history**. The current draft stays open. Starting the next release compares against the previous draft automatically. Only a change from Follow up to Reviewed counts as resolved. Excluded and reset topics are shown separately.
 
 ### Report for a release meeting
 
 Use **PDF report settings** to enter the organization, author and executive summary. Choose **Print report** and select **Save as PDF** in the browser. Turn off browser headers and footers for a clean page. Report-only fields stay in this view and are cleared when switching releases. The report includes all current notes and any active comparison.
 
+### Work offline or switch languages
+
+Open the production page online first. Once the app has cached its files, reopen it offline in the same browser profile. Use the browser’s install or Add to Home Screen option where available. Save a snapshot or JSON before closing. Offline caching keeps the app files only. GitHub and team sharing require a connection.
+
+Choose **Español** or **English** on the review board. This changes labels and exports for this session and preserves entered text. Dates become overdue the day after the deadline in the device’s local time. Switching away from *Follow up* removes its date.
+
 ### Where the data goes
 
-By default, drafts stay in memory. **Local history → Save snapshot** stores a plain-text copy in this browser until deleted or browser data is cleared. Anyone using this profile and other apps served from the same origin can access it. Export JSON for a backup. Opening a snapshot creates an editable copy. Deleting a snapshot leaves the current draft intact. JSON files and printed copies include notes in plain text. Copied or downloaded Markdown can also include follow-up notes. Review them before sharing. The reader accepts SiteGuard manual reviews (up to 64 KiB, v1 and v2). Reviews with exclusions use `siteguard-review-v2`. All other reviews save in the original `siteguard-review-v1` format. Scanner responses use a separate format.
+By default, drafts stay in memory. **Local history → Save snapshot** stores a plain-text copy in this browser until deleted or browser data is cleared. Anyone using this profile and other apps served from the same origin can access it. Export JSON for a backup. Opening a snapshot creates an editable copy. Deleting a snapshot leaves the current draft intact. JSON files and printed copies include notes in plain text. Copied or downloaded Markdown can also include follow-up notes. Review them before sharing.
+
+**Export follow-ups** includes owners and dates. Enter a GitHub repository as `owner/repository` to open an issue draft. Opening it sends the preview to GitHub in the URL, which can remain in browser history. Notes are opt-in. Only submit on GitHub after checking the preview. Copy Markdown for long drafts.
+
+The reader accepts SiteGuard manual reviews up to 256 KiB. Custom topics or dates use `siteguard-review-v3`. Other reviews use v2 for exclusions and v1 otherwise. Scanner responses use a separate format.
 
 ## Run locally
 
@@ -50,6 +63,22 @@ npm run preview --workspace frontend
 
 Open [the local scorecard](http://localhost:4321/siteguard-scorecard/). If the port is busy, use the URL printed by Astro. For hot reload, run `npm run dev:frontend`.
 
+## Optional team server
+
+Use one server per trusted group. The public site has no team server. To try a private instance on localhost, run from the repository root with Docker and OpenSSL installed.
+
+```sh
+docker build -t siteguard .
+export TEAM_KEY="$(openssl rand -hex 32)"
+docker run --rm -p 127.0.0.1:8080:8080 -v siteguard-data:/data -e TEAM_KEY siteguard
+```
+
+Open [the local workspace](http://localhost:8080/siteguard-scorecard/). Retrieve the generated key from the launching shell with `printenv TEAM_KEY` in a private terminal before starting the container. Store it in a password manager for reuse. Use HTTPS behind a reverse proxy before allowing remote access.
+
+Under **Team workspace**, enter the key and a name of 1–48 lowercase letters, digits or hyphens. **Share review** creates a workspace with all notes. Teammates use **Load team review** before editing and share explicitly to save changes. If a newer version exists, save local JSON, load the shared version, compare against the file and reconcile edits manually. Disconnect clears the key field. The review remains open.
+
+The shared key grants read and write access to every workspace. There are no individual accounts or live co-editing. The volume holds the latest copy of each review as plain JSON. Back it up, restrict access, and run only one server process per volume.
+
 ## Branch workflow
 
 Use `dev` for day-to-day work and target it with pull requests. GitHub Actions runs the test suite on pushes to `dev` and on pull requests to either branch. After checks succeed, promote the tested commit from `dev` to `main` with a fast-forward merge. Pushes to `main` trigger deployment.
@@ -60,10 +89,11 @@ Dependabot opens routine version updates against `dev`. GitHub targets security 
 
 ```sh
 npm test
+npm run coverage
 npm audit
 ```
 
-The test suite uses locally installed Google Chrome via Playwright Core. It checks Astro diagnostics, four production configurations, keyboard controls, file handling, small screens and print visibility. It also runs the Worker type check and mocked Vitest suite. No live website is required.
+The test suite uses locally installed Google Chrome via Playwright Core. It checks Astro diagnostics, four production configurations, keyboard controls, file handling, small screens and print visibility. The workspace suite tests two independent browser sessions, offline reload, Spanish controls and serious or critical axe findings on a mobile draft. It also runs the Worker type check and mocked Vitest suite. No live website is required.
 
 The root manifest pins two dependencies of SVGO 4.1.0 to patched versions. Revisit those overrides when upgrading SVGO. Verify the lockfile with a fresh `npm ci` before committing changes.
 
@@ -147,4 +177,4 @@ Health check endpoint.
 
 ## License
 
-MIT License
+[MIT License](LICENSE) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)

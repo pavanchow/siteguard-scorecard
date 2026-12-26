@@ -1,6 +1,7 @@
+import { useText } from './language';
 import { useRef, useState } from 'react';
 import { download } from './download';
-import { keys, summarize, topics, type Review } from './review';
+import { labelFor, summarize, type Review } from './review';
 
 function literal(value: string) {
   const text = value.trim().replace(/\s+/g, ' ');
@@ -8,68 +9,87 @@ function literal(value: string) {
   return fence + ' ' + text + ' ' + fence;
 }
 
-function markdown(review: Review, notes: boolean) {
+function markdown(review: Review, notes: boolean, t: (text: string) => string) {
   const { reviewed, applicable, unreviewed, excluded } = summarize(review);
   const lines = [
-    '## Follow-ups for ' + literal(review.project.trim() || 'Untitled review'),
+    '## ' + t('Follow-ups for ') + literal(review.project.trim() || t('Untitled review')),
     '',
-    (applicable ? reviewed + '/' + applicable + ' reviewed' : 'No applicable topics') +
-      ' · ' + unreviewed + ' unreviewed · ' + excluded + ' not applicable',
+    (applicable ? reviewed + '/' + applicable + t(' reviewed') : t('No applicable topics')) +
+      ' · ' + unreviewed + t(' unreviewed · ') + excluded + t(' not applicable'),
     '',
   ];
-  for (const key of keys) {
+  for (const key of Object.keys(review.items)) {
     const item = review.items[key];
     if (item.status !== 'Follow up') continue;
-    const owner = item.owner.trim() ? literal(item.owner) : 'Unassigned';
+    const owner = item.owner.trim() ? literal(item.owner) : t('Unassigned');
     const note = notes && item.note.trim() ? ' · ' + literal(item.note) : '';
-    lines.push('- [ ] ' + topics[key] + ' · ' + owner + note);
+    const label = item.label ? literal(item.label) : t(labelFor(review, key));
+    lines.push('- [ ] ' + label + ' · ' + owner + (item.due ? t(' · Due ') + item.due : '') + note);
   }
   return lines.join('\n') + '\n';
 }
 
 export default function Handoff({ review }: { review: Review }) {
+  const t = useText();
   const dialog = useRef<HTMLDialogElement>(null);
+  const [repo, setRepo] = useState('');
   const [notes, setNotes] = useState(false);
   const [message, setMessage] = useState('');
   const { pending } = summarize(review);
-  const text = markdown(review, notes);
+  const text = markdown(review, notes, t);
+
+  const valid = /^[a-zA-Z0-9-]+\/[a-zA-Z0-9_.-]+$/.test(repo) && !/\/\.{1,2}$/.test(repo);
+  const issue = 'https://github.com/' + repo + '/issues/new?' + new URLSearchParams({
+    title: t('Follow-ups for ') + (review.project.trim() || t('Untitled review')),
+    body: text,
+  });
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
-      setMessage('Markdown copied.');
+      setMessage(t('Markdown copied.'));
     } catch {
-      setMessage('Clipboard unavailable. Select the preview to copy it manually or download the file.');
+      setMessage(t('Clipboard unavailable. Select the preview to copy it manually or download the file.'));
     }
   }
 
   return <>
     <button onClick={() => {
+      setRepo('');
       setNotes(false);
       setMessage('');
       dialog.current?.showModal();
-    }}>Export follow-ups ({pending})</button>
+    }}>{t('Export follow-ups (')}{pending})</button>
     <dialog ref={dialog} aria-labelledby="handoff-title" className="handoff screen">
       <div className="flex justify-between items-center gap-3">
-        <h3 id="handoff-title" className="font-semibold text-lg">Markdown checklist</h3>
-        <button onClick={() => dialog.current?.close()}>Close</button>
+        <h3 id="handoff-title" className="font-semibold text-lg">{t('Markdown checklist')}</h3>
+        <button onClick={() => dialog.current?.close()}>{t('Close')}</button>
       </div>
       {pending ? <>
-        <p className="help">Only follow-ups and their owners are listed. Check the preview before sharing.</p>
+        <p className="help">{t('Only follow-ups, owners and due dates are listed. Check the preview before sharing.')}</p>
         <label className="flex gap-2 items-center">
           <input type="checkbox" checked={notes} onChange={event => {
             setNotes(event.target.checked);
             setMessage('');
-          }} /> Include follow-up notes
+          }} /> {t('Include follow-up notes')}
         </label>
-        <textarea className="font-mono my-4" aria-label="Markdown preview" readOnly rows={9} value={text}
+        <textarea className="font-mono my-4" aria-label={t('Markdown preview')} readOnly rows={9} value={text}
           onFocus={event => event.currentTarget.select()} />
         <div className="flex items-center gap-4 flex-wrap">
-          <button className="primary" onClick={copy}>Copy Markdown</button>
-          <button onClick={() => download('siteguard-follow-ups.md', text, 'text/markdown')}>Download .md</button>
+          <button className="primary" onClick={copy}>{t('Copy Markdown')}</button>
+          <button onClick={() => download('siteguard-follow-ups.md', text, 'text/markdown')}>{t('Download .md')}</button>
+        </div>
+        <div className="mt-4 border-t border-slate-600">
+          <label>{t('GitHub repository')}<input autoComplete="off" value={repo} placeholder="owner/repository" maxLength={150}
+            onChange={e => setRepo(e.target.value.trim())} /></label>
+          {repo && (!valid ? <p>{t('Enter owner/repository.')}</p> : issue.length > 7500
+            ? <p>{t('Draft too long for a link. Copy Markdown instead.')}</p> : <>
+              <p className="help">{t('Opening the draft sends the preview to GitHub in the URL. Check the contents first. Submit only on GitHub.')}</p>
+              <a className="text-teal-200 underline" href={issue} target="_blank" rel="noreferrer">{t('Open GitHub issue draft')}</a>
+            </>)}
         </div>
         <p className="help" role="status">{message}</p>
-      </> : <p className="help">No follow-ups yet. Choose “Follow up” on a topic to include it here.</p>}
+      </> : <p className="help">{t('No follow-ups yet. Choose “Follow up” on a topic to include it here.')}</p>}
     </dialog>
   </>;
 }

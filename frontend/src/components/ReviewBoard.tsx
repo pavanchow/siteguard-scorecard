@@ -1,8 +1,10 @@
+import { Spanish, useText } from './language';
+import Team from './Team';
 import { useEffect, useRef, useState } from 'react';
 import { History, Comparison, ReportSettings } from './Releases';
 import Handoff from './Handoff';
 import { download } from './download';
-import { blank, keys, nextRelease, parseReview, serializeReview, summarize, statuses, topics, type Item, type Review, type Topic } from './review';
+import { today, overdue, maxBytes, maxTopics, labelFor, blank, keys, nextRelease, parseReview, serializeReview, summarize, statuses, topics, type Item, type Review, type Topic } from './review';
 
 const example: Record<Topic, [string, string]> = {
   headers: ['Review', 'The web team will confirm that the new content policy works with checkout before launch.'],
@@ -14,16 +16,45 @@ const example: Record<Topic, [string, string]> = {
 };
 
 export default function ReviewBoard() {
+  const [spanish, setSpanish] = useState(false);
+  return <Spanish.Provider value={spanish}>
+    <div lang={spanish ? 'es' : 'en'}>
+      <Board toggle={() => setSpanish(!spanish)} language={spanish ? 'English' : 'Español'} />
+    </div>
+  </Spanish.Provider>;
+}
+
+function Board({ toggle, language }: { toggle: () => void; language: string }) {
+  const t = useText();
   const [ready, setReady] = useState(false);
   const [draft, setDraft] = useState<Review | null>(null);
   const [baseline, setBaseline] = useState<Review | null>(null);
   const [revision, setRevision] = useState(0);
   const comparing = useRef(false);
+  const [custom, setCustom] = useState('');
+  const [date, setDate] = useState(today);
+  useEffect(() => {
+    const timer = setInterval(() => setDate(today()), 60000);
+    return () => clearInterval(timer);
+  }, []);
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState('');
   const project = useRef<HTMLInputElement>(null);
   const file = useRef<HTMLInputElement>(null);
-  useEffect(() => setReady(true), []);
+  useEffect(() => {
+    setReady(true);
+    if (new URLSearchParams(location.search).get('example') !== 'compare') return;
+    const prior = blank();
+    prior.project = 'Example · March';
+    for (const key of keys) prior.items[key].status = 'Reviewed';
+    prior.items.headers = { status: 'Follow up', owner: 'Rae', note: 'Confirm checkout works before launch.' };
+    prior.items.cookies = { status: 'Follow up', owner: 'Sam', note: 'Review cart behavior.' };
+    const current = structuredClone(prior);
+    current.project = 'Example · April';
+    current.items.headers = { status: 'Reviewed', owner: 'Rae', note: 'Checkout approved.' };
+    setBaseline(prior);
+    setDraft(current);
+  }, []);
   useEffect(() => {
     if (!dirty) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -32,8 +63,9 @@ export default function ReviewBoard() {
   }, [dirty]);
 
   function replace(next: Review | null) {
-    if (dirty && !window.confirm('Discard the unsaved changes in this review?')) return false;
+    if (dirty && !window.confirm(t('Discard the unsaved changes in this review?'))) return false;
     setBaseline(null);
+    setCustom('');
     setRevision(n => n + 1);
     setDraft(next);
     setDirty(false);
@@ -47,13 +79,13 @@ export default function ReviewBoard() {
     input.value = '';
     if (!selected) return;
     try {
-      if (selected.size > 65536) throw new Error('File too large');
+      if (selected.size > maxBytes) throw new Error('File too large');
       const useAsBaseline = comparing.current;
       const review = parseReview(await selected.text());
       if (useAsBaseline) { setBaseline(review); setError(''); }
       else replace(review);
     } catch {
-      setError('Could not open this file. Choose a SiteGuard review JSON file up to 64 KB. Your current view is unchanged.');
+      setError(t('Could not open this file. Choose a SiteGuard review JSON file up to 256 KiB. Your current view is unchanged.'));
     }
   }
 
@@ -70,47 +102,76 @@ export default function ReviewBoard() {
     setDirty(true);
   }
 
-  function update(key: Topic, changes: Partial<Item>) {
+  function addTopic() {
+    const label = custom.trim();
+    if (!draft || !label || Object.keys(draft.items).length >= maxTopics) return;
+    if (Object.keys(draft.items).some(k => labelFor(draft, k).toLowerCase() === label.toLowerCase())) {
+      setError(t('Choose a different topic name.'));
+      return;
+    }
+    const key = 'custom-' + crypto.randomUUID();
+    edit({ ...draft, items: { ...draft.items, [key]: { label, status: 'Unreviewed', owner: '', note: '' } } });
+    setCustom('');
+    requestAnimationFrame(() => document.getElementById(key)?.focus());
+  }
+
+  function removeTopic(key: string) {
+    if (!draft || !draft.items[key].label || !window.confirm(t('Remove this topic and its notes?'))) return;
+    const items = { ...draft.items };
+    delete items[key];
+    edit({ ...draft, items });
+  }
+
+  function update(key: string, changes: Partial<Item>) {
+    if (changes.status && changes.status !== 'Follow up') changes.due = undefined;
     if (draft) edit({ ...draft, items: { ...draft.items, [key]: { ...draft.items[key], ...changes } } });
   }
 
   function startNext() {
     if (!draft) return;
-    const message = 'Start a new release with the same owners? This clears the project name, statuses and notes in this tab.';
-    if (!window.confirm(dirty ? message + ' Unsaved changes will be lost.' : message)) return;
+    const message = t('Start a new release with the same owners? This clears the project name, statuses and notes in this tab.');
+    if (!window.confirm(dirty ? message + ' ' + t('Unsaved changes will be lost.') : message)) return;
     setBaseline(draft);
+    setCustom('');
     setRevision(n => n + 1);
     edit(nextRelease(draft));
     project.current?.focus();
   }
 
+  const late = draft ? Object.values(draft.items).filter(item => overdue(item, date)).length : 0;
   const counts = draft && summarize(draft);
   const passed = keys.filter(key => example[key][0] === 'Pass').length;
 
   return <section className="board" aria-label="SiteGuard review">
+        <div className="screen my-9">
+          {ready && <button className="float-right ml-2" onClick={toggle}>{language}</button>}
+          <p className="text-3xl sm:text-4xl font-semibold tracking-tight mb-3">{t('Website security review')}</p>
+          <p className="text-slate-300">{t('Explore the sample or start a blank checklist. Assign owners, record next steps and print a copy.')}</p>
+        </div>
     <div className="toolbar">
       <div>
-        <p className="eyebrow">{draft ? 'Manual review' : 'Sample scorecard'}</p>
-        <h2 className="text-2xl font-semibold">{draft ? draft.project.trim() || 'Untitled review' : 'store.example'}</h2>
+        <p className="eyebrow">{t(draft ? 'Manual review' : 'Sample scorecard')}</p>
+        <h2 className="text-2xl font-semibold">{draft ? draft.project.trim() || t('Untitled review') : 'store.example'}</h2>
       </div>
       {ready && <div className="actions">
-        {draft && <button onClick={() => replace(null)}>Sample</button>}
+        {draft && <button onClick={() => replace(null)}>{t('Sample')}</button>}
         <input ref={file} type="file" accept=".json,application/json" hidden onChange={event => open(event.currentTarget)} />
-        <button onClick={() => { comparing.current = false; file.current?.click(); }}>Open JSON</button>
-        <button onClick={() => window.print()}>Print / PDF</button>
-        {draft ? <button className="primary" onClick={save}>Save JSON</button>
-          : <button className="primary" onClick={() => replace(blank())}>Start a review</button>}
+        <button onClick={() => { comparing.current = false; file.current?.click(); }}>{t('Open JSON')}</button>
+        <button onClick={() => window.print()}>{t('Print / PDF')}</button>
+        {draft ? <button className="primary" onClick={save}>{t('Save JSON')}</button>
+          : <button className="primary" onClick={() => replace(blank())}>{t('Start a review')}</button>}
       </div>}
     </div>
+    {ready && import.meta.env.PUBLIC_TEAM_MODE === 'true' && <Team draft={draft} restore={replace} />}
     {ready && <History draft={draft} restore={replace} compare={setBaseline} saved={() => setDirty(false)} />}
     {error && <p className="text-amber-300 mb-4 screen" role="alert">{error}</p>}
     {draft && <div className="screen mb-6">
-      <label>Project or release<input ref={project} maxLength={100} value={draft.project} placeholder="Storefront · April release"
+      <label>{t('Project or release')}<input ref={project} maxLength={100} value={draft.project} placeholder="Storefront · April release"
         onChange={event => edit({ ...draft, project: event.target.value })} /></label>
-      <p className="help" role="status">{dirty ? 'Unsaved changes. ' : ''}Save a snapshot in Local history or download JSON to resume later.</p>
+      <p className="help" role="status">{dirty ? t('Unsaved changes.') + ' ' : ''}{t('Save a snapshot in Local history or download JSON to resume later.')}</p>
     </div>}
     {draft && <>
-      <div className="screen mb-2"><button onClick={() => { comparing.current = true; file.current?.click(); }}>Compare JSON</button></div>
+      <div className="screen mb-2"><button onClick={() => { comparing.current = true; file.current?.click(); }}>{t('Compare JSON')}</button></div>
       <ReportSettings key={revision} draft={draft} />
       {baseline && <Comparison before={baseline} after={draft} close={() => setBaseline(null)} />}
     </>}
@@ -118,18 +179,24 @@ export default function ReviewBoard() {
       <aside>
         {draft && counts ? <>
           <div aria-live="polite">
-            <p className="eyebrow">Reviewed</p>
+            <p className="eyebrow">{t('Reviewed')}</p>
             {counts.applicable ? <>
               <p className="text-4xl font-semibold my-3">{counts.reviewed} / {counts.applicable}</p>
-              <progress value={counts.reviewed} max={counts.applicable} aria-label="Reviewed topics" />
-            </> : <p className="my-3">No applicable topics</p>}
-            <p>{counts.pending} to follow up · {counts.unreviewed} unreviewed</p>
-            {counts.excluded > 0 && <p>{counts.excluded} not applicable</p>}
-            <p className="help">Self-reported progress. No scan or grade.</p>
+              <progress value={counts.reviewed} max={counts.applicable} aria-label={t('Reviewed topics')} />
+            </> : <p className="my-3">{t('No applicable topics')}</p>}
+            <p>{counts.pending} {t('to follow up ·')} {counts.unreviewed} {t('unreviewed')}</p>
+            {late > 0 && <p className="text-amber-300">{late} {t('overdue')}</p>}
+            {counts.excluded > 0 && <p>{counts.excluded} {t('not applicable')}</p>}
+            <p className="help">{t('Self-reported progress. No scan or grade.')}</p>
           </div>
           <div className="screen flex flex-col gap-3 mt-5 mx-auto max-w-56">
             <Handoff review={draft} />
-            <button onClick={startNext}>Start next release</button>
+            <form className="text-left" onSubmit={e => { e.preventDefault(); addTopic(); }}>
+              <label>{t('Custom topic')}<input maxLength={90} value={custom} onChange={e => setCustom(e.target.value)} /></label>
+              <button className="mt-2 w-full" disabled={!custom.trim() || Object.keys(draft.items).length >= maxTopics}>{t('Add topic')}</button>
+              {Object.keys(draft.items).length >= maxTopics && <p>{t('30 topics maximum')}</p>}
+            </form>
+            <button onClick={startNext}>{t('Start next release')}</button>
           </div>
         </> : <>
           <div className="dial">
@@ -137,34 +204,38 @@ export default function ReviewBoard() {
               <circle cx="60" cy="60" r="54" stroke="#28415a" />
               <circle cx="60" cy="60" r="54" pathLength="100" strokeDasharray="86 100" stroke="#5eead4" strokeLinecap="round" />
             </svg>
-            <p className="text-5xl font-semibold"><span className="sr-only">Grade </span>B</p>
+            <p className="text-5xl font-semibold"><span className="sr-only">{t('Grade')} </span>B</p>
             <p className="text-teal-200 mt-1">86 / 100</p>
           </div>
-          <p>{passed} passed · {keys.length - passed} to review</p>
-          <p className="help">Fictional score. No scan was run.</p>
+          <p>{passed} {t('passed ·')} {keys.length - passed} {t('to review')}</p>
+          <p className="help">{t('Fictional score. No scan was run.')}</p>
         </>}
       </aside>
       <div className="rows">
-        {keys.map(key => {
+        {(draft ? Object.keys(draft.items) : keys).map(key => {
           const item = draft?.items[key];
-          const [status, note] = example[key];
+          const [status, note] = example[key as Topic] ?? [];
           return item ? <fieldset key={key}>
-            <legend>{topics[key]}</legend>
+            <legend>{item.label ?? t(topics[key as Topic])}</legend>
+            {item.label && <button className="screen" onClick={() => removeTopic(key)}>{t('Remove topic')}</button>}
             <div className="grid sm:grid-cols-2 gap-3">
-              <label>Status<select value={item.status} onChange={e => update(key, { status: e.target.value as Item['status'] })}>
-                {statuses.map(value => <option key={value}>{value}</option>)}
+              <label>{t('Status')}<select id={key} value={item.status} onChange={e => update(key, { status: e.target.value as Item['status'] })}>
+                {statuses.map(value => <option key={value} value={value}>{t(value)}</option>)}
               </select></label>
-              <label>Owner<input maxLength={60} value={item.owner} onChange={e => update(key, { owner: e.target.value })} /></label>
+              <label>{t('Owner')}<input maxLength={60} value={item.owner} onChange={e => update(key, { owner: e.target.value })} /></label>
             </div>
-            <label>{item.status === 'Not applicable' ? 'Reason for exclusion' : 'Notes and next steps'}<textarea rows={2} maxLength={1000} value={item.note} onChange={e => update(key, { note: e.target.value })} /></label>
-            <div className="paper"><strong>{item.status}</strong> · {item.owner.trim() || 'Unassigned'}
-              <p>{item.note.trim() || (item.status === 'Not applicable' ? 'No reason recorded' : 'No notes')}</p></div>
+            {item.status === 'Follow up' && <label>{t('Due date')} {overdue(item, date) && <strong className="text-amber-300">{t('Overdue')}</strong>}
+              <input type="date" min="0001-01-01" max="9999-12-31" value={item.due ?? ''} onChange={e => update(key, { due: e.target.value || undefined })} /></label>}
+            <label>{item.status === 'Not applicable' ? t('Reason for exclusion') : t('Notes and next steps')}<textarea rows={2} maxLength={1000} value={item.note} onChange={e => update(key, { note: e.target.value })} /></label>
+            <div className="paper"><strong>{t(item.status)}</strong> · {item.owner.trim() || t('Unassigned')}
+              {item.due && <strong> · {item.due}{overdue(item, date) && ' · ' + t('Overdue')}</strong>}
+              <p>{item.note.trim() || (item.status === 'Not applicable' ? t('No reason recorded') : t('No notes'))}</p></div>
           </fieldset> : <article key={key}>
             <details>
-              <summary>{topics[key]}<span className={status === 'Pass' ? 'pass' : 'review'}>{status}</span></summary>
-              <p>{note}</p>
+              <summary>{t(topics[key as Topic])}<span className={status === 'Pass' ? 'pass' : 'review'}>{t(status)}</span></summary>
+              <p>{t(note)}</p>
             </details>
-            <p className="paper"><strong>{topics[key]} · {status}</strong><br />{note}</p>
+            <p className="paper"><strong>{t(topics[key as Topic])} · {t(status)}</strong><br />{t(note)}</p>
           </article>;
         })}
       </div>

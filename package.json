@@ -12,7 +12,8 @@
     "dev:scanner": "cd scanner && npm run dev",
     "build:frontend": "cd frontend && npm run build",
     "deploy:scanner": "cd scanner && npm run deploy",
-    "test": "npm test --workspace frontend && npm run typecheck --workspace scanner && npm test --workspace scanner"
+    "test": "npm test --workspace frontend && npm run test:workspace --workspace frontend && npm run typecheck --workspace scanner && npm test --workspace scanner",
+    "coverage": "npm run coverage --workspace scanner && node --experimental-test-coverage --test-coverage-include=frontend/src/components/review.ts --test --test-name-pattern=\"v3 reviews\" frontend/tests/workspace.mjs"
   },
   "engines": {
     "node": ">=22.23.4"
