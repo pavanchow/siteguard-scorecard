@@ -77,12 +77,24 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
   await row.locator('textarea').fill('Private detail');
   assert(await a.getByText('1 overdue', { exact: true }).isVisible());
   await button(a, 'Export follow-ups (1)');
+  await a.getByLabel('GitHub repository').fill('example/website?draft');
+  assert.equal(await a.getByText('Open GitHub issue draft').count(), 0);
   await a.getByLabel('GitHub repository').fill('example/website');
   const link = new URL(await a.getByText('Open GitHub issue draft').getAttribute('href'));
   assert.equal(link.origin + link.pathname, 'https://github.com/example/website/issues/new');
   assert.match(link.searchParams.get('body'), /Copy review.*Jordan.*2020-03-30/);
   assert.doesNotMatch(link.searchParams.get('body'), /Private detail/);
   await button(a, 'Close');
+  const special = 'April & May #2 + café';
+  await a.getByLabel('Project or release').fill(special);
+  await button(a, 'Export follow-ups (1)');
+  await a.getByLabel('GitHub repository').fill('example/site.docs');
+  const encoded = new URL(await a.getByText('Open GitHub issue draft').getAttribute('href'));
+  assert.equal(encoded.searchParams.get('title'), 'Follow-ups for ' + special);
+  assert.deepEqual([...encoded.searchParams.keys()], ['title', 'body']);
+  assert.equal(encoded.hash, '');
+  await button(a, 'Close');
+  await a.getByLabel('Project or release').fill('Site refresh');
   await a.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   const violations = await a.evaluate(async () => (await window.axe.run()).violations
     .filter(v => ['serious', 'critical'].includes(v.impact)).map(v => [v.id, v.nodes[0].target]));

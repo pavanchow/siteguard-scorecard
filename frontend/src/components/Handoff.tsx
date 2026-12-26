@@ -39,10 +39,10 @@ export default function Handoff({ review }: { review: Review }) {
   const text = markdown(review, notes, t);
 
   const valid = /^[a-zA-Z0-9-]+\/[a-zA-Z0-9_.-]+$/.test(repo) && !/\/\.{1,2}$/.test(repo);
-  const issue = 'https://github.com/' + repo + '/issues/new?' + new URLSearchParams({
-    title: t('Follow-ups for ') + (review.project.trim() || t('Untitled review')),
-    body: text,
-  });
+  const path = repo.split('/').map(part => encodeURIComponent(part.toWellFormed())).join('/');
+  const title = t('Follow-ups for ') + (review.project.trim() || t('Untitled review'));
+  const issue = 'https://github.com/' + path + '/issues/new?title=' + encodeURIComponent(title.toWellFormed())
+    + '&body=' + encodeURIComponent(text.toWellFormed());
 
   async function copy() {
     try {
