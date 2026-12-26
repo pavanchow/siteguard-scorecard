@@ -1,0 +1,303 @@
+
+> siteguard-scorecard@1.0.0 test
+> npm test --workspace frontend && npm run test:workspace --workspace frontend && npm run typecheck --workspace scanner && npm test --workspace scanner
+
+
+> frontend@0.0.1 test
+> npm run check && node --test tests/review.mjs && npm run test:sites && npm run test:matrix
+
+
+> frontend@0.0.1 check
+> astro check
+
+12:11:15 [types] Generated 86ms
+12:11:15 [check] Getting diagnostics for Astro files in ./frontend...
+Result (15 files): 
+- 0 errors
+- 0 warnings
+- 0 hints
+
+✔ production builds handle configured, blank and missing Worker URLs (2920.407ms)
+✔ static review at the Pages base path (2670.167958ms)
+ℹ 375px without JS: six keyboard disclosures and six printed notes
+ℹ 320px: blank review, progress and JSON round trip
+ℹ Stale file read cannot replace newer edits
+ℹ Follow-ups only, notes opt-in, clipboard success and failure, Markdown download
+ℹ Version 2 JSON, exclusion reasons in print, no false completion with six exclusions
+ℹ Next release confirms before replacing a draft and carries over only owners
+ℹ Opt-in snapshots, reload, restore, comparison, exclusions, PDF metadata and deletion
+ℹ Discard cancelled, invalid imports preserved edits, print view and request isolation checked
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5821.551333
+
+> frontend@0.0.1 test:sites
+> PUBLIC_TEAM_MODE=false PUBLIC_WORKER_URL= npm run build -- --outDir ./node_modules/.sites-dist && node --test tests/sites/ui.mjs
+
+
+> frontend@0.0.1 build
+> astro build --outDir ./node_modules/.sites-dist
+
+12:11:24 [types] Generated 47ms
+12:11:24 [build] output: "static"
+12:11:24 [build] mode: "static"
+12:11:24 [build] directory: ./frontend/node_modules/.sites-dist/
+12:11:24 [build] Collecting build info...
+12:11:24 [build] ✓ Completed in 65ms.
+12:11:24 [build] Building static entrypoints...
+12:11:24 [vite] ✓ built in 127ms
+12:11:24 [vite] ✓ built in 47ms
+12:11:24 [build] Rearranging server assets...
+
+ generating static routes 
+12:11:24   ├─ /index.html (+13ms) 
+12:11:24 ✓ Completed in 23ms.
+
+12:11:24 [build] ✓ Completed in 220ms.
+12:11:24 [build] 1 page(s) built in 287ms
+12:11:24 [build] Complete!
+▶ SiteGuard manual review alongside ten local demo sites
+  ✔ City Ledger · Ad stack · 320px (709.591833ms)
+  ✔ Trail Maps · Sticky banner · 390px (666.226ms)
+  ✔ Market Box · Rotating promotion · 768px (714.952167ms)
+  ✔ Sunday Post · Newsletter dialog · 1024px (657.025042ms)
+  ✔ River Cinema · Ticket window · 1280px (716.370834ms)
+  ✔ Station Journal · HTTP redirect · 320px (702.935125ms)
+  ✔ Green Line · Browser redirect · 390px (664.81425ms)
+  ✔ Harbor Weather · Delayed forecast · 768px (1975.847417ms)
+  ✔ Orchard Studio · Delayed image · 1024px (1926.872125ms)
+  ✔ Local Festival · Interstitial and delayed lineup · 1280px (2079.771292ms)
+  ✔ History reflects saves and deletions in another tab without replacing drafts (717.686583ms)
+✔ SiteGuard manual review alongside ten local demo sites (11882.071875ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12382.020208
+
+> frontend@0.0.1 test:matrix
+> PUBLIC_TEAM_MODE=false PUBLIC_WORKER_URL= npm run build -- --outDir ./node_modules/.matrix-dist && node --test tests/matrix.mjs
+
+
+> frontend@0.0.1 build
+> astro build --outDir ./node_modules/.matrix-dist
+
+12:11:37 [types] Generated 85ms
+12:11:37 [build] output: "static"
+12:11:37 [build] mode: "static"
+12:11:37 [build] directory: ./frontend/node_modules/.matrix-dist/
+12:11:37 [build] Collecting build info...
+12:11:37 [build] ✓ Completed in 106ms.
+12:11:37 [build] Building static entrypoints...
+12:11:38 [vite] ✓ built in 152ms
+12:11:38 [vite] ✓ built in 59ms
+12:11:38 [build] Rearranging server assets...
+
+ generating static routes 
+12:11:38   ├─ /index.html (+14ms) 
+12:11:38 ✓ Completed in 32ms.
+
+12:11:38 [build] ✓ Completed in 270ms.
+12:11:38 [build] 1 page(s) built in 378ms
+12:11:38 [build] Complete!
+chrome 159.0.8154.113
+✔ Duplicate topics · security HEADERS (922.567ms)
+✔ Duplicate topics ·  Cookie flags  (366.585291ms)
+✔ Duplicate topics · TLS configuration (358.616916ms)
+✔ Duplicate topics · Cabeceras de seguridad (348.298834ms)
+✔ Duplicate topics · CONFIGURACIÓN TLS (381.706084ms)
+✔ Duplicate topics · Contenido mixto (334.554291ms)
+✔ Duplicate topics · copy (319.109125ms)
+✔ Duplicate topics · Café (364.341459ms)
+✔ Duplicate topics ·   DISEÑO  (393.831334ms)
+✔ Duplicate topics · Review   UI (395.212458ms)
+✔ Date round trip · 0001-01-01 (428.223875ms)
+✔ Date round trip · 0099-12-31 (407.026916ms)
+✔ Date round trip · 1600-02-29 (337.877625ms)
+✔ Date round trip · 1900-02-28 (299.383959ms)
+✔ Date round trip · 2000-02-29 (296.307084ms)
+✔ Date round trip · 2024-02-29 (335.089666ms)
+✔ Date round trip · 2026-12-31 (317.3945ms)
+✔ Date round trip · 2038-01-19 (337.982333ms)
+✔ Date round trip · 2400-02-29 (328.419042ms)
+✔ Date round trip · 9999-12-31 (446.461166ms)
+✔ Invalid import · year zero (349.824291ms)
+✔ Invalid import · non-leap year (369.292416ms)
+✔ Invalid import · April 31 (335.673458ms)
+✔ Invalid import · date without follow-up (323.557041ms)
+✔ Invalid import · oversized project (325.468ms)
+✔ Invalid import · multi-line owner (322.806417ms)
+✔ Invalid import · missing topic (344.967625ms)
+✔ Invalid import · unknown version (341.852ms)
+✔ Invalid import · malformed custom ID (358.393709ms)
+✔ Invalid import · blank custom label (324.397375ms)
+✔ Compare · Resolved (412.56575ms)
+✔ Compare · Reopened (414.080875ms)
+✔ Compare · Excluded (404.329542ms)
+✔ Compare · Reset (400.482208ms)
+✔ Compare · New follow-up (428.887666ms)
+✔ Compare · Still open (373.00125ms)
+✔ Compare · Added (412.259417ms)
+✔ Compare · Removed (408.894875ms)
+✔ Compare · Edited (404.531375ms)
+✔ Compare · Changed (409.546875ms)
+✔ Layout · 320x568 (430.473458ms)
+✔ Layout · 360x740 (463.729541ms)
+✔ Layout · 375x667 (450.887041ms)
+✔ Layout · 390x844 (448.099333ms)
+✔ Layout · 412x915 (452.551334ms)
+✔ Layout · 640x360 (429.36025ms)
+✔ Layout · 720x480 (424.896291ms)
+✔ Layout · 721x540 (443.512292ms)
+✔ Layout · 768x1024 (428.6795ms)
+✔ Layout · 1280x720 (398.25775ms)
+✔ Queue · "rae" (410.565875ms)
+✔ Queue · "  SAM " (414.853542ms)
+✔ Queue · "cookies" (433.054708ms)
+✔ Queue · "cookie" (440.39225ms)
+✔ Queue · "headers" (411.087833ms)
+✔ Queue · "コピー" (434.330042ms)
+✔ Queue · "Design" (444.439875ms)
+✔ Queue · "Élodie" (420.599167ms)
+✔ Queue · "nobody" (406.436333ms)
+✔ Queue · "" (426.546625ms)
+✔ Draft link · R&D (349.346042ms)
+✔ Draft link · Mañana (362.867541ms)
+✔ Draft link · 新着 (372.363084ms)
+✔ Draft link · 🔥 (345.590041ms)
+✔ Draft link · C# (342.67175ms)
+✔ Draft link · v1.0 + v2.0 (354.665791ms)
+✔ Draft link · 100% (331.415125ms)
+✔ Draft link · Q?A (350.876834ms)
+✔ Draft link · Sam / Alex (370.150458ms)
+✔ Draft link · Café ☕ (395.488334ms)
+✔ Print · 6 topics (388.185125ms)
+✔ Print · 7 topics (428.929583ms)
+✔ Print · 8 topics (401.089542ms)
+✔ Print · 9 topics (488.765125ms)
+✔ Print · 11 topics (421.928583ms)
+✔ Print · 12 topics (460.34675ms)
+✔ Print · 16 topics (452.028916ms)
+✔ Print · 18 topics (529.769958ms)
+✔ Print · 29 topics (448.913625ms)
+✔ Print · 30 topics (496.427166ms)
+✔ Snapshot · project length 1 (522.198458ms)
+✔ Snapshot · project length 2 (492.014333ms)
+✔ Snapshot · project length 3 (463.154541ms)
+✔ Snapshot · project length 9 (482.121417ms)
+✔ Snapshot · project length 59 (434.653333ms)
+✔ Snapshot · project length 60 (432.518667ms)
+✔ Snapshot · project length 89 (413.38275ms)
+✔ Snapshot · project length 90 (396.502833ms)
+✔ Snapshot · project length 99 (393.447416ms)
+✔ Snapshot · project length 100 (385.396083ms)
+✔ Next release · 0 Reviewed carry=false (335.530542ms)
+✔ Next release · 0 Reviewed carry=true (347.299625ms)
+✔ Next release · 1 Not applicable carry=false (318.477792ms)
+✔ Next release · 1 Not applicable carry=true (341.054792ms)
+✔ Next release · 2 Unreviewed carry=false (308.382208ms)
+✔ Next release · 2 Unreviewed carry=true (345.846708ms)
+✔ Next release · 3 Follow up carry=false (355.485541ms)
+✔ Next release · 3 Follow up carry=true (340.79225ms)
+✔ Next release · 4 Reviewed carry=false (302.837416ms)
+✔ Next release · 4 Reviewed carry=true (341.191042ms)
+✔ WPT date · 2014-01-31 (278.220958ms)
+✔ WPT date · 2014-01-32 (277.386958ms)
+✔ WPT date · 2014-03-31 (259.657958ms)
+✔ WPT date · 2014-03-32 (279.150958ms)
+✔ WPT date · 2014-05-31 (261.668833ms)
+✔ WPT date · 2014-05-32 (288.390667ms)
+✔ WPT date · 2014-07-31 (263.223833ms)
+✔ WPT date · 2014-07-32 (285.059834ms)
+✔ WPT date · 2014-08-31 (263.94325ms)
+✔ WPT date · 2014-08-32 (270.501458ms)
+✔ WPT date · 2014-10-31 (274.759292ms)
+✔ WPT date · 2014-10-32 (275.649084ms)
+✔ WPT date · 2014-12-31 (262.498375ms)
+✔ WPT date · 2014-12-32 (277.272792ms)
+✔ WPT date · 2014-04-30 (252.503166ms)
+✔ WPT date · 2014-04-31 (259.743042ms)
+✔ WPT date · 2014-06-30 (266.440292ms)
+✔ WPT date · 2014-06-31 (272.739834ms)
+✔ WPT date · 2014-09-30 (255.085834ms)
+✔ WPT date · 2014-09-31 (277.905083ms)
+✔ WPT date · 2014-11-30 (267.394166ms)
+✔ WPT date · 2014-11-31 (258.862083ms)
+✔ WPT date · 2014-02-28 (273.495042ms)
+✔ WPT date · 2014-02-29 (290.112083ms)
+✔ WPT date · 2016-02-29 (314.627291ms)
+✔ WPT dialog · restore focus after modal blur (251.939291ms)
+ℹ tests 126
+ℹ suites 0
+ℹ pass 126
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47385.127916
+
+> frontend@0.0.1 test:workspace
+> PUBLIC_TEAM_MODE=true npm run build -- --outDir ./node_modules/.team-dist && node --test tests/workspace.mjs
+
+
+> frontend@0.0.1 build
+> astro build --outDir ./node_modules/.team-dist
+
+12:12:26 [types] Generated 78ms
+12:12:26 [build] output: "static"
+12:12:26 [build] mode: "static"
+12:12:26 [build] directory: ./frontend/node_modules/.team-dist/
+12:12:26 [build] Collecting build info...
+12:12:26 [build] ✓ Completed in 96ms.
+12:12:26 [build] Building static entrypoints...
+12:12:26 [vite] ✓ built in 133ms
+12:12:26 [vite] ✓ built in 51ms
+12:12:26 [build] Rearranging server assets...
+
+ generating static routes 
+12:12:26   ├─ /index.html (+14ms) 
+12:12:26 ✓ Completed in 29ms.
+
+12:12:26 [build] ✓ Completed in 237ms.
+12:12:26 [build] 1 page(s) built in 335ms
+12:12:26 [build] Complete!
+✔ v3 reviews, dates, custom topics and legacy formats (1.980083ms)
+✔ real origin, two browsers, team conflict, offline reload and accessibility (3764.637208ms)
+ℹ Mobile layout, accessibility, overdue custom item and GitHub draft privacy
+ℹ Shared workspace load, save and stale-write protection
+ℹ Offline reload with local history and no cached team responses
+ℹ Filtered queue, field focus, carry-over and print omissions with active comparison
+ℹ History backup across profiles, validation, quota rollback and repeat import
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4032.711459
+
+> scanner@1.0.0 typecheck
+> tsc --noEmit
+
+
+> scanner@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 ./scanner
+
+
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+   Start at  12:12:31
+   Duration  120ms (tests 61%, import 21%, transform 10%, worker 7%)
+

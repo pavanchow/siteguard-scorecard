@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: Reject unauthorized read and write · missing
+ok 1 - Reject unauthorized read and write · missing
+  ---
+  duration_ms: 442.422083
+  type: 'test'
+  ...
+# Subtest: Reject unauthorized read and write · Bearer
+ok 2 - Reject unauthorized read and write · Bearer
+  ---
+  duration_ms: 4.279083
+  type: 'test'
+  ...
+# Subtest: Reject unauthorized read and write · Basic
+ok 3 - Reject unauthorized read and write · Basic
+  ---
+  duration_ms: 3.944625
+  type: 'test'
+  ...
+# Subtest: Reject invalid write · broken JSON
+ok 4 - Reject invalid write · broken JSON
+  ---
+  duration_ms: 5.498209
+  type: 'test'
+  ...
+# Subtest: Reject invalid write · unexpected field
+ok 5 - Reject invalid write · unexpected field
+  ---
+  duration_ms: 5.790917
+  type: 'test'
+  ...
+# Subtest: Reject invalid write · prototype topic
+ok 6 - Reject invalid write · prototype topic
+  ---
+  duration_ms: 5.142041
+  type: 'test'
+  ...
+# Subtest: Reject invalid write · oversized body
+ok 7 - Reject invalid write · oversized body
+  ---
+  duration_ms: 5.036583
+  type: 'test'
+  ...
+# Subtest: Reject stale writes and preserve the stored review
+ok 8 - Reject stale writes and preserve the stored review
+  ---
+  duration_ms: 7.403708
+  type: 'test'
+  ...
+# Subtest: Concurrent creation allows exactly one writer
+ok 9 - Concurrent creation allows exactly one writer
+  ---
+  duration_ms: 3.448083
+  type: 'test'
+  ...
+# Subtest: Imported HTML stays literal in fields and print
+ok 10 - Imported HTML stays literal in fields and print
+  ---
+  duration_ms: 453.566417
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1626.292333

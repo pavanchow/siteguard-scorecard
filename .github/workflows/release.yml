@@ -12,10 +12,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Publish a version from main
+      - name: Publish verified evidence from main
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           git merge-base --is-ancestor HEAD origin/main
-          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+          report="docs/reports/$GITHUB_REF_NAME"
+          (cd "$report" && sha256sum -c SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" "$report"/* --verify-tag --title "SiteGuard Scorecard $GITHUB_REF_NAME" --notes-file "$report/RELEASE.md"

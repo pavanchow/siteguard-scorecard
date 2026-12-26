@@ -1,0 +1,161 @@
+
+> frontend@0.0.1 test:matrix
+> PUBLIC_TEAM_MODE=false PUBLIC_WORKER_URL= npm run build -- --outDir ./node_modules/.matrix-dist && node --test tests/matrix.mjs
+
+
+> frontend@0.0.1 build
+> astro build --outDir ./node_modules/.matrix-dist
+
+12:19:35 [types] Generated 109ms
+12:19:35 [build] output: "static"
+12:19:35 [build] mode: "static"
+12:19:35 [build] directory: ./frontend/node_modules/.matrix-dist/
+12:19:35 [build] Collecting build info...
+12:19:35 [build] ✓ Completed in 132ms.
+12:19:35 [build] Building static entrypoints...
+12:19:35 [vite] ✓ built in 246ms
+12:19:35 [vite] ✓ built in 66ms
+12:19:35 [build] Rearranging server assets...
+
+ generating static routes 
+12:19:35   ├─ /index.html (+21ms) 
+12:19:35 ✓ Completed in 39ms.
+
+12:19:35 [build] ✓ Completed in 388ms.
+12:19:35 [build] 1 page(s) built in 523ms
+12:19:35 [build] Complete!
+android-emulated 159.0.8154.113
+✔ Duplicate topics · security HEADERS (1667.990667ms)
+✔ Duplicate topics ·  Cookie flags  (317.809458ms)
+✔ Duplicate topics · TLS configuration (324.651834ms)
+✔ Duplicate topics · Cabeceras de seguridad (313.664458ms)
+✔ Duplicate topics · CONFIGURACIÓN TLS (290.310166ms)
+✔ Duplicate topics · Contenido mixto (334.0395ms)
+✔ Duplicate topics · copy (317.692792ms)
+✔ Duplicate topics · Café (316.899416ms)
+✔ Duplicate topics ·   DISEÑO  (350.291416ms)
+✔ Duplicate topics · Review   UI (361.098667ms)
+✔ Date round trip · 0001-01-01 (355.050167ms)
+✔ Date round trip · 0099-12-31 (385.032667ms)
+✔ Date round trip · 1600-02-29 (351.959917ms)
+✔ Date round trip · 1900-02-28 (315.816708ms)
+✔ Date round trip · 2000-02-29 (349.574125ms)
+✔ Date round trip · 2024-02-29 (353.769917ms)
+✔ Date round trip · 2026-12-31 (327.888458ms)
+✔ Date round trip · 2038-01-19 (349.295917ms)
+✔ Date round trip · 2400-02-29 (331.355834ms)
+✔ Date round trip · 9999-12-31 (352.9495ms)
+✔ Invalid import · year zero (307.519292ms)
+✔ Invalid import · non-leap year (329.241791ms)
+✔ Invalid import · April 31 (333.00675ms)
+✔ Invalid import · date without follow-up (317.40525ms)
+✔ Invalid import · oversized project (332.665458ms)
+✔ Invalid import · multi-line owner (360.286583ms)
+✔ Invalid import · missing topic (307.848ms)
+✔ Invalid import · unknown version (315.96ms)
+✔ Invalid import · malformed custom ID (327.848125ms)
+✔ Invalid import · blank custom label (315.011709ms)
+✔ Compare · Resolved (390.221417ms)
+✔ Compare · Reopened (385.90425ms)
+✔ Compare · Excluded (390.658167ms)
+✔ Compare · Reset (366.943666ms)
+✔ Compare · New follow-up (367.0845ms)
+✔ Compare · Still open (371.69825ms)
+✔ Compare · Added (381.378167ms)
+✔ Compare · Removed (369.557833ms)
+✔ Compare · Edited (442.030417ms)
+✔ Compare · Changed (337.3585ms)
+✔ Layout · 320x568 (389.162542ms)
+✔ Layout · 360x740 (387.901584ms)
+✔ Layout · 375x667 (399.900791ms)
+✔ Layout · 390x844 (387.510416ms)
+✔ Layout · 412x915 (378.977666ms)
+✔ Layout · 640x360 (389.427042ms)
+✔ Layout · 720x480 (395.896084ms)
+✔ Layout · 721x540 (365.987208ms)
+✔ Layout · 768x1024 (399.901875ms)
+✔ Layout · 1280x720 (399.019167ms)
+✔ Queue · "rae" (403.095417ms)
+✔ Queue · "  SAM " (353.561834ms)
+✔ Queue · "cookies" (352.71825ms)
+✔ Queue · "cookie" (348.240541ms)
+✔ Queue · "headers" (352.206167ms)
+✔ Queue · "コピー" (374.023334ms)
+✔ Queue · "Design" (374.396167ms)
+✔ Queue · "Élodie" (392.942958ms)
+✔ Queue · "nobody" (349.61275ms)
+✔ Queue · "" (348.522542ms)
+✔ Draft link · R&D (289.612709ms)
+✔ Draft link · Mañana (288.287334ms)
+✔ Draft link · 新着 (351.700584ms)
+✔ Draft link · 🔥 (294.594416ms)
+✔ Draft link · C# (332.576667ms)
+✔ Draft link · v1.0 + v2.0 (296.166458ms)
+✔ Draft link · 100% (284.794709ms)
+✔ Draft link · Q?A (318.322333ms)
+✔ Draft link · Sam / Alex (318.378459ms)
+✔ Draft link · Café ☕ (296.505791ms)
+✔ Print · 6 topics (298.458542ms)
+✔ Print · 7 topics (348.35975ms)
+✔ Print · 8 topics (334.926334ms)
+✔ Print · 9 topics (364.323625ms)
+✔ Print · 11 topics (318.80225ms)
+✔ Print · 12 topics (354.827125ms)
+✔ Print · 16 topics (361.611875ms)
+✔ Print · 18 topics (354.375291ms)
+✔ Print · 29 topics (340.230125ms)
+✔ Print · 30 topics (383.943125ms)
+✔ Snapshot · project length 1 (428.484667ms)
+✔ Snapshot · project length 2 (423.357375ms)
+✔ Snapshot · project length 3 (414.70425ms)
+✔ Snapshot · project length 9 (419.0825ms)
+✔ Snapshot · project length 59 (402.476584ms)
+✔ Snapshot · project length 60 (414.969708ms)
+✔ Snapshot · project length 89 (419.689833ms)
+✔ Snapshot · project length 90 (415.313792ms)
+✔ Snapshot · project length 99 (401.613541ms)
+✔ Snapshot · project length 100 (401.689875ms)
+✔ Next release · 0 Reviewed carry=false (401.108583ms)
+✔ Next release · 0 Reviewed carry=true (429.933833ms)
+✔ Next release · 1 Not applicable carry=false (364.365167ms)
+✔ Next release · 1 Not applicable carry=true (404.171958ms)
+✔ Next release · 2 Unreviewed carry=false (383.669625ms)
+✔ Next release · 2 Unreviewed carry=true (409.616375ms)
+✔ Next release · 3 Follow up carry=false (375.53525ms)
+✔ Next release · 3 Follow up carry=true (415.867708ms)
+✔ Next release · 4 Reviewed carry=false (375.025042ms)
+✔ Next release · 4 Reviewed carry=true (430.604625ms)
+✔ WPT date · 2014-01-31 (334.455625ms)
+✔ WPT date · 2014-01-32 (334.2415ms)
+✔ WPT date · 2014-03-31 (317.2675ms)
+✔ WPT date · 2014-03-32 (326.015792ms)
+✔ WPT date · 2014-05-31 (306.138625ms)
+✔ WPT date · 2014-05-32 (306.742333ms)
+✔ WPT date · 2014-07-31 (304.535708ms)
+✔ WPT date · 2014-07-32 (324.750917ms)
+✔ WPT date · 2014-08-31 (290.546042ms)
+✔ WPT date · 2014-08-32 (312.517334ms)
+✔ WPT date · 2014-10-31 (321.711125ms)
+✔ WPT date · 2014-10-32 (326.838458ms)
+✔ WPT date · 2014-12-31 (301.122166ms)
+✔ WPT date · 2014-12-32 (309.47625ms)
+✔ WPT date · 2014-04-30 (302.796833ms)
+✔ WPT date · 2014-04-31 (304.733292ms)
+✔ WPT date · 2014-06-30 (310.520667ms)
+✔ WPT date · 2014-06-31 (318.681167ms)
+✔ WPT date · 2014-09-30 (294.321208ms)
+✔ WPT date · 2014-09-31 (325.6485ms)
+✔ WPT date · 2014-11-30 (305.722417ms)
+✔ WPT date · 2014-11-31 (328.52675ms)
+✔ WPT date · 2014-02-28 (296.445875ms)
+✔ WPT date · 2014-02-29 (322.467834ms)
+✔ WPT date · 2016-02-29 (297.115666ms)
+✔ WPT dialog · restore focus after modal blur (270.456459ms)
+ℹ tests 126
+ℹ suites 0
+ℹ pass 126
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46102.554541

@@ -1,0 +1,127 @@
+Case,Test,Safari 27.4,Firefox 162.0.1,Chrome 159.0.8154.113,Safari 27.4 (ms),Firefox 162.0.1 (ms),Chrome 159.0.8154.113 (ms)
+1,Duplicate topics · security HEADERS,Pass,Pass,Pass,2704.803333,2792.880167,922.567
+2,Duplicate topics ·  Cookie flags ,Pass,Pass,Pass,142.482333,471.568875,366.585291
+3,Duplicate topics · TLS configuration,Pass,Pass,Pass,175.79175,458.665583,358.616916
+4,Duplicate topics · Cabeceras de seguridad,Pass,Pass,Pass,182.313209,540.771292,348.298834
+5,Duplicate topics · CONFIGURACIÓN TLS,Pass,Pass,Pass,204.659625,591.914375,381.706084
+6,Duplicate topics · Contenido mixto,Pass,Pass,Pass,177.793667,601.526209,334.554291
+7,Duplicate topics · copy,Pass,Pass,Pass,199.243375,632.47725,319.109125
+8,Duplicate topics · Café,Pass,Pass,Pass,203.2925,677.624166,364.341459
+9,Duplicate topics ·   DISEÑO ,Pass,Pass,Pass,203.209542,884.251,393.831334
+10,Duplicate topics · Review   UI,Pass,Pass,Pass,250.948583,1234.771792,395.212458
+11,Date round trip · 0001-01-01,Pass,Pass,Pass,204.440084,1605.640292,428.223875
+12,Date round trip · 0099-12-31,Pass,Pass,Pass,180.955333,761.317,407.026916
+13,Date round trip · 1600-02-29,Pass,Pass,Pass,209.136292,650.956083,337.877625
+14,Date round trip · 1900-02-28,Pass,Pass,Pass,199.763583,789.371041,299.383959
+15,Date round trip · 2000-02-29,Pass,Pass,Pass,225.287708,813.445875,296.307084
+16,Date round trip · 2024-02-29,Pass,Pass,Pass,211.751958,647.625083,335.089666
+17,Date round trip · 2026-12-31,Pass,Pass,Pass,171.216167,629.859333,317.3945
+18,Date round trip · 2038-01-19,Pass,Pass,Pass,204.628875,607.3965,337.982333
+19,Date round trip · 2400-02-29,Pass,Pass,Pass,168.589708,612.755083,328.419042
+20,Date round trip · 9999-12-31,Pass,Pass,Pass,204.644542,1489.99025,446.461166
+21,Invalid import · year zero,Pass,Pass,Pass,124.379042,574.783,349.824291
+22,Invalid import · non-leap year,Pass,Pass,Pass,173.598917,538.522792,369.292416
+23,Invalid import · April 31,Pass,Pass,Pass,171.05025,521.75775,335.673458
+24,Invalid import · date without follow-up,Pass,Pass,Pass,136.000416,551.783875,323.557041
+25,Invalid import · oversized project,Pass,Pass,Pass,174.871458,586.412667,325.468
+26,Invalid import · multi-line owner,Pass,Pass,Pass,142.793333,551.416583,322.806417
+27,Invalid import · missing topic,Pass,Pass,Pass,135.258375,609.075458,344.967625
+28,Invalid import · unknown version,Pass,Pass,Pass,158.208916,1009.434625,341.852
+29,Invalid import · malformed custom ID,Pass,Pass,Pass,132.178125,665.894833,358.393709
+30,Invalid import · blank custom label,Pass,Pass,Pass,148.119208,1637.40975,324.397375
+31,Compare · Resolved,Pass,Pass,Pass,206.050208,1055.074959,412.56575
+32,Compare · Reopened,Pass,Pass,Pass,169.171959,721.938834,414.080875
+33,Compare · Excluded,Pass,Pass,Pass,198.126583,651.633875,404.329542
+34,Compare · Reset,Pass,Pass,Pass,174.871042,705.241042,400.482208
+35,Compare · New follow-up,Pass,Pass,Pass,196.954834,675.642708,428.887666
+36,Compare · Still open,Pass,Pass,Pass,172.085958,532.777709,373.00125
+37,Compare · Added,Pass,Pass,Pass,205.758291,550.812542,412.259417
+38,Compare · Removed,Pass,Pass,Pass,163.911875,548.869125,408.894875
+39,Compare · Edited,Pass,Pass,Pass,221.584584,517.740667,404.531375
+40,Compare · Changed,Pass,Pass,Pass,175.36,1155.137833,409.546875
+41,Layout · 320x568,Pass,Pass,Pass,251.436416,651.992417,430.473458
+42,Layout · 360x740,Pass,Pass,Pass,206.392292,858.39025,463.729541
+43,Layout · 375x667,Pass,Pass,Pass,252.5245,614.975292,450.887041
+44,Layout · 390x844,Pass,Pass,Pass,200.256542,849.667792,448.099333
+45,Layout · 412x915,Pass,Pass,Pass,244.730292,630.567208,452.551334
+46,Layout · 640x360,Pass,Pass,Pass,212.375625,650.973167,429.36025
+47,Layout · 720x480,Pass,Pass,Pass,238.104291,650.40625,424.896291
+48,Layout · 721x540,Pass,Pass,Pass,206.797542,615.502334,443.512292
+49,Layout · 768x1024,Pass,Pass,Pass,248.137708,587.245625,428.6795
+50,Layout · 1280x720,Pass,Pass,Pass,216.725083,1206.294125,398.25775
+51,"Queue · ""rae""",Pass,Pass,Pass,219.399625,581.14125,410.565875
+52,"Queue · ""  SAM """,Pass,Pass,Pass,167.101958,588.706916,414.853542
+53,"Queue · ""cookies""",Pass,Pass,Pass,214.103291,547.481417,433.054708
+54,"Queue · ""cookie""",Pass,Pass,Pass,173.240625,552.546542,440.39225
+55,"Queue · ""headers""",Pass,Pass,Pass,207.177959,565.354375,411.087833
+56,"Queue · ""コピー""",Pass,Pass,Pass,177.569333,525.842167,434.330042
+57,"Queue · ""Design""",Pass,Pass,Pass,257.311125,472.702625,444.439875
+58,"Queue · ""Élodie""",Pass,Pass,Pass,189.121416,530.989417,420.599167
+59,"Queue · ""nobody""",Pass,Pass,Pass,173.805791,456.446417,406.436333
+60,"Queue · """"",Pass,Pass,Pass,193.560458,995.239125,426.546625
+61,Draft link · R&D,Pass,Pass,Pass,167.526416,401.327208,349.346042
+62,Draft link · Mañana,Pass,Pass,Pass,209.459667,438.321083,362.867541
+63,Draft link · 新着,Pass,Pass,Pass,170.7205,401.746584,372.363084
+64,Draft link · 🔥,Pass,Pass,Pass,216.163791,416.887916,345.590041
+65,Draft link · C#,Pass,Pass,Pass,155.62,384.456,342.67175
+66,Draft link · v1.0 + v2.0,Pass,Pass,Pass,201.195625,388.104584,354.665791
+67,Draft link · 100%,Pass,Pass,Pass,170.858958,392.196875,331.415125
+68,Draft link · Q?A,Pass,Pass,Pass,177.306084,380.91275,350.876834
+69,Draft link · Sam / Alex,Pass,Pass,Pass,185.094375,400.337083,370.150458
+70,Draft link · Café ☕,Pass,Pass,Pass,158.346541,848.209709,395.488334
+71,Print · 6 topics,Pass,Pass,Pass,240.522125,400.441667,388.185125
+72,Print · 7 topics,Pass,Pass,Pass,218.965,477.448375,428.929583
+73,Print · 8 topics,Pass,Pass,Pass,242.063125,423.476541,401.089542
+74,Print · 9 topics,Pass,Pass,Pass,221.737583,493.159333,488.765125
+75,Print · 11 topics,Pass,Pass,Pass,214.85575,424.189375,421.928583
+76,Print · 12 topics,Pass,Pass,Pass,227.314084,491.912667,460.34675
+77,Print · 16 topics,Pass,Pass,Pass,226.759958,440.403291,452.028916
+78,Print · 18 topics,Pass,Pass,Pass,256.127583,560.922459,529.769958
+79,Print · 29 topics,Pass,Pass,Pass,224.077916,445.811125,448.913625
+80,Print · 30 topics,Pass,Pass,Pass,263.359541,1038.666666,496.427166
+81,Snapshot · project length 1,Pass,Pass,Pass,280.902208,553.526417,522.198458
+82,Snapshot · project length 2,Pass,Pass,Pass,394.191834,550.281625,492.014333
+83,Snapshot · project length 3,Pass,Pass,Pass,341.6915,550.534667,463.154541
+84,Snapshot · project length 9,Pass,Pass,Pass,333.119958,565.579792,482.121417
+85,Snapshot · project length 59,Pass,Pass,Pass,334.514583,549.429375,434.653333
+86,Snapshot · project length 60,Pass,Pass,Pass,355.326083,531.511,432.518667
+87,Snapshot · project length 89,Pass,Pass,Pass,356.987875,569.065333,413.38275
+88,Snapshot · project length 90,Pass,Pass,Pass,375.181792,550.212959,396.502833
+89,Snapshot · project length 99,Pass,Pass,Pass,346.783292,549.560667,393.447416
+90,Snapshot · project length 100,Pass,Pass,Pass,356.125416,1043.4345,385.396083
+91,Next release · 0 Reviewed carry=false,Pass,Pass,Pass,252.375458,510.335333,335.530542
+92,Next release · 0 Reviewed carry=true,Pass,Pass,Pass,284.264167,546.50225,347.299625
+93,Next release · 1 Not applicable carry=false,Pass,Pass,Pass,255.272291,480.439542,318.477792
+94,Next release · 1 Not applicable carry=true,Pass,Pass,Pass,285.319833,533.363417,341.054792
+95,Next release · 2 Unreviewed carry=false,Pass,Pass,Pass,244.056834,488.945292,308.382208
+96,Next release · 2 Unreviewed carry=true,Pass,Pass,Pass,229.112,577.715625,345.846708
+97,Next release · 3 Follow up carry=false,Pass,Pass,Pass,255.783333,486.774792,355.485541
+98,Next release · 3 Follow up carry=true,Pass,Pass,Pass,249.217875,528.163375,340.79225
+99,Next release · 4 Reviewed carry=false,Pass,Pass,Pass,268.788833,489.881833,302.837416
+100,Next release · 4 Reviewed carry=true,Pass,Pass,Pass,282.270834,1179.687667,341.191042
+101,WPT date · 2014-01-31,Pass,Pass,Pass,194.459834,364.868958,278.220958
+102,WPT date · 2014-01-32,Pass,Pass,Pass,178.696958,376.290041,277.386958
+103,WPT date · 2014-03-31,Pass,Pass,Pass,175.051584,353.420375,259.657958
+104,WPT date · 2014-03-32,Pass,Pass,Pass,188.429208,377.14975,279.150958
+105,WPT date · 2014-05-31,Pass,Pass,Pass,224.43325,356.712,261.668833
+106,WPT date · 2014-05-32,Pass,Pass,Pass,202.926292,355.33575,288.390667
+107,WPT date · 2014-07-31,Pass,Pass,Pass,195.277792,361.724166,263.223833
+108,WPT date · 2014-07-32,Pass,Pass,Pass,210.59625,390.68375,285.059834
+109,WPT date · 2014-08-31,Pass,Pass,Pass,155.300583,410.185375,263.94325
+110,WPT date · 2014-08-32,Pass,Pass,Pass,219.5015,866.786,270.501458
+111,WPT date · 2014-10-31,Pass,Pass,Pass,183.884958,367.586833,274.759292
+112,WPT date · 2014-10-32,Pass,Pass,Pass,219.344875,370.343333,275.649084
+113,WPT date · 2014-12-31,Pass,Pass,Pass,189.867334,363.499167,262.498375
+114,WPT date · 2014-12-32,Pass,Pass,Pass,198.71675,368.622042,277.272792
+115,WPT date · 2014-04-30,Pass,Pass,Pass,204.531375,366.025958,252.503166
+116,WPT date · 2014-04-31,Pass,Pass,Pass,181.419834,386.91775,259.743042
+117,WPT date · 2014-06-30,Pass,Pass,Pass,137.711292,359.120667,266.440292
+118,WPT date · 2014-06-31,Pass,Pass,Pass,189.260417,372.044333,272.739834
+119,WPT date · 2014-09-30,Pass,Pass,Pass,148.621917,360.895291,255.085834
+120,WPT date · 2014-09-31,Pass,Pass,Pass,175.611833,847.749917,277.905083
+121,WPT date · 2014-11-30,Pass,Pass,Pass,153.351375,374.715292,267.394166
+122,WPT date · 2014-11-31,Pass,Pass,Pass,145.6935,402.125666,258.862083
+123,WPT date · 2014-02-28,Pass,Pass,Pass,137.589583,375.952916,273.495042
+124,WPT date · 2014-02-29,Pass,Pass,Pass,181.104791,371.930958,290.112083
+125,WPT date · 2016-02-29,Pass,Pass,Pass,145.456167,342.596833,314.627291
+126,WPT dialog · restore focus after modal blur,Pass,Pass,Pass,134.658792,302.241625,251.939291

@@ -14,6 +14,10 @@
 
 ![SiteGuard showing a fictional store with four topics passed and two to review](docs/scorecard.png)
 
+## Published test evidence
+
+The [v1.0.0 release](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.0.0) includes sanitized logs, case results, checksums and the test source archives. The [report](docs/reports/v1.0.0/RELEASE.md) records tested commits, browser versions, reproduction commands and limitations, including unavailable real iOS and Android coverage. Passing these tests does not guarantee that the application is free of vulnerabilities.
+
 ## From sample to handoff
 
 1. **Explore the sample.** Expand any of the six topics. The example grade is fictional and the sample works without JavaScript.
