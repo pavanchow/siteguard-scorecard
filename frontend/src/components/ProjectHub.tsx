@@ -53,13 +53,25 @@ export default function ProjectHub() {
   const [accepted,choose] = useState<string[]>([]);
   const [reportId,pickReport] = useState('');
   const [reviewId,pickReview] = useState('');
-  const [evidence,note] = useState('');
-  const [focus,focusTask] = useState('');
+  const [drafts,setDrafts] = useState<Record<string,string>>({});
+  const [focused,setFocused] = useState<Record<string,string>>({});
+  const hasDrafts = Object.values(drafts).some(Boolean);
+  useEffect(()=>{
+    if (!hasDrafts) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload',warn);
+    return ()=>window.removeEventListener('beforeunload',warn);
+  },[hasDrafts]);
   const raw = useRef<string|null>(null);
   const token = useRef(0);
   const p = list.find(row=>row.id===selected) ?? list[0];
   function reset() {
-    token.current++; preview(undefined); choose([]); pickReport(''); pickReview(''); note(''); focusTask('');
+    token.current++; preview(undefined); choose([]); pickReport(''); pickReview('');
+  }
+  function pruneDrafts(projects: Project[]) {
+    const ids = new Set(projects.map(item=>item.id));
+    setDrafts(old=>Object.fromEntries(Object.entries(old).filter(([key])=>ids.has(key.split(':')[0]))));
+    setFocused(old=>Object.fromEntries(Object.entries(old).filter(([id])=>ids.has(id))));
   }
   function refresh() {
     const time = Date.now();
@@ -68,7 +80,7 @@ export default function ProjectHub() {
       const value = localStorage.getItem(projectKey);
       const data = value===null ? [] : decode(value);
       if (raw.current!==value) {
-        reset();
+        reset(); pruneDrafts(data);
         if (raw.current!==null) notify('Projects refreshed from another tab.');
       }
       raw.current = value;
@@ -96,11 +108,12 @@ export default function ProjectHub() {
       const checked = decode(encode(next));
       const text = encode(checked);
       localStorage.setItem(projectKey,text); raw.current=text;
-      setList(checked); select(id || ''); setName(''); reset(); notify('Saved on this device.');
+      setList(checked); select(id || ''); setName(''); reset(); pruneDrafts(checked); notify('Saved on this device.');
+      return true;
     } catch { notify('Cannot save. Check storage space, dates and project limits. Existing projects are unchanged.'); }
   }
   function update(patch: Partial<Project>) {
-    save(list.map(item=>item===p ? {...p,...patch} : item));
+    return save(list.map(item=>item===p ? {...p,...patch} : item));
   }
   function add(sample:boolean) {
     const project = createProject(sample?'Maple Studio':name,sample);
@@ -136,7 +149,12 @@ export default function ProjectHub() {
     'services' in incoming ? incoming.services.map(x=>({id:x.id,name:x.name+' · '+x.incidents.length+' incidents',exists:p.services.some(y=>y.id===x.id)})) :
     [{id:'review',name:'Add review · '+incoming.review.project,exists:false}]);
   const work = p ? tasks(p) : [];
-  const task = work.find(t=>t.key===focus) ?? work[0];
+  const task = work.find(t=>t.key===focused[p.id]) ?? work[0];
+  const draftKey = p && task ? p.id+':'+task.key : '';
+  const evidence = drafts[draftKey] ?? '';
+  function note(value: string) {
+    setDrafts(old=>({...old,[draftKey]:value}));
+  }
   const reports = options.reports.filter(r=>r.data.sample===p?.sample);
   const report = reports.find(r=>r.data.id===reportId);
   const review = options.reviews.find(r=>r.key===reviewId);
@@ -145,11 +163,10 @@ export default function ProjectHub() {
   const latest = p?.reviews.at(-1)?.review;
   const previous = p?.reviews.at(-2)?.review;
   function decide(state:'Completed'|'Verified'|'Reopened') {
-    update({checks:[...p.checks,{key:task.key,state,at:Date.now(),evidence:evidence.trim()}]});
-    focusTask(task.key);
+    if (update({checks:[...p.checks,{key:task.key,state,at:Date.now(),evidence:evidence.trim()}]})) note('');
   }
   return <>
-    <div className="hp-kicker">SITEGUARD / 1.5.3</div>
+    <div className="hp-kicker">SITEGUARD / 1.5.4</div>
     <h1>Projects</h1>
     <p>Keep a timeline for each website. Records stay in this browser until removed or expired. Backups include private notes, names and incident details.</p>
     <form className="hp-fields" onSubmit={e=>{e.preventDefault(); if (name.trim()) add(false);}}>
@@ -171,6 +188,7 @@ export default function ProjectHub() {
       <button disabled={!list.length || unavailable} onClick={()=>download('siteguard-projects.json',encode(decode(encode(list))),'application/json')}>Back up all projects</button>
     </div>
     <p role="status">{notice}</p>
+    {hasDrafts && <p>Unrecorded notes stay in this tab only. Record a decision or clear the note before leaving.</p>}
     {rows && <section className="hp-box preview">
       <h3>Import preview · {accepted.length} selected</h3>
       <p>Matching IDs are unchecked. Selecting one replaces that entire project or service, including its history. Back up first.</p>
@@ -217,7 +235,7 @@ export default function ProjectHub() {
       <section className="hp-box verification"><h3>Verification queue</h3>
         {work.length ? <>
           {work.map(row=><p key={row.key}>{[row.label,row.state,row.owner,row.due].filter(Boolean).join(' · ')}</p>)}
-          <div className="hp-fields"><label>Task<select value={task.key} onChange={e=>{focusTask(e.target.value);note('');}}>
+          <div className="hp-fields"><label>Task<select value={task.key} onChange={e=>setFocused({...focused,[p.id]:e.target.value})}>
             {work.map(t=><option value={t.key} key={t.key}>{t.label}</option>)}</select></label>
             <label>Evidence or decision note<input maxLength={300} value={evidence} onChange={e=>note(e.target.value)}/></label></div>
           <div className="hp-line">

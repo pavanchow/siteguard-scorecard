@@ -65,7 +65,8 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
   t.after(() => browser.close());
   const button = (page, name) => page.getByRole('button', { name, exact: true }).click();
   const hub = await browser.newPage();
-  const destination = await browser.newPage();
+  const restoredProfile = await browser.newContext();
+  const destination = await restoredProfile.newPage();
   hub.setDefaultTimeout(6000);
   destination.setDefaultTimeout(6000);
   await hub.goto(url+'projects/');
@@ -97,7 +98,21 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
   await destination.locator('.tiles button').first().waitFor();
   assert.deepEqual(await destination.evaluate(()=>JSON.parse(localStorage['siteguard:projects:v1'])),JSON.parse(content));
   assert.equal(await destination.locator('.tiles button').count(),2);
-  await hub.close(); await destination.close();
+  const partner = await destination.context().newPage();
+  partner.setDefaultTimeout(6000);
+  await partner.goto(url+'projects/');
+  const evidence = destination.getByLabel('Evidence or decision note');
+  await evidence.fill('Unrecorded fixture');
+  await partner.getByLabel('Next review').fill('2032-08-07');
+  await destination.waitForFunction(()=>document.querySelector('.project input[type=date]')?.value==='2032-08-07');
+  assert.equal(await evidence.inputValue(),'Unrecorded fixture');
+  const exported = destination.waitForEvent('download');
+  await button(destination,'Back up all projects');
+  assert.doesNotMatch(await readFile(await (await exported).path(),'utf8'),/Unrecorded fixture/);
+  await evidence.fill('');
+  await partner.close();
+  t.diagnostic('A second tab can schedule a review without clearing or exporting pending evidence');
+  await hub.close(); await restoredProfile.close();
   t.diagnostic('Projects round trip across profiles with review tasks, incidents and evidence');
   async function open() {
     const page = await browser.newPage({ viewport: { width: 390, height: 890 } });
@@ -198,6 +213,7 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
   await guide.getByText('Coverage limits').waitFor();
   assert.equal(await guide.locator('section[id="v1.5.2"] .summary').innerText(), '169 cases · 4 environments · 676 / 676 executions passed');
   assert.equal(await guide.locator('section[id="v1.5.3"] .summary').innerText(), '184 cases · 4 environments · 736 / 736 executions passed');
+  assert.equal(await guide.locator('section[id="v1.5.4"] .summary').innerText(), '194 cases · 4 environments · 776 / 776 executions passed');
   const latest = guide.locator('section[id="v1.5.1"]');
   assert.equal(await latest.locator('.summary').innerText(), '160 cases · 4 environments · 640 / 640 executions passed');
   assert.deepEqual(await latest.locator('strong').allTextContents(), Array(4).fill('160 / 160 passed'));

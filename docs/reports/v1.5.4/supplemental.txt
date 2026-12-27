@@ -1,0 +1,100 @@
+Additional local checks outside the 776 matrix executions
+The sites runner includes its parent test in its count. Accessibility checks cover selected views only.
+
+Baseline Chrome checks on v1.5.3 with fictional data. FAIL means the prior version reproduced the issue.
+Projects · expiry keeps previous verification inactive · FAIL on v1.5.3 · PASS on v1.5.4
+Projects · current assignment drives reminders · FAIL on v1.5.3 · PASS on v1.5.4
+Projects · cleared assignment stays blank · FAIL on v1.5.3 · PASS on v1.5.4
+Projects · draft survives review scheduling · FAIL on v1.5.3 · PASS on v1.5.4
+Projects · draft survives storage refresh · FAIL on v1.5.3 · PASS on v1.5.4
+Projects · draft follows its task only · FAIL on v1.5.3 · PASS on v1.5.4
+Projects · private draft stays out of storage and clears on decision · PASS on v1.5.3 · PASS on v1.5.4
+
+review
+✔ production builds handle configured, blank and missing Worker URLs (13516.794625ms)
+✔ static review at the Pages base path (8477.770417ms)
+ℹ 375px without JS: six keyboard disclosures and six printed notes
+ℹ 320px: blank review, progress and JSON round trip
+ℹ Stale file read cannot replace newer edits
+ℹ Follow-ups only, notes opt-in, clipboard success and failure, Markdown download
+ℹ Version 2 JSON, exclusion reasons in print, no false completion with six exclusions
+ℹ Next release confirms before replacing a draft and carries over only owners
+ℹ Opt-in snapshots, reload, restore, comparison, exclusions, PDF metadata and deletion
+ℹ Discard cancelled, invalid imports preserved edits, print view and request isolation checked
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23703.040833
+
+sites
+  ✔ City Ledger · Ad stack · 320px (2184.514292ms)
+  ✔ Trail Maps · Sticky banner · 390px (2173.440833ms)
+  ✔ Market Box · Rotating promotion · 768px (1730.913584ms)
+  ✔ Sunday Post · Newsletter dialog · 1024px (1734.895ms)
+  ✔ River Cinema · Ticket window · 1280px (2063.959875ms)
+  ✔ Station Journal · HTTP redirect · 320px (1887.235917ms)
+  ✔ Green Line · Browser redirect · 390px (1503.111333ms)
+  ✔ Harbor Weather · Delayed forecast · 768px (3140.384875ms)
+  ✔ Orchard Studio · Delayed image · 1024px (2818.28225ms)
+  ✔ Local Festival · Interstitial and delayed lineup · 1280px (3275.818625ms)
+  ✔ History reflects saves and deletions in another tab without replacing drafts (2311.695208ms)
+✔ SiteGuard manual review alongside ten local demo sites (25876.639083ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27623.13325
+
+workspace
+✔ v3 reviews, dates, custom topics and legacy formats (3.045333ms)
+✔ real origin, two browsers, team conflict, offline reload and accessibility (9759.35625ms)
+ℹ A second tab can schedule a review without clearing or exporting pending evidence
+ℹ Projects round trip across profiles with review tasks, incidents and evidence
+ℹ A stale tab cannot overwrite the newer health plan
+ℹ Deleting a saved baseline in another tab removes the comparison from the preview
+ℹ Skip link, template privacy, topic focus, light history and test dashboard accessibility at 320px
+ℹ Mobile layout, accessibility, overdue custom item and GitHub draft privacy
+ℹ Shared workspace load, save and stale-write protection
+ℹ Offline reload with local history and no cached team responses
+ℹ Filtered queue, field focus, carry-over and print omissions with active comparison
+ℹ History backup across profiles, validation, quota rollback and repeat import
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10098.265542
+
+Separate Chrome spot checks using a local build and PDF text extraction. These overlap the matrix.
+PASS Health is the only visible workspace
+PASS Sample 82 and three selected actions
+PASS Business context
+PASS Sample explicitly lacks raw evidence
+PASS PDF includes health summary, excludes private fields and manual sample
+PASS PDF explicit opt-in
+PASS Manual review receives exactly three tasks
+PASS Owner and due date transferred
+PASS Saved summary restores owner
+PASS Delete saved copy
+PASS 375px en en 375 ltr
+PASS 375px es es 375 ltr
+PASS 375px fr fr 375 ltr
+PASS 375px pt-BR pt-BR 375 ltr
+PASS 375px de de 375 ltr
+PASS 375px hi hi 375 ltr
+PASS 375px te te 375 ltr
+PASS 375px ja ja 375 ltr
+PASS 375px ar ar 375 rtl
+PASS No-JS manual sample
+PASS No page exceptions []
+PASS No nonfixture requests 0
+{ pass: 22, fail: 0 }

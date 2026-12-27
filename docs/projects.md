@@ -13,7 +13,11 @@
 
 The comparison uses the two latest retained reports and reviews by date. A transition involving an unknown result needs more evidence. Report scores describe the original observation. A manual decision never changes one.
 
-The queue combines matching topic IDs. Mark finished work **Completed**. To record **Verified**, enter a note identifying who checked it and how, then choose **Record verification**. Reopen the task if it needs more work. These are human records, not independent checks by SiteGuard. A more recent report or review starts a fresh cycle. The timeline keeps prior decisions.
+The queue combines matching topic IDs. Mark finished work **Completed**. To record **Verified**, enter a note identifying who checked it and how, then choose **Record verification**. Reopen the task if it needs more work. These are human records, not independent checks by SiteGuard. A more recent report or review starts a fresh cycle. The timeline keeps prior decisions. Projects retains the cycle start date when a report expires, so an older verification stays historical. The expired report contents are removed. Backups from earlier versions can only use dates still present in those backups.
+
+An unfinished evidence note stays in memory for its project and task in the current tab. Changing the review date, switching tasks or receiving another tab’s update preserves it. A successful decision records the note and clears its draft. Unrecorded text is absent from exports and local storage. Record it before leaving, reloading, deleting a project or replacing work.
+
+For a selected report task and a review follow-up, the more recent source supplies both owner and deadline. A tie uses the review. A cleared field stays blank. Overdue reminders use the same deadline shown in the queue.
 
 Set **Next review** for each project. While the page is open, reminders refresh every 30 seconds for overdue work, reviews due within seven days or overdue, and report expiries within seven days. There are no background notifications or emails.
 

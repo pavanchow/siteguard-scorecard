@@ -1,5 +1,11 @@
 # Changelog
 
+## [v1.5.4 · Project Reliability](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.5.4)
+
+- Projects remembers when the latest verification cycle started. Expiring a report removes its contents without reactivating earlier decisions. Older backups cannot reconstruct dates already removed before this update.
+- Unrecorded evidence stays with its project and task in the current tab across scheduling changes, switches and refreshes from another tab. Record a decision before leaving. Drafts are excluded from storage, backups and client reports.
+- The queue and overdue reminders use the same assignment. A newer selected report supplies its owner and due date together, including cleared values. A newer follow-up review takes precedence over the report.
+
 ## [v1.5.3 · Project Intelligence](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.5.3)
 
 - Open Projects for a local dashboard of websites, unresolved tasks and incidents. Attach saved Website Health and Review Board snapshots and import Sentinel exports to build a timeline.

@@ -611,3 +611,117 @@ for (const mode of ['duplicate','replace','cancel','invalid']) projectCase('rest
   assert.equal(await page.locator('.tiles button').count(),1);
   assert.equal(await page.locator('.project h2').first().innerText(),mode==='replace'?'Incoming':'Maple Studio');
 });
+
+const evidenceField = page => page.getByLabel('Evidence or decision note');
+async function updateProject(page, action) {
+  await page.evaluate(() => {
+    const key = 'siteguard:projects:v1';
+    const data = JSON.parse(localStorage.getItem(key));
+    const p = data.projects[0];
+    const now = Date.now();
+    delete p.cycleStart;
+    p.reports[0].data.time = now - 50000;
+    p.reviews[0].at = now - 40000;
+    p.checks = [{key:'headers',at:now-30000,state:'Verified',evidence:'Previous release'}];
+    p.reports[1].data.time = now - 20000;
+    Object.assign(p.reports[1].data.tasks[0],{owner:'Sam',due:'2099-12-31'});
+    localStorage.setItem(key, JSON.stringify(data));
+    window.dispatchEvent(new StorageEvent('storage',{key}));
+  });
+  for(let i=0;i<50 && !(await page.locator('.events').innerText()).includes('Previous release');i++) await new Promise(r=>setTimeout(r,40));
+  assert.match(await page.locator('.events').innerText(), /Previous release/);
+  if (action==='expire') await page.evaluate(()=>{
+    const key='siteguard:projects:v1', data=JSON.parse(localStorage.getItem(key));
+    data.projects[0].reports[1].expires = Date.now()-1;
+    localStorage.setItem(key,JSON.stringify(data));
+    window.dispatchEvent(new StorageEvent('storage',{key}));
+  });
+}
+projectCase('expiry keeps previous verification inactive',async page=>{
+  await updateProject(page,'expire');
+  for(let i=0;i<50 && !(await page.locator('.comparison').innerText()).includes('Attach two');i++) await new Promise(r=>setTimeout(r,40));
+  assert.match(await page.locator('.comparison').innerText(), /Attach two/);
+  assert.match(await page.locator('.verification').innerText(), /Security headers · Open/);
+  assert.match(await page.locator('.events').innerText(), /Previous release/);
+});
+projectCase('current assignment drives reminders',async page=>{
+  await updateProject(page);
+  assert.match(await page.locator('.verification').innerText(), /Security headers · Open · Sam · 2099-12-31/);
+  assert.doesNotMatch(await page.locator('.project').innerText(), /Overdue · Security headers/);
+});
+projectCase('cleared assignment stays blank',async page=>{
+  await updateProject(page);
+  await page.evaluate(()=>{
+    const key='siteguard:projects:v1', data=JSON.parse(localStorage.getItem(key));
+    Object.assign(data.projects[0].reports[1].data.tasks[0],{owner:'',due:''});
+    localStorage.setItem(key,JSON.stringify(data));
+    window.dispatchEvent(new StorageEvent('storage',{key}));
+  });
+  for(let i=0;i<50 && (await page.locator('.verification').innerText()).includes('Sam');i++) await new Promise(r=>setTimeout(r,40));
+  assert.doesNotMatch(await page.locator('.verification').innerText(),/Sam|Rae|2099/);
+  assert.doesNotMatch(await page.locator('.project').innerText(),/Overdue · Security headers/);
+});
+projectCase('draft survives review scheduling',async page=>{
+  await evidenceField(page).fill('Retain draft');
+  await page.getByLabel('Next review').fill('2031-05-20');
+  assert.equal(await page.getByLabel('Next review').inputValue(),'2031-05-20');
+  assert.equal(await evidenceField(page).inputValue(),'Retain draft');
+});
+projectCase('draft survives storage refresh',async page=>{
+  await evidenceField(page).fill('Retain draft');
+  await updateProject(page);
+  assert.equal(await evidenceField(page).inputValue(),'Retain draft');
+});
+projectCase('draft follows its task only',async page=>{
+  const select=page.locator('.verification select');
+  await evidenceField(page).fill('Header draft');
+  await select.selectOption('cookies');
+  assert.equal(await evidenceField(page).inputValue(),'');
+  await evidenceField(page).fill('Cookie draft');
+  await select.selectOption('headers');
+  assert.equal(await evidenceField(page).inputValue(),'Header draft');
+});
+projectCase('private draft stays out of storage and clears on decision',async page=>{
+  await evidenceField(page).fill('Draft 52');
+  assert(!await page.evaluate(()=>localStorage['siteguard:projects:v1'].includes('Draft 52')));
+  await click(page,'Mark completed');
+  assert.equal(await evidenceField(page).inputValue(),'');
+  assert.match(await page.locator('.events').innerText(),/Draft 52/);
+});
+projectCase('expiry survives storage round trip',async page=>{
+  await updateProject(page,'expire');
+  for(let i=0;i<50 && !(await page.locator('.comparison').innerText()).includes('Attach two');i++) await new Promise(r=>setTimeout(r,40));
+  const kept = await page.evaluate(()=>JSON.parse(localStorage['siteguard:projects:v1']).projects[0]);
+  assert.equal(kept.reports.length,1);
+  assert(kept.cycleStart>kept.checks[0].at);
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await page.getByLabel('Next review').fill('2031-05-20');
+  assert.match(await page.locator('.verification').innerText(),/Security headers · Open/);
+  await click(page,'Mark completed');
+  await evidenceField(page).fill('New proof');
+  await click(page,'Record verification');
+  assert.match(await page.locator('.verification').innerText(),/Security headers · Verified/);
+});
+projectCase('draft follows project identity',async page=>{
+  await evidenceField(page).fill('First project only');
+  await click(page,'Explore example');
+  assert.equal(await evidenceField(page).inputValue(),'');
+  await page.locator('.tiles button').last().click();
+  assert.equal(await evidenceField(page).inputValue(),'First project only');
+  await evidenceField(page).fill('');
+});
+projectCase('newer review owns the full assignment',async page=>{
+  await updateProject(page);
+  await page.evaluate(()=>{
+    const key='siteguard:projects:v1', data=JSON.parse(localStorage.getItem(key));
+    const review = data.projects[0].reviews[0];
+    review.at=Date.now();
+    Object.assign(review.review.items.headers,{owner:'Alex',due:undefined});
+    localStorage.setItem(key,JSON.stringify(data));
+    window.dispatchEvent(new StorageEvent('storage',{key}));
+  });
+  for(let i=0;i<50 && !(await page.locator('.verification').innerText()).includes('Alex');i++) await new Promise(r=>setTimeout(r,40));
+  const text=await page.locator('.verification').innerText();
+  assert.match(text,/Security headers · Open · Alex/);
+  assert.doesNotMatch(text,/2099-12-31/);
+});

@@ -8,6 +8,7 @@ export const maxFile = 4 * 1024 * 1024;
 type Check = { at: number; key: string; state: 'Completed' | 'Verified' | 'Reopened'; evidence: string };
 export type Project = {
   id: string; name: string; created: number; next: string; sample: boolean;
+  cycleStart?: number;
   reports: ReturnType<typeof validReports>;
   reviews: { at: number; review: Review }[];
   services: Service[]; checks: Check[];
@@ -50,6 +51,7 @@ export function decode(text: string): Project[] {
     ids.add(p.id);
     valid(typeof p.name==='string' && p.name.trim() && p.name.length<=80 && typeof p.sample==='boolean' && stamp(p.created));
     valid(typeof p.next==='string' && (!p.next || (/^\d{4}-\d\d-\d\d$/.test(p.next) && new Date(p.next).toISOString().slice(0,10)===p.next)));
+    valid(p.cycleStart === undefined || stamp(p.cycleStart));
     const reports = validReports(p.reports).sort((a,b)=>a.data.time-b.data.time);
     valid(reports.every(r=>r.data.sample===p.sample && stamp(r.data.time) && r.expires<=8640000000000000));
     valid(new Set(reports.map(r=>r.data.id)).size===reports.length);
@@ -58,13 +60,16 @@ export function decode(text: string): Project[] {
       valid(stamp(r.at));
       return {at:r.at,review:parseReview(serializeReview(r.review))};
     }).sort((a,b)=>a.at-b.at);
+    // Include expiring reports before pruning their content, even in older backups.
+    const cycleStart = Math.max(p.cycleStart ?? 0, reviews.at(-1)?.at ?? 0,
+      ...p.reports.map(r => stamp(r.data?.time) ? r.data.time : 0)) || undefined;
     const services = parseFleet(JSON.stringify({format:'siteguard-sentinel-v1',services:p.services})).services;
     const checks = p.checks.map(({at,key,state,evidence})=>{
       valid(stamp(at) && typeof key==='string' && (keys.includes(key as Topic) || reviews.some(r=>Object.hasOwn(r.review.items,key))));
       valid(['Completed','Verified','Reopened'].includes(state) && typeof evidence==='string' && evidence.length<=300 && (state!=='Verified' || evidence.trim()));
       return {at,key,state,evidence};
     });
-    return {id:p.id,name:p.name,created:p.created,next:p.next,sample:p.sample,reports,reviews,services,checks};
+    return {id:p.id,name:p.name,created:p.created,next:p.next,sample:p.sample,cycleStart,reports,reviews,services,checks};
   });
 }
 export const encode = (projects: Project[]) => JSON.stringify({format,projects});
@@ -91,12 +96,13 @@ export function tasks(p: Project) {
     const task = report?.tasks[keys.indexOf(key as Topic)];
     const follow = row?.status==='Follow up';
     if (!follow && !task?.selected && row?.status!=='Reviewed') return [];
-    const at = Math.max(review?.at ?? 0, report?.time ?? 0);
+    const at = Math.max(p.cycleStart ?? 0, review?.at ?? 0, report?.time ?? 0);
     const latest = p.checks.findLast(c=>c.key===key && c.at>=at);
     const newerReport = !!task?.selected && (report?.time ?? 0) > (review?.at ?? 0);
     const completed = newerReport ? task?.done : !follow && (row?.status==='Reviewed' || task?.done);
     const state = latest?.state ?? (completed ? 'Completed' : 'Open');
-    return [{key,label:row?.label || title(key),due:row?.due || task?.due,owner:row?.owner || task?.owner,state}];
+    const assignment = newerReport || (task?.selected && !follow && row?.status!=='Reviewed') ? task : row;
+    return [{key,label:row?.label || title(key),due:assignment?.due,owner:assignment?.owner,state}];
   });
 }
 export function reminders(p: Project, now:number) {
