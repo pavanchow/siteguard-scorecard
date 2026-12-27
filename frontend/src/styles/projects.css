@@ -1,0 +1,24 @@
+.hub { background: #07101d; color: #f0f7ff; max-width: 72rem; margin: auto; padding: clamp(.6rem,3vw,2.5rem); }
+.hub nav, .hub nav a { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.hub nav { padding: .5rem 0 1.5rem; }
+.hub nav a:first-child { margin-right: auto; font-weight: bold; }
+.hub nav a:hover { text-decoration: underline; }
+.hub h1 { font-size: clamp(2.3rem,5vw,4rem); font-weight: 700; letter-spacing: -.05em; }
+.hub .tiles, .hub .numbers { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); }
+.hub .tiles button, .hub .numbers div { text-align: left; padding: 1rem; border-radius: 1rem; color: #c4d1e6; background: #14273b; font-weight: 400; }
+.hub .tiles button[aria-pressed=true] { background: #103534; border-color: #5eead4; }
+.hub .numbers { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.hub .numbers strong, .hub .tiles strong { display: block; font-size: 1.15rem; color: #88f1da; font-weight: 700; margin-bottom: .25rem; }
+.hub .numbers strong { font-size: 2rem; }
+.hub label { display: block; margin: .75rem 0; min-width: 0; }
+.hub .hp-fields label { margin: 0; }
+.hub .preview, .hub .events { max-height: 26rem; overflow: auto; }
+.hub .events li { padding: .85rem 0; border-bottom: 1px solid #314662; }
+.hub .events time { display: inline-block; min-width: 15rem; max-width: 100%; color: #91dbd4; }
+.hub .monthly article { padding: clamp(1rem,4vw,3rem); margin: 1rem 0; background: white; border-radius: .65rem; }
+.hub .monthly article :is(h2,p) { color: #132b40; }
+@media (max-width: 700px) { .hub .numbers { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media print {
+  .hub nav, .hub main astro-island > :not(.project), .hub .project > :not(.monthly), .hub .controls { display: none !important; }
+  .hub, .hub main, .hub .monthly { background: white; border: none; padding: 0; margin: 0; }
+}

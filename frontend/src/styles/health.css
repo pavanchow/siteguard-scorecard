@@ -1,5 +1,5 @@
 #workspace [hidden] { display: none !important; }
-.destinations { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .8rem; margin: 1.5rem 0; }
+.destinations { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .8rem; margin: 1.5rem 0; }
 .destinations a { display: grid; padding: 1rem 1.2rem; border: 1px solid #415369; border-radius: .9rem; color: #b5c5d9; font-size: .9rem; }
 .destinations strong { font-size: 1.05rem; color: #f0f9ff; }
 .destinations a:hover, .destinations [aria-current] { background: #11363b; border-color: #5eead4; }

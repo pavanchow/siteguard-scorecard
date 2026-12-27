@@ -64,6 +64,41 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
   const browser = await chromium.launch({ channel: 'chrome' });
   t.after(() => browser.close());
   const button = (page, name) => page.getByRole('button', { name, exact: true }).click();
+  const hub = await browser.newPage();
+  const destination = await browser.newPage();
+  hub.setDefaultTimeout(6000);
+  destination.setDefaultTimeout(6000);
+  await hub.goto(url+'projects/');
+  await button(hub,'Explore example');
+  await hub.getByLabel('Evidence or decision note').fill('Example decision');
+  await button(hub,'Mark completed');
+  await hub.getByLabel('Website or project alias').fill('Second project');
+  await button(hub,'Create project');
+  const fixture = blank();
+  fixture.project = 'Release A';
+  fixture.items.cookies = {status:'Follow up',owner:'Rae',note:'Check again'};
+  const files = [serializeReview(fixture),JSON.stringify({format:'siteguard-sentinel-v1',services:[
+    {id:'shop',name:'Shop',samples:[],slowMs:900,staleMinutes:10,incidents:[{opened:1,recovered:2,owner:'QA',summary:'Fixture',timeline:[]}]}
+  ]})];
+  for (const file of files) {
+    await hub.locator('input[type=file]').setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:Buffer.from(file)});
+    await button(hub,'Apply selected');
+  }
+  await hub.getByText(/Shop · Incident opened/).waitFor();
+  await hub.getByText(/Cookie flags · Open · Rae/).waitFor();
+  const saved = hub.waitForEvent('download');
+  await button(hub,'Back up all projects');
+  const content = await readFile(await (await saved).path());
+  await destination.goto(url+'projects/');
+  await destination.locator('astro-island:not([ssr])').waitFor({state:'attached'});
+  await destination.locator('input[type=file]').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:content});
+  await button(destination,'Apply selected');
+  await destination.reload();
+  await destination.locator('.tiles button').first().waitFor();
+  assert.deepEqual(await destination.evaluate(()=>JSON.parse(localStorage['siteguard:projects:v1'])),JSON.parse(content));
+  assert.equal(await destination.locator('.tiles button').count(),2);
+  await hub.close(); await destination.close();
+  t.diagnostic('Projects round trip across profiles with review tasks, incidents and evidence');
   async function open() {
     const page = await browser.newPage({ viewport: { width: 390, height: 890 } });
     page.setDefaultTimeout(6000);
@@ -114,6 +149,7 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
   await guide.keyboard.press('Tab');
   assert.equal(await guide.evaluate(() => document.activeElement.textContent), 'Skip to workspace');
   await guide.keyboard.press('Enter');
+  await guide.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
   assert.equal(await guide.evaluate(() => document.activeElement.id), 'workspace');
   await guide.locator('.destinations a[href="#review"]').click();
   await button(guide, 'Light theme');
@@ -161,6 +197,7 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
   await guide.goto(url + 'testing/');
   await guide.getByText('Coverage limits').waitFor();
   assert.equal(await guide.locator('section[id="v1.5.2"] .summary').innerText(), '169 cases · 4 environments · 676 / 676 executions passed');
+  assert.equal(await guide.locator('section[id="v1.5.3"] .summary').innerText(), '184 cases · 4 environments · 736 / 736 executions passed');
   const latest = guide.locator('section[id="v1.5.1"]');
   assert.equal(await latest.locator('.summary').innerText(), '160 cases · 4 environments · 640 / 640 executions passed');
   assert.deepEqual(await latest.locator('strong').allTextContents(), Array(4).fill('160 / 160 passed'));

@@ -21,6 +21,7 @@ assets.set(base, assets.get(base + 'index.html'));
 assets.set(base + 'testing/', assets.get(base + 'testing/index.html'));
 
 assets.set(base + 'example/', assets.get(base + 'example/index.html'));
+assets.set(base + 'projects/', assets.get(base + 'projects/index.html'));
 assets.set(base + 'sentinel/', assets.get(base + 'sentinel/index.html'));
 
 const server = createServer(async (req, res) => {

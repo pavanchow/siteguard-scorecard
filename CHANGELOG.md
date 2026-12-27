@@ -1,5 +1,12 @@
 # Changelog
 
+## [v1.5.3 · Project Intelligence](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.5.3)
+
+- Open Projects for a local dashboard of websites, unresolved tasks and incidents. Attach saved Website Health and Review Board snapshots and import Sentinel exports to build a timeline.
+- Compare the two most recent reports and reviews. Record completion, evidence-backed verification and reopening separately. See overdue work, upcoming reviews and expiring reports.
+- Prepare a monthly PDF or Markdown summary with aggregate results. Owner names, project aliases, notes and incident narratives stay out of the client summary.
+- Export one project or back up the entire Projects workspace. Preview conflicts by ID before restoring selected records. Projects remain local and backups are private plain-text JSON.
+
 ## [v1.5.2 · Safer Saves and Imports](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.5.2)
 
 - Website Health detects a changed, deleted or expired saved plan. The open edits remain available. Choose a retention period and save a separate copy to keep both.

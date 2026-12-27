@@ -1,0 +1,26 @@
+---
+import '../styles/global.css';
+import '../styles/health.css';
+import '../styles/projects.css';
+import ProjectHub from '../components/ProjectHub';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>Projects · SiteGuard</title>
+    <link rel="icon" href={base + '/favicon.svg'}/>
+  </head>
+  <body class="hub">
+    <nav aria-label="SiteGuard">
+      <a href={base + '/'}><img src={base + '/favicon.svg'} width="32" alt="" /> SiteGuard</a>
+      <a href={base + '/#health'}>Website Health</a><a href={base + '/#review'}>Review Board</a><a href={base + '/sentinel/'}>Sentinel</a>
+    </nav>
+    <main class="hp">
+      <noscript>Enable JavaScript to open local projects.</noscript>
+      <ProjectHub client:only="react" />
+    </main>
+  </body>
+</html>

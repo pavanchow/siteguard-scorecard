@@ -8,7 +8,7 @@ export default function HealthWorkspace({ workerUrl, base }: { workerUrl: string
     function route() {
       const manual = location.hash === '#review' || (!location.hash && new URLSearchParams(location.search).get('example') === 'compare');
       setReview(manual);
-      if (location.hash) requestAnimationFrame(() => {
+      if (location.hash === '#review' || location.hash === '#health') requestAnimationFrame(() => {
         const section = document.getElementById(manual ? 'review' : 'health');
         if (!section?.contains(document.activeElement)) section?.focus({ preventScroll: true });
       });
@@ -21,6 +21,7 @@ export default function HealthWorkspace({ workerUrl, base }: { workerUrl: string
     <nav className="destinations screen" aria-label="Workspace">
       <a href="#health" aria-current={!review ? 'page' : undefined}><strong>Website Health</strong>Understand a report</a>
       <a href="#review" aria-current={review ? 'page' : undefined}><strong>Review Board</strong>Manage release tasks</a>
+      <a href={base + '/projects/'}><strong>Projects ↗</strong>Track progress</a>
       <a href={base + '/sentinel/'}><strong>Sentinel ↗</strong>Monitor services</a>
     </nav>
     <div hidden={review === true} id="health" tabIndex={-1}><App workerUrl={workerUrl} /></div>

@@ -521,3 +521,93 @@ for (const choice of ['append','duplicate','cancel']) check('Sentinel · preview
   }
   assert.equal(await page.locator('.list button').count(),choice === 'cancel' ? 0 : 1);
 },'sentinel/');
+
+function projectCase(name, run) {
+  check('Projects · ' + name, async page => {
+    await click(page,'Explore example');
+    await page.locator('.project').waitFor();
+    await run(page);
+  }, 'projects/');
+}
+for (const width of [320,375,1024]) projectCase('dashboard width '+width, async page=>{
+  await page.setViewportSize({width,height:720});
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+});
+projectCase('switch between projects', async page=>{
+  await page.getByLabel('Website or project alias').fill('Store');
+  await click(page,'Create project');
+  assert.equal(await page.locator('.tiles button').count(),2);
+  assert.match(await page.locator('.project').innerText(),/Store/);
+  await page.locator('.tiles button').last().click();
+  assert.match(await page.locator('.project').innerText(),/Maple Studio/);
+});
+projectCase('timeline across three sources', async page=>{
+  const text = await page.locator('.events').innerText();
+  for (const term of ['Website Health','Example release','Incident opened','Recovered']) assert(text.includes(term));
+});
+projectCase('differentiate improvements and regressions', async page=>{
+  const text = await page.locator('.comparison').innerText();
+  for (const term of ['Improved','Regressed','Needs evidence','76 → 82']) assert(text.includes(term));
+});
+projectCase('reminders include overdue work, reviews and expiry', async page=>{
+  const text = await page.locator('.project').innerText();
+  for (const term of ['Overdue · Security headers','Review due','Report expires']) assert(text.includes(term));
+});
+projectCase('verification requires evidence', async page=>{
+  await click(page,'Mark completed');
+  assert(await page.getByRole('button',{name:'Record verification'}).evaluate(el=>el.disabled));
+  await page.getByLabel('Evidence or decision note').fill('Rae checked ticket 17');
+  await click(page,'Record verification');
+  assert.match(await page.locator('.events').innerText(),/Verified · Security headers · Rae/);
+  await click(page,'Reopen task');
+  assert.match(await page.locator('.verification').innerText(),/Reopened/);
+});
+projectCase('monthly print omits personal data', async page=>{
+  await page.getByLabel('Evidence or decision note').fill('Private fixture');
+  await click(page,'Mark completed');
+  await page.emulateMedia({media:'print'});
+  const text = await page.locator('body').innerText();
+  assert.match(text,/Completed decisions · 1/);
+  assert.doesNotMatch(text,/Private fixture|Rae|Maple Studio|Back up all/);
+});
+projectCase('monthly period changes totals', async page=>{
+  await page.getByLabel('Report month').fill('2000-01');
+  assert.match(await page.locator('.monthly article').innerText(),/Reports · 0/);
+});
+projectCase('portable backup retains evidence', async page=>{
+  await page.getByLabel('Evidence or decision note').fill('Fixture 42');
+  await click(page,'Mark completed');
+  await page.evaluate(()=>{HTMLAnchorElement.prototype.click=async function(){window.backup = await (await fetch(this.href)).json();};});
+  await click(page,'Back up all projects');
+  for (let i=0; i<50 && !await page.evaluate(()=>window.backup); i++) await new Promise(r=>setTimeout(r,40));
+  const data=await page.evaluate(()=>window.backup);
+  assert.equal(data.projects[0].checks[0].evidence,'Fixture 42');
+  assert.equal(data.projects[0].services[0].incidents.length,1);
+});
+for (const mode of ['duplicate','replace','cancel','invalid']) projectCase('restore '+mode, async page=>{
+  if (mode==='invalid') await page.evaluate(()=>{window.invalidProject=true;});
+  await page.evaluate(()=>{
+    const input = document.querySelector('input[type=file]');
+    const files = new DataTransfer();
+    const data = JSON.parse(localStorage['siteguard:projects:v1']);
+    data.projects[0].name='Incoming';
+    if (window.invalidProject) data.projects[0].reviews=null;
+    files.items.add(new File([JSON.stringify(data)],'backup.json',{type:'application/json'}));
+    input.files=files.files;
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  if (mode==='invalid') {
+    for(let i=0;i<50 && !(await page.locator('[role=status]').innerText()).includes('Invalid file');i++) await new Promise(r=>setTimeout(r,40));
+    assert.match(await page.locator('[role=status]').innerText(),/Invalid file/);
+  } else {
+    await page.locator('.preview').waitFor();
+    assert.equal(await page.locator('.preview input:checked').count(),0);
+    if(mode==='cancel') await click(page,'Cancel import');
+    if(mode==='replace') {
+      await page.locator('.preview input').check();
+      await click(page,'Apply selected');
+    }
+  }
+  assert.equal(await page.locator('.tiles button').count(),1);
+  assert.equal(await page.locator('.project h2').first().innerText(),mode==='replace'?'Incoming':'Maple Studio');
+});

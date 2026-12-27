@@ -47,6 +47,12 @@ export function toReview(data: Health, titles: string[], include: boolean) {
 
 export function historyData(): { data: Health; expires: number }[] {
   const all = JSON.parse(localStorage.getItem(storeKey) ?? '[]');
+  const entries = validReports(all);
+  if (entries.length !== all.length) localStorage.setItem(storeKey, JSON.stringify(entries));
+  return entries;
+}
+
+export function validReports(all: unknown): {data: Health; expires: number}[] {
   if (!Array.isArray(all) || all.length > 50) throw new Error();
   const entries: {data: Health; expires: number}[] = [];
   for (const { data, expires } of all) {
@@ -64,7 +70,6 @@ export function historyData(): { data: Health; expires: number }[] {
     }
     entries.push({ data, expires });
   }
-  if (entries.length !== all.length) localStorage.setItem(storeKey, JSON.stringify(entries));
   return entries;
 }
 

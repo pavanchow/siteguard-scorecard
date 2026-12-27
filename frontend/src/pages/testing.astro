@@ -53,6 +53,7 @@ const reports = readdirSync(root).filter(v => /^v\d+\.\d+\.\d+$/.test(v))
       {reports.map(({version, rows, total, passed, cases}) => <section id={version}>
         <h2>{version}</h2>
         <p class="summary">{cases} cases · {rows.length} environments · {passed} / {total} executions passed</p>
+        {version === 'v1.5.3' && <p>138 Review Board cases · 22 Website Health cases · 9 Sentinel cases · 15 Projects cases. Projects checks include small screens, timeline, comparisons, reminders, verification, print privacy and backup conflicts.</p>}
         {version === 'v1.5.2' && <p>138 Review Board cases · 22 Website Health cases · 9 Sentinel cases. New checks cover expiry, stale saves, task merging and portfolio imports.</p>}
         {version === 'v1.5.1' && <p>138 Review Board cases · 16 Website Health cases · 6 Sentinel cases. Includes fictional CSV labeling, comparison removal, unsaved branding, task transfer and nine small-screen language layouts.</p>}
         <div class="runs">
