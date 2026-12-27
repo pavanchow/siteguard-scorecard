@@ -33,6 +33,8 @@ export default function Guide({ draft, start }: { draft: Review | null; start: (
         <Walkthrough start={start} />
         <button onClick={() => begin(['Checkout', 'Order emails'])}>{t('Store launch')}</button>
         <button onClick={() => begin(['Release notes', 'Installation guide'])}>{t('Open-source release')}</button>
+        <button onClick={() => begin(['Client sign-off', 'Maintenance contact'])}>{t('Agency handoff')}</button>
+        <button onClick={() => begin(['Accessibility review', 'Editorial approval'])}>{t('Community website')}</button>
         <button onClick={() => begin([])}>{t('Core checklist')}</button>
       </div>
     </> : <>

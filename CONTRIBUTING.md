@@ -42,3 +42,7 @@ The command makes two separate static builds with team mode off, an empty Worker
 2. Stage sanitized release evidence outside the repo. Remove local paths, ports, credentials and private data. Review the logs manually. Include `desktop-chrome.txt`, `desktop-firefox.txt`, `desktop-safari.txt`, `android-emulated.txt`, `cross-browser.csv` and `RELEASE.md`. The dashboard reads the browser version and Node test summaries from these logs at build time.
 3. Move the complete report to `docs/reports/vX.Y.Z/`. Generate `build-hashes.txt` with the report present. In that folder run `shasum -a 256 RELEASE.md *.txt *.csv > SHA256SUMS` for this file set. Run `node scripts/verify-reports.mjs` at the root. Never alter earlier releases to reflect later runs.
 4. Verify the dashboard, run the suite again and push to dev. After CI succeeds, fast-forward main, tag that commit and check the release attachments against the manifest.
+
+## Website Health translations
+
+Use [the English pack](frontend/src/components/health-locales/en.ts) as the key list. Each language has a separate file in [health-locales](frontend/src/components/health-locales/). Keep the same six positions in the comma-separated topics, actions and business impacts, and three effort sizes. Use no commas inside a single entry. Register new packs in [healthLanguage.ts](frontend/src/components/healthLanguage.ts) in the same order as the language picker. Preserve the distinction between a reported pass, a warning and an unknown result. Use fictional names when sharing screenshots.

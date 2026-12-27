@@ -220,7 +220,7 @@ export const ReportCard: React.FC<ReportCardProps> = ({ result }) => {
               ))}
             </div>
           ) : (
-            <p className="text-green-400">All cookies have proper security flags.</p>
+            <p className="text-green-400">No cookie issues listed in this report.</p>
           )}
           <p className="text-sm text-gray-400 mt-2">
             <strong>Remediation:</strong> {result.checks.cookieFlags.remediation}
@@ -313,7 +313,7 @@ export const ReportCard: React.FC<ReportCardProps> = ({ result }) => {
               </p>
             </div>
           ) : (
-            <p className="text-green-400">No mixed content detected. All resources use HTTPS.</p>
+            <p className="text-green-400">No mixed content listed in this report.</p>
           )}
         </div>
 
@@ -350,13 +350,13 @@ export const ReportCard: React.FC<ReportCardProps> = ({ result }) => {
                       </p>
                     </>
                   ) : (
-                    <p className="text-green-400">No vulnerability detected</p>
+                    <p className="text-green-400">No issue reported</p>
                   )}
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-green-400">No CNAME records pointing to vulnerable providers found.</p>
+            <p className="text-green-400">No domain issues listed in this report.</p>
           )}
           <p className="text-sm text-gray-400 mt-2">
             <strong>Remediation:</strong> {result.checks.subdomainTakeover.remediation}

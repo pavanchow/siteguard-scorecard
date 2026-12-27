@@ -1,5 +1,14 @@
 # Changelog
 
+## [v1.5.0 · Website Health Edition](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.5.0)
+
+- Open Website Health, Review Board or Sentinel from the homepage. Explore an example without a configured backend.
+- Plan work in three report views, compare saved summaries, and prepare selected tasks for PDF, Markdown, CSV or a GitHub draft.
+- Transfer open tasks to the manual review board or prepare an unmonitored service for Sentinel.
+- Add nine core language packs, Arabic right-to-left layout, accessible status messages, optional history retention, an embeddable lesson and two checklist templates.
+
+No tests were run for this release. Historical results apply only to the version identified in each report.
+
 ## [v1.4.0 · Sentinel Edition](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.4.0)
 
 - Add a service command center with an interactive example, service policies, response charts, renewal reminders and deployment groups.

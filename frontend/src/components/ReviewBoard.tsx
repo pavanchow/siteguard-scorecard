@@ -6,7 +6,7 @@ import FollowUps from './FollowUps';
 import Guide from './Guide';
 import { Locale, languages, useText, type Language } from './language';
 import Team from './Team';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { History, Comparison, ReportSettings } from './Releases';
 import Handoff from './Handoff';
 import { download } from './download';
@@ -117,6 +117,19 @@ function Board({ language, change }: { language: Language; change: (value: Langu
     setError('');
     return true;
   }
+
+  const receivePlan = useEffectEvent((event: Event) => {
+    const review = parseReview((event as CustomEvent<string>).detail);
+    if (!replace(review)) return;
+    edit(review);
+    location.hash = 'review';
+    requestAnimationFrame(() => project.current?.focus());
+  });
+  useEffect(() => {
+    const receive = (event: Event) => receivePlan(event);
+    window.addEventListener('siteguard-plan', receive);
+    return () => window.removeEventListener('siteguard-plan', receive);
+  }, []);
 
   async function open(input: HTMLInputElement) {
     const selected = input.files?.[0];

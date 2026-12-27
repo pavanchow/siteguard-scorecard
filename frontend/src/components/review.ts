@@ -65,6 +65,10 @@ export function topicExists(review: Review, label: string) {
 }
 
 export const starterIds = {
+  'Client sign-off': 'custom-e9889cbc-c5cf-4049-9082-c1e9587a17b8',
+  'Maintenance contact': 'custom-0f9c458c-088a-478e-9ef4-0765af28a71a',
+  'Accessibility review': 'custom-2cbf57df-3b1a-405f-98c6-79ec6ecbeb91',
+  'Editorial approval': 'custom-63025841-ab39-4a00-baa5-43b45a6585c8',
   'Checkout': 'custom-af156ce4-6681-4da5-b51b-fd0e9634f24c',
   'Order emails': 'custom-1029d727-3c16-4188-b776-5d6c4fdca635',
   'Release notes': 'custom-65e59db9-5ad0-4473-bf9a-97880142746b',

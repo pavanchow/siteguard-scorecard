@@ -7,6 +7,12 @@ export const Locale = createContext<Language>('en');
 
 const es = {
   ...spanishTopics,
+  "Agency handoff": "Entrega al cliente",
+  "Community website": "Sitio comunitario",
+  "Client sign-off": "Aprobación del cliente",
+  "Maintenance contact": "Contacto de mantenimiento",
+  "Accessibility review": "Revisión de accesibilidad",
+  "Editorial approval": "Aprobación editorial",
   "Draft recovery": "Recuperación de borradores",
   "On": "Activada",
   "Off": "Desactivada",
@@ -259,6 +265,12 @@ const es = {
 
 const fr: typeof es = {
   ...frenchTopics,
+  "Agency handoff": "Livraison au client",
+  "Community website": "Site communautaire",
+  "Client sign-off": "Validation client",
+  "Maintenance contact": "Contact de maintenance",
+  "Accessibility review": "Revue d’accessibilité",
+  "Editorial approval": "Validation éditoriale",
   "Draft recovery": "Récupération des brouillons",
   "On": "Activée",
   "Off": "Désactivée",
@@ -511,6 +523,12 @@ const fr: typeof es = {
 
 const pt: typeof es = {
   ...portugueseTopics,
+  "Agency handoff": "Entrega ao cliente",
+  "Community website": "Site comunitário",
+  "Client sign-off": "Aprovação do cliente",
+  "Maintenance contact": "Contato de manutenção",
+  "Accessibility review": "Revisão de acessibilidade",
+  "Editorial approval": "Aprovação editorial",
   "Draft recovery": "Recuperação de rascunhos",
   "On": "Ativada",
   "Off": "Desativada",

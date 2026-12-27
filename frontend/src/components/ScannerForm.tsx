@@ -1,25 +1,28 @@
 import React, { useState } from 'react';
 
+import type { Translate } from './healthLanguage';
+
 interface ScannerFormProps {
+  t: Translate;
   onScan: (url: string) => void;
   isLoading: boolean;
   initialUrl?: string;
 }
 
-export const ScannerForm: React.FC<ScannerFormProps> = ({ onScan, isLoading, initialUrl = '' }) => {
+export const ScannerForm: React.FC<ScannerFormProps> = ({ t, onScan, isLoading, initialUrl = '' }) => {
   const [url, setUrl] = useState(initialUrl);
   const [error, setError] = useState('');
 
   const validateUrl = (inputUrl: string): boolean => {
     try {
       const parsed = new URL(inputUrl);
-      if (!['http:', 'https:'].includes(parsed.protocol)) {
-        setError('URL must start with http:// or https://');
+      if (parsed.username || parsed.password || parsed.search || parsed.hash || !['http:', 'https:'].includes(parsed.protocol)) {
+        setError(t('invalid'));
         return false;
       }
       return true;
     } catch {
-      setError('Please enter a valid URL');
+      setError(t('invalid'));
       return false;
     }
   };
@@ -30,7 +33,7 @@ export const ScannerForm: React.FC<ScannerFormProps> = ({ onScan, isLoading, ini
 
     const trimmedUrl = url.trim();
     if (!trimmedUrl) {
-      setError('Please enter a URL');
+      setError(t('invalid'));
       return;
     }
 
@@ -44,20 +47,20 @@ export const ScannerForm: React.FC<ScannerFormProps> = ({ onScan, isLoading, ini
       <div className="flex flex-col md:flex-row gap-4">
         <div className="flex-1">
           <label htmlFor="url-input" className="block text-sm font-medium text-gray-300 mb-2">
-            Website URL
+            URL
           </label>
           <input
-            type="text"
+            type="text" inputMode="url" autoCapitalize="none" spellCheck={false} autoComplete="off" dir="ltr"
             id="url-input"
             value={url}
-            onChange={(e) => setUrl(e.target.value)}
+            onChange={e => { setUrl(e.target.value); setError(''); }}
             placeholder="https://example.com"
             className="input-field"
             disabled={isLoading}
-            aria-label="Website URL to scan"
+            aria-invalid={!!error} aria-describedby={error ? 'health-notice url-error' : 'health-notice'}
           />
           {error && (
-            <p className="text-red-400 text-sm mt-2">{error}</p>
+            <p id="url-error" role="alert" className="text-red-400 text-sm mt-2">{error}</p>
           )}
         </div>
         <div className="flex items-end">
@@ -66,15 +69,15 @@ export const ScannerForm: React.FC<ScannerFormProps> = ({ onScan, isLoading, ini
             id="scan-button"
             className="btn-primary w-full md:w-auto"
             disabled={isLoading}
-            aria-label={isLoading ? 'Scanning...' : 'Scan Website'}
+            aria-label={isLoading ? t('wait') : t('scan')}
           >
             {isLoading ? (
               <>
                 <span className="inline-block animate-spin mr-2">⟳</span>
-                Scanning...
+                {t('wait')}
               </>
             ) : (
-              'Scan Website'
+              t('scan')
             )}
           </button>
         </div>

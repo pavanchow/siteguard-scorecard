@@ -1,11 +1,11 @@
 ---
 import '../styles/global.css';
 import '../styles/review.css';
-import ReviewBoard from '../components/ReviewBoard';
-import App from '../components/App';
+import HealthWorkspace from '../components/HealthWorkspace';
+import '../styles/health.css';
 
 const workerUrl = import.meta.env.PUBLIC_WORKER_URL?.trim() || (import.meta.env.DEV ? 'http://localhost:8787' : '');
-const description = 'Explore a sample website scorecard, assign follow-ups and print a manual review. Save and reopen your work locally without an account.';
+const description = 'Understand a website health report, prepare a private action plan, review releases and monitor service health with SiteGuard.';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
@@ -14,14 +14,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SiteGuard Scorecard: website security reviews | Pavan Nallamothu</title>
+    <title>SiteGuard · Website Health Edition | Pavan Nallamothu</title>
     <meta name="description" content={description} />
     <meta name="author" content="Pavan Nallamothu" />
     <link rel="canonical" href="https://pavanchow.github.io/siteguard-scorecard/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Pavan Nallamothu" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="SiteGuard Scorecard: website security reviews | Pavan Nallamothu" />
+    <meta property="og:title" content="SiteGuard · Website Health Edition | Pavan Nallamothu" />
     <meta property="og:description" content={description} />
     <meta property="og:url" content="https://pavanchow.github.io/siteguard-scorecard/" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -30,7 +30,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       {"@type":"SoftwareApplication","@id":"https://pavanchow.github.io/siteguard-scorecard/#software","name":"SiteGuard Scorecard","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS, Windows","description":description,"url":"https://pavanchow.github.io/siteguard-scorecard/","programmingLanguage":"Astro, TypeScript, JavaScript","codeRepository":"https://github.com/pavanchow/siteguard-scorecard","author":{"@id":"https://github.com/pavanchow#person"},"publisher":{"@id":"https://github.com/pavanchow#person"},"keywords":"manual review, release checklist, follow-ups, completion trends, Astro, Cloudflare Workers, Pavan Nallamothu, pavanchow","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT"},
       {"@type":"WebSite","@id":"https://pavanchow.github.io/siteguard-scorecard/#website","name":"SiteGuard Scorecard by Pavan Nallamothu","url":"https://pavanchow.github.io/siteguard-scorecard/","author":{"@id":"https://github.com/pavanchow#person"}},
       {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Pavan Nallamothu","item":"https://github.com/pavanchow"},{"@type":"ListItem","position":2,"name":"SiteGuard Scorecard","item":"https://pavanchow.github.io/siteguard-scorecard/"}]},
-      {"@type":"WebPage","@id":"https://pavanchow.github.io/siteguard-scorecard/","url":"https://pavanchow.github.io/siteguard-scorecard/","name":"SiteGuard Scorecard: website security reviews | Pavan Nallamothu","isPartOf":{"@id":"https://pavanchow.github.io/siteguard-scorecard/#website"},"about":{"@id":"https://pavanchow.github.io/siteguard-scorecard/#software"},"author":{"@id":"https://github.com/pavanchow#person"},"inLanguage":"en"}
+      {"@type":"WebPage","@id":"https://pavanchow.github.io/siteguard-scorecard/","url":"https://pavanchow.github.io/siteguard-scorecard/","name":"SiteGuard · Website Health Edition | Pavan Nallamothu","isPartOf":{"@id":"https://pavanchow.github.io/siteguard-scorecard/#website"},"about":{"@id":"https://pavanchow.github.io/siteguard-scorecard/#software"},"author":{"@id":"https://github.com/pavanchow#person"},"inLanguage":"en"}
     ]})} />
     <meta name="theme-color" content="#0f172a" />
     <link rel="manifest" href={`${base}/site.webmanifest`} />
@@ -39,7 +39,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   </head>
   <body class="bg-dark-900 text-white min-h-screen">
     <div class="mx-auto max-w-5xl px-4 sm:px-8">
-      <a class="skip screen" href="#review">Skip to review</a>
+      <a class="skip screen" href="#workspace">Skip to workspace</a>
       <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700 py-6">
         <h1 class="flex items-center gap-2 font-semibold sm:text-xl">
           <img src={`${base}/favicon.svg`} width="30" height="30" alt="" /> SiteGuard Scorecard
@@ -48,16 +48,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         <a href={`${base}/testing/`} class="text-sm text-teal-200 hover:underline">Test results</a>
         <a href="https://github.com/pavanchow/siteguard-scorecard" class="text-sm text-teal-200 hover:underline">GitHub ↗</a>
       </header>
-      <main id="review" tabindex="-1">
+      <main id="workspace" tabindex="-1">
         <noscript>Expand any sample topic below. Enable JavaScript to edit or open a review.</noscript>
-        <ReviewBoard client:load />
-        {workerUrl && (
-          <section class="screen mt-10" aria-label="Optional scanner">
-            <h2 class="text-xl font-semibold mb-2">Website scanner</h2>
-            <p class="text-slate-300 mb-4 break-words">This separate form sends the website URL to {workerUrl}. Manual notes stay in the browser.</p>
-            <App client:only="react" workerUrl={workerUrl} />
-          </section>
-        )}
+        <HealthWorkspace client:load workerUrl={workerUrl} base={base} />
       </main>
       <footer class="my-10 text-sm text-slate-400 flex flex-wrap justify-between gap-3">
         <a href="https://pavanchow.github.io/" class="hover:underline">Pavan Nallamothu</a>

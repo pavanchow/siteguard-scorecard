@@ -1,14 +1,29 @@
 <p align="center">
   <img src="frontend/public/favicon.svg" width="88" height="88" alt="SiteGuard logo">
 </p>
-<h1 align="center">SiteGuard Scorecard · Sentinel Edition</h1>
-<p align="center">Open-source monitoring for your services and security checklists for your releases.</p>
+<h1 align="center">SiteGuard Scorecard · Website Health Edition</h1>
+<p align="center">Turn a website report into a plan, hand it to your team and monitor service health.</p>
 <p align="center">
-  <a href="https://pavanchow.github.io/siteguard-scorecard/sentinel/"><strong>Try Sentinel</strong></a> ·
-  <a href="https://pavanchow.github.io/siteguard-scorecard/">Open the review board</a> ·
+  <a href="https://pavanchow.github.io/siteguard-scorecard/#health"><strong>Try Website Health</strong></a> ·
+  <a href="https://pavanchow.github.io/siteguard-scorecard/sentinel/">Sentinel</a> ·
+  <a href="https://pavanchow.github.io/siteguard-scorecard/#review">Review Board</a> ·
   <a href="docs/sentinel.md">Set up monitoring</a> ·
-  <a href="https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.4.0">v1.4.0 release</a>
+  <a href="https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.5.0">v1.5.0 release</a>
 </p>
+
+## From report to handoff
+
+[Open Website Health](https://pavanchow.github.io/siteguard-scorecard/#health) and choose **Try a sample report**. The fictional example works without sending a website address. Choose **Simple** for a plain-language summary, **Professional** for business impact, or **Technical** for available evidence.
+
+1. Choose tasks, adjust priorities and effort, then assign owners and deadlines. Marking work done updates the plan while preserving the original score.
+2. Preview the selected actions. Export a branded PDF, CSV or Markdown, prepare a GitHub issue draft or transfer open tasks to Review Board. Names and deadlines are opt-in. Technical evidence and the submitted address are excluded from plan exports.
+3. Give the project an alias and save a local summary for 1, 7, 30 or 90 days. Compare successive reports or delete saved copies from the browser. Save only on a trusted device.
+
+The optional scanner sends the submitted address to the service shown on the form. Website Health has nine core language packs, including Arabic and Telugu. Some interface text and technical details remain in English.
+
+[Agency and privacy guide](docs/website-health.md) · [Embeddable lesson](https://pavanchow.github.io/siteguard-scorecard/example/) · [Contribute translations](CONTRIBUTING.md#website-health-translations)
+
+**Release status.** No tests were run for v1.5.0. The [published results](#published-test-evidence-for-v111) cover v1.1.1 only.
 
 ## Start here
 
@@ -41,8 +56,6 @@ node scripts/sentinel.mjs status
 This registers a service with an 800 ms response threshold and a 10-minute freshness window. It starts as **Missing** until a measurement arrives. Import `.sentinel/sentinel.json` in the command center to see it.
 
 For continuous monitoring, [configure your own health endpoints](docs/sentinel.md#schedule-https-checks) and run the watcher on a host that stays online. The CLI emits changes as JSON lines. It does not send external notifications. Certificate and domain reminders use dates you supply. Availability is the share of successful observations, excluding gaps.
-
-**Release status.** v1.4.0 shipped without a test run. The [published results](#published-test-evidence-for-v111) cover v1.1.1 only.
 
 ## Manual review board
 
@@ -95,7 +108,7 @@ The manual checklist tracks progress. It does not assign a security grade. Editi
 
 ### Reuse a checklist
 
-Choose **Core checklist**, **Store launch** or **Open-source release**. Add or remove custom topics and choose **Download template**. The JSON keeps topic names and IDs, clears the project, owners, dates and notes, and resets every status. Check custom names before sharing. Use **Open JSON** to start a new review from the template. **Next unreviewed topic** moves keyboard focus directly to the next status field.
+Choose **Core checklist**, **Store launch**, **Open-source release**, **Agency handoff** or **Community website**. Add or remove custom topics and choose **Download template**. The JSON keeps topic names and IDs, clears the project, owners, dates and notes, and resets every status. Check custom names before sharing. Use **Open JSON** to start a new review from the template. **Next unreviewed topic** moves keyboard focus directly to the next status field.
 
 New reviews created from the same starter share topic IDs. This keeps comparisons consistent across languages. Starter names follow the selected language in the board, queue, comparisons and Markdown. JSON retains the original names and IDs. Earlier files with randomly assigned IDs remain unchanged. To compare against one of those files, create the next review from its downloaded template or use **Start next release**.
 
@@ -260,7 +273,7 @@ These settings control the review board at the root of the site. Sentinel is ava
 
 | Mode | Page behavior |
 | --- | --- |
-| Production with no Worker URL, empty string or whitespace | Sample and manual review only |
+| Production with no Worker URL, empty string or whitespace | Website Health sample and manual reviews without the scanner form |
 | Development without a configured URL | Also shows the existing local Worker form |
 | Configured `PUBLIC_WORKER_URL` | Also shows the separate form and its destination |
 
