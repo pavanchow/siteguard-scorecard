@@ -436,3 +436,88 @@ check('Sentinel · acknowledgment keeps incident open', async page => {
   assert.equal(await page.locator('.detail .badge').innerText(), 'Offline');
   assert.match(await page.locator('.list button[aria-pressed=true]').innerText(), /Open/);
 }, 'sentinel/');
+
+const savedHealth = page => page.evaluate(() => JSON.parse(localStorage.getItem('siteguard:health:v1') || '[]'));
+async function saveHealth(page) {
+  await click(page, 'Save locally');
+  for (let i=0; i<50 && !(await savedHealth(page)).length; i++) await new Promise(r => setTimeout(r,40));
+}
+health('keep absolute expiry after reopening', async page => {
+  const period = page.locator('#health .hp-fields select').first();
+  await period.selectOption('1');
+  await saveHealth(page);
+  const [saved] = await savedHealth(page);
+  assert(Math.abs(saved.expires - Date.now() - 86400000) < 60000);
+  await page.locator('.hp-box summary').nth(1).click();
+  await click(page, 'Open');
+  assert.equal(await period.inputValue(), '0');
+  await saveHealth(page);
+  assert.equal((await savedHealth(page))[0].expires, saved.expires);
+});
+
+for (const action of ['edit','delete','expire']) health('block stale save after ' + action, async page => {
+  await saveHealth(page);
+  if (action === 'delete') await page.evaluate(() => localStorage.removeItem('siteguard:health:v1'));
+  if (action === 'expire') await page.evaluate(() => {
+    const key = 'siteguard:health:v1', entries = JSON.parse(localStorage.getItem(key));
+    entries[0].expires = Date.now()-1;
+    localStorage.setItem(key, JSON.stringify(entries));
+  });
+  if (action === 'edit') await page.evaluate(() => {
+    const key = 'siteguard:health:v1', entries = JSON.parse(localStorage.getItem(key));
+    entries[0].data.name = 'Newer';
+    localStorage.setItem(key, JSON.stringify(entries));
+  });
+  await click(page, 'Save locally');
+  await page.getByRole('button', {name:'Save separate copy'}).waitFor();
+  const stored = await savedHealth(page);
+  if (action === 'edit') assert.equal(stored[0].data.name, 'Newer');
+  else assert.equal(stored.length, 0);
+  await page.locator('#health .hp-fields select').first().selectOption('7');
+  await click(page, 'Save separate copy');
+  for (let i=0; i<50 && (await savedHealth(page)).length === stored.length; i++) await new Promise(r => setTimeout(r,40));
+  assert.equal((await savedHealth(page)).length, stored.length + 1);
+});
+
+for (const choice of ['merge','cancel']) health('preview transfer and ' + choice, async page => {
+  await click(page,'Send open tasks to Review Board (3)');
+  await project(page).fill('Keep this project');
+  await page.locator('#cookies').evaluate(el => {
+    const input = el.closest('fieldset').querySelector('input');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'Rae');
+    input.dispatchEvent(new Event('input',{ bubbles:true }));
+    location.hash = 'health';
+  });
+  await click(page,'Send open tasks to Review Board (3)');
+  await page.locator('#merge-plan').waitFor();
+  assert.match(await page.locator('#merge-plan').innerText(), /Rae/);
+  assert.equal(await page.locator('#merge-plan input:checked').count(),0);
+  if (choice === 'merge') await page.locator('#merge-plan input').first().check();
+  await click(page,choice === 'merge' ? 'Merge selected tasks' : 'Cancel transfer');
+  assert.equal(await project(page).inputValue(),'Keep this project');
+  assert.equal(await page.locator('#cookies').evaluate(el => el.closest('fieldset').querySelector('input').value),'Rae');
+});
+
+async function serviceFile(page) {
+  await page.evaluate(() => {
+    const input = document.querySelector('.controls input[type=file]');
+    const files = new DataTransfer();
+    const data = {format:'siteguard-sentinel-v1',services:[{id:'store',name:'Store',slowMs:800,staleMinutes:10,samples:[],incidents:[]}]};
+    files.items.add(new File([JSON.stringify(data)],'service.json',{type:'application/json'}));
+    input.files = files.files;
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  await page.locator('.import-preview').waitFor();
+}
+for (const choice of ['append','duplicate','cancel']) check('Sentinel · preview ' + choice, async page => {
+  await click(page,'New portfolio');
+  await serviceFile(page);
+  if (choice === 'cancel') await click(page,'Cancel import');
+  else await click(page,'Add new services');
+  if (choice === 'duplicate') {
+    await serviceFile(page);
+    assert.match(await page.locator('.import-preview').innerText(),/1 existing IDs skipped/);
+    assert(await page.getByRole('button',{name:'Add new services'}).evaluate(el => el.disabled));
+  }
+  assert.equal(await page.locator('.list button').count(),choice === 'cancel' ? 0 : 1);
+},'sentinel/');

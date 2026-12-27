@@ -80,6 +80,19 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
   await other.goto(url);
   await viewer.locator('.hp-hero + .hp-line button').click();
   await button(viewer, 'Save locally');
+  await other.locator('.hp-box summary').nth(1).click();
+  await button(other, 'Open');
+  await other.getByLabel('Project alias').fill('Stale');
+  await viewer.getByLabel('Project alias').fill('Latest');
+  await button(viewer,'Save locally');
+  await other.locator('.hp-row').getByText(/Latest/).waitFor();
+  await button(other,'Save locally');
+  await other.getByRole('button', {name:'Save separate copy'}).waitFor();
+  assert.equal(await viewer.evaluate(() => JSON.parse(localStorage['siteguard:health:v1'])[0].data.name), 'Latest');
+  await viewer.getByLabel('Project alias').fill('Maple Studio');
+  await button(viewer,'Save locally');
+  await other.locator('.hp-row').getByText(/Maple Studio/).waitFor();
+  t.diagnostic('A stale tab cannot overwrite the newer health plan');
   await viewer.locator('.hp-hero + .hp-line button').click();
   await viewer.locator('.hp-box summary').nth(1).click();
   await button(viewer, 'Compare');
@@ -147,6 +160,7 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
   assert(await guide.getByLabel('Custom topic').evaluate(el => document.activeElement === el));
   await guide.goto(url + 'testing/');
   await guide.getByText('Coverage limits').waitFor();
+  assert.equal(await guide.locator('section[id="v1.5.2"] .summary').innerText(), '169 cases · 4 environments · 676 / 676 executions passed');
   const latest = guide.locator('section[id="v1.5.1"]');
   assert.equal(await latest.locator('.summary').innerText(), '160 cases · 4 environments · 640 / 640 executions passed');
   assert.deepEqual(await latest.locator('strong').allTextContents(), Array(4).fill('160 / 160 passed'));

@@ -30,6 +30,8 @@ export default function App({ workerUrl }: { workerUrl: string }) {
   const [presentation, setPresentation] = useState(false);
   const [history, setHistory] = useState<ReturnType<typeof historyData>>([]);
   const baseline = history.find(({ data }) => data.id === baselineId && data.sample === report?.sample && data.name === report?.name)?.data;
+  const [original, setOriginal] = useState<ReturnType<typeof historyData>[number]>();
+  const [conflict, setConflict] = useState(false);
   const [days, setDays] = useState(30);
   const [include, setInclude] = useState(false);
   const [notice, setNotice] = useState('');
@@ -63,7 +65,9 @@ export default function App({ workerUrl }: { workerUrl: string }) {
   }, [dirty, presentation]);
   useEffect(() => { if (revision) heading.current?.focus(); }, [revision]);
 
-  function change(next?: Health, evidence?: ScanResult) {
+  function change(next?: Health, evidence?: ScanResult, expires?: number) {
+    setOriginal(next && expires ? { data: next, expires } : undefined);
+    setDays(expires ? 0 : 30); setConflict(false);
     setPresentation(false); setReport(next); setRaw(evidence); setInclude(false); compare(undefined);
     setNotice(''); setHistoryNotice(''); setMode('simple'); setDirty(false); setRevision(n => n+1);
     resetForm(n => n+1);
@@ -72,17 +76,32 @@ export default function App({ workerUrl }: { workerUrl: string }) {
     if (presentation) return window.confirm('Discard the current view and any plan edits? Local saves exclude the client summary and branding. Export them before leaving.');
     return !dirty || window.confirm('Replace the current plan? Save a local copy first to retain edits.');
   }
-  function save() {
+  function save(copy = false) {
     if (!report) return;
+    if (copy && !days) return setHistoryNotice('Select a new retention period for the separate copy.');
     if (!report.name.trim()) return setHistoryNotice('Choose a project alias to keep history separated.');
-    try {
-      const data = report;
-      const entries = historyData().filter(entry => entry.data.id !== data.id);
-      if (entries.length >= 50) return setHistoryNotice('History is full. Delete one of the 50 reports first.');
-      entries.unshift({ data, expires: Date.now() + days * 86400000 });
-      localStorage.setItem(storeKey, JSON.stringify(entries));
-      setHistory(entries); setDirty(false); setHistoryNotice(t('history') + ' ✓');
-    } catch { setHistoryNotice('Could not save. Check browser storage.'); }
+    const write = () => {
+      try {
+        const data = copy ? { ...report, id: crypto.randomUUID() } : report;
+        const all = historyData();
+        const previous = all.find(entry => entry.data.id === data.id);
+        if (!copy && JSON.stringify(previous) !== JSON.stringify(original)) {
+          setHistory(all); setConflict(true); setDirty(true);
+          return setHistoryNotice('This copy changed, expired or was deleted. Your edits are still here. Open the latest copy or save separately.');
+        }
+        const entries = all.filter(entry => entry !== previous);
+        if (entries.length >= 50) return setHistoryNotice('History is full. Delete one of the 50 reports first.');
+        const expires = days ? Date.now() + days * 86400000 : previous?.expires ?? 0;
+        if (expires <= Date.now()) return setHistoryNotice('Select a new retention period for the separate copy.');
+        const entry = { data, expires };
+        entries.unshift(entry);
+        localStorage.setItem(storeKey, JSON.stringify(entries));
+        setOriginal(entry); setDays(0); setConflict(false); setReport(data);
+        setHistory(entries); setDirty(false); setHistoryNotice(t('history') + ' ✓');
+      } catch { setHistoryNotice('Could not save. Check browser storage.'); }
+    };
+    if (navigator.locks) void navigator.locks.request(storeKey, write).catch(() => setHistoryNotice('Could not lock local history.'));
+    else write();
   }
   function remove(id?: string) {
     if (!window.confirm(id ? 'Delete this saved copy?' : 'Delete all Website Health history?')) return;
@@ -176,7 +195,7 @@ export default function App({ workerUrl }: { workerUrl: string }) {
         </figure>}
         {history.map(({ data, expires }) => <div className="hp-line hp-row" key={data.id}>
           <div>{when(data)} · {data.score ?? '—'}/100<br /><small>Expires {new Date(expires).toLocaleDateString()}</small></div>
-          <button disabled={isLoading} onClick={() => allow() && change(data)}>{t('open')}</button>
+          <button disabled={isLoading} onClick={() => allow() && change(data, undefined, expires)}>{t('open')}</button>
           {report && data.id !== report.id && data.sample === report.sample && data.name === report.name &&
             <button onClick={() => compare(data.id)}>{t('compare')}</button>}
           <button onClick={() => remove(data.id)}>{t('delete')}</button>
@@ -203,9 +222,11 @@ export default function App({ workerUrl }: { workerUrl: string }) {
         <div className="hp-fields">
           <label>{t('project')}<input value={report.name} maxLength={80} onChange={e => { setReport({...report,name:e.target.value}); compare(undefined); setHistoryNotice(''); setDirty(true); }} /></label>
           <label>{t('history')}<select value={days} onChange={e => setDays(Number(e.target.value))}>
+            {original && <option value={0}>Keep expiry · {new Date(original.expires).toLocaleString()}</option>}
             {[1,7,30,90].map(d => <option key={d} value={d}>{d} {t('days')}</option>)}</select></label>
           <p className="hp-hint">{t('retention')}</p>
           <button onClick={() => save()}>{t('save')}</button>
+          {conflict && <button onClick={() => save(true)}>Save separate copy</button>}
         </div>
         {presentation && <p>Client summary and branding stay in this view only. Export a PDF to keep them.</p>}
         <p role="status">{dirty ? '• ' : ''}{historyNotice}</p>
@@ -220,7 +241,7 @@ export default function App({ workerUrl }: { workerUrl: string }) {
             format: 'siteguard-sentinel-v1', services: [{ id: 'service-' + report.id, name: report.name.trim(),
               slowMs: 800, staleMinutes: 10, samples: [], incidents: [] }]
           }), 'application/json')}>Download service JSON</button>
-          <a target="_blank" rel="noreferrer" href={import.meta.env.BASE_URL.replace(/\/$/, '') + '/sentinel/'}>Open Sentinel → Import JSON</a>
+          <a target="_blank" rel="noreferrer" href={import.meta.env.BASE_URL.replace(/\/$/, '') + '/sentinel/'}>Open Sentinel → Import JSON → Add new services</a>
         </div>
       </details>
     </div>}

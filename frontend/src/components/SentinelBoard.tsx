@@ -135,8 +135,10 @@ export default function SentinelBoard() {
   const [sync, setSync] = useState(0);
   const version = useRef(0);
   const input = useRef<HTMLInputElement>(null);
+  const [incoming, setIncoming] = useState<Fleet>();
   const live = !!key;
   const services = fleet.services;
+  const additions = incoming?.services.filter(s => !services.some(row => row.id === s.id)) ?? [];
   const service = services.find(s => s.id === selected);
   const newest = services.reduce((n, s) => Math.max(n, stamp(s)), 0);
   const deployments = new Map<string, Service[]>();
@@ -193,7 +195,7 @@ export default function SentinelBoard() {
     if (dirty && !window.confirm('Discard edits? Export JSON first to keep them.')) return;
     const at = Date.now();
     version.current++;
-    setKey(token); setSync(0); setNow(at); setFleet(refresh(data, at)); setMode(name);
+    setIncoming(undefined); setKey(token); setSync(0); setNow(at); setFleet(refresh(data, at)); setMode(name);
     select(data.services[0]?.id ?? ''); setFilter('All'); setQuery(''); setGroupId(''); setDirty(false); setError('');
     setRevision(n => n + 1);
   }
@@ -211,11 +213,12 @@ export default function SentinelBoard() {
     } catch { setError('Cannot save. Check the ID is unique, fields are valid and data fits within 32 MiB.'); }
   }
   async function open(file: File) {
+    setIncoming(undefined);
     const id = ++version.current;
     try {
       if (file.size > limit) throw new Error();
       const data = parseFleet(await file.text());
-      if (id === version.current) replace(data, 'Imported file');
+      if (id === version.current) { setIncoming(data); setError(''); }
     } catch { if (id === version.current) setError('Choose a SiteGuard Sentinel JSON file up to 32 MiB. The current view is unchanged.'); }
   }
 
@@ -240,6 +243,21 @@ export default function SentinelBoard() {
       <button onClick={() => replace(example(Date.now()), 'Example')}>Load example</button>
       {live && <button onClick={() => replace(empty(), 'New portfolio')}>Disconnect</button>}
     </div>
+    {incoming && <section className="detail import-preview">
+      <h2>Preview import</h2>
+      {mode === 'Example' && <p>Replace the fictional example to start your portfolio. Add more services on the next import.</p>}
+      <p>{additions.length} new · {incoming.services.length - additions.length} existing IDs skipped when adding. Replace discards the current portfolio.</p>
+      <ul>{incoming.services.map(s => <li key={s.id}>{additions.includes(s) ? 'Add' : 'Keep existing'} · {s.name} ({s.id})</li>)}</ul>
+      <div className="tools">
+        <button disabled={live || mode === 'Example' || !additions.length} onClick={() => {
+          if (edit(next => next.services.push(...structuredClone(additions)))) {
+            setIncoming(undefined); select(additions[0].id); setFilter('All'); setGroupId(''); setQuery('');
+          }
+        }}>Add new services</button>
+        <button onClick={() => replace(incoming, 'Imported file')}>Replace portfolio</button>
+        <button onClick={() => setIncoming(undefined)}>Cancel import</button>
+      </div>
+    </section>}
     {import.meta.env.PUBLIC_TEAM_MODE === 'true' && !live && <details><summary>Connect to self-hosted feed</summary>
       <form className="tools" onSubmit={e => {
         e.preventDefault();

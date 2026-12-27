@@ -13,7 +13,7 @@
 
 ## Keep a history
 
-Choose an alias rather than a private URL. Select 1, 7, 30 or 90 days, then **Save locally**. Saving an open plan replaces its saved copy and renews retention. A new report creates a separate entry. Use the same alias for successive reports on the same project. Under **Local history**, open one and compare it against another. The chart shows the latest 12 matching scores. The change is the open score minus the selected baseline. Sample reports are grouped separately.
+Choose an alias rather than a private URL. Select 1, 7, 30 or 90 days, then **Save locally**. Saving an open plan keeps its expiry unless a new duration is selected. If the stored plan changed, expired or was deleted, select a duration and save a separate copy or reopen the latest version. A new report creates a separate entry. Use the same alias for successive reports on the same project. Under **Local history**, open one and compare it against another. The chart shows the latest 12 matching scores. The change is the open score minus the selected baseline. Sample reports are grouped separately.
 
 History holds up to 50 summaries in plain text in this browser profile. It includes aliases, task selections, owner names, dates, priorities, effort, completion and original statuses. Raw technical evidence, submitted URLs, logos and client summaries are excluded. Expiry is enforced when history is read, including periodic refresh while the page is open. There is no background deletion while the app is closed. Use **Delete** on an entry or **Privacy → Delete all health history**. **Clear view** closes the current report separately. Review Board and Sentinel have separate storage and export controls.
 
@@ -21,11 +21,11 @@ After the production site has cached its files, reopen it in the same browser to
 
 ## Transfer the work
 
-**Send open tasks to Review Board** starts a separate editable draft with selected unfinished actions. Priority and action text become notes. The names-and-dates setting determines whether the project alias, owners and deadlines travel with them. Other topics stay unreviewed. Save existing work first. Changes do not sync back to Website Health.
+**Send open tasks to Review Board** starts a separate editable draft with selected unfinished actions. Priority and action text become notes. The names-and-dates setting determines whether the project alias, owners and deadlines travel with them. With an existing review, inspect the transfer preview and select the rows to replace. Unchecked rows and custom topics stay intact when merging. Changes do not sync back to Website Health.
 
 For reusable checklists, choose **Review Board → Sample** if a draft is open, then **Agency handoff** or **Community website**. Add custom topics and use **Download template** to reuse the checklist without carrying over owners or notes.
 
-For a real report with an alias, **Sentinel → Download service JSON** creates a separate portfolio containing just the named service and default policy. Import it in Sentinel only after exporting any open portfolio. Import replaces the view. The service starts as Missing. A score is not a live measurement. [Configure ongoing measurements](sentinel.md).
+For a real report with an alias, **Sentinel → Download service JSON** creates a separate portfolio containing just the named service and default policy. In Sentinel, start a new portfolio or open an existing one. Choose Import JSON and Add new services to preserve the other services and incidents. Repeated IDs are skipped. Replace portfolio discards the current view. The service starts as Missing. A score is not a live measurement. [Configure ongoing measurements](sentinel.md).
 
 ## Teach the workflow
 

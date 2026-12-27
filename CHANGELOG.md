@@ -1,5 +1,12 @@
 # Changelog
 
+## [v1.5.2 · Safer Saves and Imports](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.5.2)
+
+- Website Health detects a changed, deleted or expired saved plan. The open edits remain available. Choose a retention period and save a separate copy to keep both.
+- Reopening a saved plan keeps its absolute expiry. Choose a new duration to renew it.
+- Sending tasks to an existing Review Board opens a preview. Existing work is unchecked by default. Merge selected rows, replace the review or cancel.
+- Sentinel previews portfolio imports. Add services with new IDs while preserving existing incidents, skip duplicate IDs or explicitly replace the portfolio. Start a new portfolio or replace the example before adding real services.
+
 ## [v1.5.1 · Reliability and Privacy](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.5.1)
 
 - Warn before replacing a client summary or branding. Stop comparing when the saved baseline disappears.

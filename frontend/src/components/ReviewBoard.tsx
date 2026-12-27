@@ -108,6 +108,7 @@ function Board({ language, change }: { language: Language; change: (value: Langu
     readVersion.current++;
     if (draft && !fromTeam) setTeamSession(n => n + 1);
     setBaseline(null);
+    setPlan(undefined);
     setCustom('');
     setCarry(false);
     setOmitNotes(false);
@@ -118,12 +119,22 @@ function Board({ language, change }: { language: Language; change: (value: Langu
     return true;
   }
 
+  const [plan, setPlan] = useState<Review>();
+  const [take, setTake] = useState<Topic[]>([]);
   const receivePlan = useEffectEvent((event: Event) => {
     const review = parseReview((event as CustomEvent<string>).detail);
-    if (!replace(review)) return;
-    edit(review);
+    if (draft) {
+      setTake(keys.filter(k => {
+        const item = draft.items[k];
+        return review.items[k].status === 'Follow up' && item.status === 'Unreviewed' && !item.owner && !item.due && !item.note;
+      }));
+      setPlan(review);
+    } else {
+      if (!replace(review)) return;
+      edit(review);
+    }
     location.hash = 'review';
-    requestAnimationFrame(() => project.current?.focus());
+    requestAnimationFrame(() => (document.getElementById('merge-plan') ?? project.current)?.focus());
   });
   useEffect(() => {
     const receive = (event: Event) => receivePlan(event);
@@ -172,6 +183,7 @@ function Board({ language, change }: { language: Language; change: (value: Langu
   }
 
   function edit(next: Review) {
+    setPlan(undefined);
     readVersion.current++;
     setError('');
     if (carry && !summarize(next).pending) setCarry(false);
@@ -216,6 +228,7 @@ function Board({ language, change }: { language: Language; change: (value: Langu
       : t('Start a new release with the same owners? This clears the project name, statuses, dates and notes in this tab.');
     if (!window.confirm(dirty ? message + ' ' + t('Unsaved changes will be lost.') : message)) return;
     setBaseline(draft);
+    setPlan(undefined);
     setCustom('');
     setCarry(false);
     setOmitNotes(false);
@@ -228,6 +241,24 @@ function Board({ language, change }: { language: Language; change: (value: Langu
   const passed = keys.filter(key => example[key][0] === 'Pass').length;
 
   return <section className="board" aria-label="SiteGuard review">
+        {plan && draft && <section className="screen release-panel" id="merge-plan" tabIndex={-1}>
+          <h2>Merge open tasks · {plan.project || 'Website Health'} → {draft.project || 'Current review'}</h2>
+          <p>Checked topics replace the entire row. Existing work stays unchecked. Editing the board cancels this preview.</p>
+          {keys.filter(k => plan.items[k].status === 'Follow up').map(k => {
+            const describe = (row: Item) => [row.status, row.owner, row.due, row.note].filter(Boolean).join(' · ');
+            return <label key={k} className="block my-3">
+              <input type="checkbox" checked={take.includes(k)} onChange={e => setTake(e.target.checked ? [...take,k] : take.filter(key => key !== k))} />
+              <strong> {labelFor(draft,k,t)}</strong><br/>Current · {describe(draft.items[k])}<br/>Incoming · {describe(plan.items[k])}
+            </label>;
+          })}
+          <button disabled={!take.length} onClick={() => {
+            const next = structuredClone(draft);
+            for (const k of take) next.items[k] = plan.items[k];
+            edit(next); project.current?.focus();
+          }}>Merge selected tasks</button>
+          <button onClick={() => { if (replace(plan)) edit(plan); }}>Replace review</button>
+          <button onClick={() => setPlan(undefined)}>Cancel transfer</button>
+        </section>}
         <div className="screen my-9">
           {ready && <div className="actions preferences">
             {languages.map(([code, name]) => <button key={code} lang={code} aria-pressed={language === code}

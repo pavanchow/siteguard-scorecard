@@ -12,7 +12,7 @@ Sentinel tracks service health from timestamped observations. A reviewed checkli
 | Node 24 CLI | Existing first-party observations or scheduled requests to configured health endpoints | Local file with a rolling history |
 | Self-hosted command center | Authenticated feed refreshed every 30 seconds while open | Read only. Use the CLI to update the shared file. |
 
-Opening the example contacts no monitored sites. Choose **New portfolio** before entering real information. Use **Register a service** with a stable ID such as `checkout`. Enter a current observation or import a complete exported portfolio. Import replaces the view. A JSON export includes service metadata, measurement sources, deployment IDs, incident owners, timelines and postmortems. Keep it private. No browser data is uploaded to a monitoring service.
+Opening the example contacts no monitored sites. Choose **New portfolio** before entering real information. Use **Register a service** with a stable ID such as `checkout`. Enter a current observation or import a complete exported portfolio. Import JSON previews the changes. Add new services keeps existing IDs and their incidents intact. Replace portfolio discards the current view. A JSON export includes service metadata, measurement sources, deployment IDs, incident owners, timelines and postmortems. Keep it private. No browser data is uploaded to a monitoring service.
 
 ## Start a local portfolio
 
