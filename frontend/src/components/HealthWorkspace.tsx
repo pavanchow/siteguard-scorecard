@@ -3,7 +3,7 @@ import App from './App';
 import ReviewBoard from './ReviewBoard';
 
 export default function HealthWorkspace({ workerUrl, base }: { workerUrl: string; base: string }) {
-  const [review, setReview] = useState(false);
+  const [review, setReview] = useState<boolean>();
   useEffect(() => {
     function route() {
       const manual = location.hash === '#review' || (!location.hash && new URLSearchParams(location.search).get('example') === 'compare');
@@ -23,7 +23,7 @@ export default function HealthWorkspace({ workerUrl, base }: { workerUrl: string
       <a href="#review" aria-current={review ? 'page' : undefined}><strong>Review Board</strong>Manage release tasks</a>
       <a href={base + '/sentinel/'}><strong>Sentinel ↗</strong>Monitor services</a>
     </nav>
-    <div hidden={review} id="health" tabIndex={-1}><App workerUrl={workerUrl} /></div>
-    <div hidden={!review} id="review" tabIndex={-1}><ReviewBoard /></div>
+    <div hidden={review === true} id="health" tabIndex={-1}><App workerUrl={workerUrl} /></div>
+    <div hidden={review === false} id="review" tabIndex={-1}><ReviewBoard /></div>
   </>;
 }

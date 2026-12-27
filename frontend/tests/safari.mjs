@@ -38,19 +38,19 @@ export async function launchSafari(base) {
     const execute = (script, ...args) => request('/execute/sync', { script, args });
     return {
       close, version: () => capabilities.browserVersion,
-      async newPage() {
+      async newPage({ route = '#review' } = {}) {
         await request('/frame', { id: null });
         await execute(`
           for (const key of Object.keys(localStorage)) {
-            if (key.startsWith('siteguard:release:')) localStorage.removeItem(key);
+            if (key.startsWith('siteguard:')) localStorage.removeItem(key);
           }
           document.querySelector('iframe').replaceWith(document.createElement('iframe'));
         `);
-        await execute("Object.assign(document.querySelector('iframe'), {width:768,height:540,src:arguments[0]})", base);
-        await waitFor(() => execute("return !!document.querySelector('iframe').contentDocument?.querySelector('.toolbar .primary')"), 'review board');
+        await execute("Object.assign(document.querySelector('iframe'), {width:768,height:540,src:arguments[0]})", base + route);
+        await waitFor(() => execute("return !!document.querySelector('iframe').contentDocument?.querySelector('astro-island:not([ssr])')"), 'hydration');
         await request('/frame', { id: 0 });
         const page = new SafariPage(execute, request);
-        await page.ready();
+        await page.ready(route);
         return page;
       },
     };
@@ -153,8 +153,8 @@ class Query {
 }
 
 class SafariPage extends Query {
-  async ready() {
-    await this.getByRole('button', { name: 'Start a review' }).waitFor();
+  async ready(route = '#review') {
+    if (route === '#review') await this.getByRole('button', { name: 'Start a review' }).waitFor();
     await this.execute(`
       window.testErrors = [];
       window.addEventListener('error', e => testErrors.push(e.message));
@@ -164,7 +164,7 @@ class SafariPage extends Query {
   errors() { return this.execute('return window.testErrors'); }
   evaluate(fn) { return this.execute('return (' + fn + ')()'); }
   async reload() {
-    await this.execute("window.frameElement.src = location.href");
+    await this.execute("location.reload()");
     await waitFor(() => this.execute('return !window.testErrors'), 'reload');
     await this.ready();
   }

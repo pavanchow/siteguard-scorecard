@@ -41,7 +41,7 @@ const reports = readdirSync(root).filter(v => /^v\d+\.\d+\.\d+$/.test(v))
     <main>
       <a href="../">← SiteGuard Scorecard</a>
       <h1>Test results</h1>
-      <p>Browser checks for the manual review workflow. Each environment runs the same cases. Counts are read from the published logs at build time.</p>
+      <p>Compare recorded browser results by release. Each environment runs the same cases for that release. Totals come from the published logs.</p>
       <nav aria-label="Jump to release">
         {reports.map(({ version }) => <a href={'#' + version}>{version}</a>)}
       </nav>
@@ -53,6 +53,7 @@ const reports = readdirSync(root).filter(v => /^v\d+\.\d+\.\d+$/.test(v))
       {reports.map(({version, rows, total, passed, cases}) => <section id={version}>
         <h2>{version}</h2>
         <p class="summary">{cases} cases · {rows.length} environments · {passed} / {total} executions passed</p>
+        {version === 'v1.5.1' && <p>138 Review Board cases · 16 Website Health cases · 6 Sentinel cases. Includes fictional CSV labeling, comparison removal, unsaved branding, task transfer and nine small-screen language layouts.</p>}
         <div class="runs">
           {rows.map(r => <article>
             <h3>{r.label}</h3>
@@ -66,6 +67,7 @@ const reports = readdirSync(root).filter(v => /^v\d+\.\d+\.\d+$/.test(v))
           <a href={repo+'/releases/tag/'+version}>Report and checksums</a>
           <a href={repo+'/blob/'+version+'/docs/reports/'+version+'/cross-browser.csv'}>Case results</a>
           <a href={repo+'/tree/'+version+'/frontend/tests'}>Test source</a>
+          {version === 'v1.5.1' && <a href={repo+'/releases/download/'+version+'/supplemental.txt'}>Separate Chrome checks and limitations</a>}
         </nav>
       </section>)}
     </main>

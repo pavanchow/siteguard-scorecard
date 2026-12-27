@@ -67,12 +67,28 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
   async function open() {
     const page = await browser.newPage({ viewport: { width: 390, height: 890 } });
     page.setDefaultTimeout(6000);
-    await page.goto(url);
+    await page.goto(url + '#review');
     await page.getByText('Team workspace', { exact: true }).click();
-    await page.getByLabel('Workspace', { exact: true }).fill('demo');
+    await page.locator('#review').getByLabel('Workspace', { exact: true }).fill('demo');
     await page.getByLabel('Team key').fill(key);
     return page;
   }
+  const context = await browser.newContext();
+  const viewer = await context.newPage();
+  const other = await context.newPage();
+  await viewer.goto(url);
+  await other.goto(url);
+  await viewer.locator('.hp-hero + .hp-line button').click();
+  await button(viewer, 'Save locally');
+  await viewer.locator('.hp-hero + .hp-line button').click();
+  await viewer.locator('.hp-box summary').nth(1).click();
+  await button(viewer, 'Compare');
+  assert.match(await viewer.locator('.hp-paper').innerText(), /Compare/);
+  await other.evaluate(() => localStorage.removeItem('siteguard:health:v1'));
+  await viewer.locator('.hp-row').waitFor({ state: 'detached', timeout: 5000 });
+  assert.doesNotMatch(await viewer.locator('.hp-paper').innerText(), /Compare/);
+  await context.close();
+  t.diagnostic('Deleting a saved baseline in another tab removes the comparison from the preview');
   const demo = await browser.newPage();
   await demo.goto(url + '?example=compare');
   await demo.getByText(/Resolved/).first().waitFor({ timeout: 5000 });
@@ -81,9 +97,12 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
   const guide = await browser.newPage({ viewport: { width: 320, height: 740 } });
   guide.setDefaultTimeout(6000);
   await guide.goto(url);
+  await guide.locator('astro-island:not([ssr])').first().waitFor({ state: 'attached' });
   await guide.keyboard.press('Tab');
-  assert.equal(await guide.evaluate(() => document.activeElement.textContent), 'Skip to review');
+  assert.equal(await guide.evaluate(() => document.activeElement.textContent), 'Skip to workspace');
   await guide.keyboard.press('Enter');
+  assert.equal(await guide.evaluate(() => document.activeElement.id), 'workspace');
+  await guide.locator('.destinations a[href="#review"]').click();
   await button(guide, 'Light theme');
   await button(guide, 'Store launch');
   const checkout = guide.locator('.rows fieldset').nth(6);
@@ -128,6 +147,9 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
   assert(await guide.getByLabel('Custom topic').evaluate(el => document.activeElement === el));
   await guide.goto(url + 'testing/');
   await guide.getByText('Coverage limits').waitFor();
+  const latest = guide.locator('section[id="v1.5.1"]');
+  assert.equal(await latest.locator('.summary').innerText(), '160 cases · 4 environments · 640 / 640 executions passed');
+  assert.deepEqual(await latest.locator('strong').allTextContents(), Array(4).fill('160 / 160 passed'));
   const report = guide.locator('section[id="v1.1.1"]');
   assert.equal(await report.locator('article').count(), 4);
   assert.equal(await report.locator('.summary').innerText(), '138 cases · 4 environments · 552 / 552 executions passed');
@@ -151,9 +173,9 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
   await row.locator('textarea').fill('Private detail');
   assert(await a.getByText('1 overdue', { exact: true }).isVisible());
   await button(a, 'Export follow-ups (1)');
-  await a.getByLabel('GitHub repository').fill('example/website?draft');
+  await a.locator('dialog[open]').getByLabel('GitHub repository').fill('example/website?draft');
   assert.equal(await a.getByText('Open GitHub issue draft').count(), 0);
-  await a.getByLabel('GitHub repository').fill('example/website');
+  await a.locator('dialog[open]').getByLabel('GitHub repository').fill('example/website');
   const link = new URL(await a.getByText('Open GitHub issue draft').getAttribute('href'));
   assert.equal(link.origin + link.pathname, 'https://github.com/example/website/issues/new');
   assert.match(link.searchParams.get('body'), /Copy review.*Jordan.*2020-03-30/);
@@ -162,7 +184,7 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
   const special = 'April & May #2 + café';
   await a.getByLabel('Project or release').fill(special);
   await button(a, 'Export follow-ups (1)');
-  await a.getByLabel('GitHub repository').fill('example/site.docs');
+  await a.locator('dialog[open]').getByLabel('GitHub repository').fill('example/site.docs');
   const encoded = new URL(await a.getByText('Open GitHub issue draft').getAttribute('href'));
   assert.equal(encoded.searchParams.get('title'), 'Follow-ups for ' + special);
   assert.deepEqual([...encoded.searchParams.keys()], ['title', 'body']);
@@ -197,7 +219,7 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
   b.once('dialog', d => d.accept());
   await button(b, 'Sample');
   await b.getByText('Team workspace', { exact: true }).click();
-  assert.equal(await b.getByLabel('Workspace', { exact: true }).inputValue(), '');
+  assert.equal(await b.locator('#review').getByLabel('Workspace', { exact: true }).inputValue(), '');
   assert.equal(await b.getByLabel('Team key').inputValue(), '');
   await button(a, 'Local history');
   await button(a, 'Save snapshot');
@@ -272,7 +294,7 @@ test('real origin, two browsers, team conflict, offline reload and accessibility
   assert.equal(backup.snapshots.length, 2);
   const fresh = await browser.newPage();
   fresh.setDefaultTimeout(6000);
-  await fresh.goto(url);
+  await fresh.goto(url + '#review');
   await button(fresh, 'Start a review');
   await fresh.getByLabel('Project or release').fill('Untouched draft');
   await button(fresh, 'Local history');

@@ -1,12 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { csv, docs, type Health, type Task } from './health';
 import type { Translate } from './healthLanguage';
 import { download } from './download';
 
-type Props = { report: Health; baseline?: Health; t: Translate; update: (report: Health) => void;
+type Props = { onPresentation: (changed: boolean) => void; report: Health; baseline?: Health; t: Translate; update: (report: Health) => void;
   include: boolean; setInclude: (value: boolean) => void; transfer: () => void; professional: boolean };
 
-export default function HealthPlan({ report, baseline, t, update, include, setInclude, transfer, professional }: Props) {
+export default function HealthPlan({ onPresentation, report, baseline, t, update, include, setInclude, transfer, professional }: Props) {
   const [executive, setExecutive] = useState('');
   const [agency, setAgency] = useState('');
   const [accent, setAccent] = useState('#0d766e');
@@ -15,6 +15,9 @@ export default function HealthPlan({ report, baseline, t, update, include, setIn
   const [message, setMessage] = useState('');
   const [copied, setCopied] = useState('');
   const [white, setWhite] = useState(false);
+  useEffect(() => {
+    onPresentation(!!(agency || executive || logo || white || accent !== '#0d766e'));
+  }, [agency, executive, logo, white, accent, onPresentation]);
   const titles = t('topics').split(',');
   const actions = t('actions').split(',');
   const impact = t('impact').split(',');
@@ -115,7 +118,7 @@ export default function HealthPlan({ report, baseline, t, update, include, setIn
           catch { setMessage('Select and copy the Markdown preview below.'); }
         }}>{t('copy')} {copied === md && '✓'}</button>
         <button onClick={() => download('health-plan.md', md,'text/markdown')}>Markdown</button>
-        <button onClick={() => download('health-plan.csv', csv([[t('title'), t('plan'), 'Status', t('priority'), t('effort'), t('done'),
+        <button onClick={() => download(report.sample ? 'fictional-health-plan.csv' : 'health-plan.csv', csv([[report.sample ? t('fictional') + ' · ' + t('title') : t('title'), t('plan'), 'Status', t('priority'), t('effort'), t('done'),
           ...(include ? [t('owner'), t('due')] : [])], ...rows]),'text/csv;charset=utf-8')}>CSV</button>
       </div>
       <p role="status">{message}</p>

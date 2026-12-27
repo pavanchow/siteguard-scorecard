@@ -26,8 +26,10 @@ export default function App({ workerUrl }: { workerUrl: string }) {
   const [raw, setRaw] = useState<ScanResult>();
   const [report, setReport] = useState<Health>();
   const [mode, setMode] = useState<'simple' | 'pro' | 'tech'>('simple');
-  const [baseline, compare] = useState<Health>();
+  const [baselineId, compare] = useState<string>();
+  const [presentation, setPresentation] = useState(false);
   const [history, setHistory] = useState<ReturnType<typeof historyData>>([]);
+  const baseline = history.find(({ data }) => data.id === baselineId && data.sample === report?.sample && data.name === report?.name)?.data;
   const [days, setDays] = useState(30);
   const [include, setInclude] = useState(false);
   const [notice, setNotice] = useState('');
@@ -39,28 +41,35 @@ export default function App({ workerUrl }: { workerUrl: string }) {
 
   function reload() {
     try { setHistory(historyData()); }
-    catch { setNotice('Local history unavailable. Use a private export instead.'); }
+    catch { setHistory([]); setNotice('Local history unavailable. Use a private export instead.'); }
   }
   useEffect(() => {
     reload();
-    const timer = window.setInterval(reload, 60000);
+    window.addEventListener('focus', reload);
     window.addEventListener('storage', reload);
-    return () => { window.clearInterval(timer); window.removeEventListener('storage', reload); };
+    return () => { window.removeEventListener('focus', reload); window.removeEventListener('storage', reload); };
   }, []);
   useEffect(() => {
-    if (!dirty) return;
+    if (!history.length) return;
+    const delay = Math.min(...history.map(entry => entry.expires)) - Date.now();
+    const timer = window.setTimeout(reload, Math.max(0, Math.min(delay, 2147483647)));
+    return () => window.clearTimeout(timer);
+  }, [history]);
+  useEffect(() => {
+    if (!dirty && !presentation) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
+  }, [dirty, presentation]);
   useEffect(() => { if (revision) heading.current?.focus(); }, [revision]);
 
   function change(next?: Health, evidence?: ScanResult) {
-    setReport(next); setRaw(evidence); setInclude(false); compare(undefined);
+    setPresentation(false); setReport(next); setRaw(evidence); setInclude(false); compare(undefined);
     setNotice(''); setHistoryNotice(''); setMode('simple'); setDirty(false); setRevision(n => n+1);
     resetForm(n => n+1);
   }
   function allow() {
+    if (presentation) return window.confirm('Discard the current view and any plan edits? Local saves exclude the client summary and branding. Export them before leaving.');
     return !dirty || window.confirm('Replace the current plan? Save a local copy first to retain edits.');
   }
   function save() {
@@ -169,7 +178,7 @@ export default function App({ workerUrl }: { workerUrl: string }) {
           <div>{when(data)} · {data.score ?? '—'}/100<br /><small>Expires {new Date(expires).toLocaleDateString()}</small></div>
           <button disabled={isLoading} onClick={() => allow() && change(data)}>{t('open')}</button>
           {report && data.id !== report.id && data.sample === report.sample && data.name === report.name &&
-            <button onClick={() => compare(data)}>{t('compare')}</button>}
+            <button onClick={() => compare(data.id)}>{t('compare')}</button>}
           <button onClick={() => remove(data.id)}>{t('delete')}</button>
         </div>)}
       </details>
@@ -198,10 +207,11 @@ export default function App({ workerUrl }: { workerUrl: string }) {
           <p className="hp-hint">{t('retention')}</p>
           <button onClick={() => save()}>{t('save')}</button>
         </div>
+        {presentation && <p>Client summary and branding stay in this view only. Export a PDF to keep them.</p>}
         <p role="status">{dirty ? '• ' : ''}{historyNotice}</p>
         {baseline && <p>{t('compare')} · {when(baseline)} → {when(report)} <button aria-label="Stop comparing" onClick={() => compare(undefined)}>×</button></p>}
       </div>
-      <HealthPlan key={revision} report={report} t={t} baseline={baseline} professional={mode === 'pro'}
+      <HealthPlan onPresentation={setPresentation} key={revision} report={report} t={t} baseline={baseline} professional={mode === 'pro'}
         update={data => { setDirty(true); setHistoryNotice(''); setReport(data); }} transfer={transfer} include={include} setInclude={setInclude} />
       <details className="hp-box screen"><summary>Sentinel · service handoff</summary>
         <p>Create a portfolio for this service using only the project alias. The service starts as Missing until new measurements arrive. No scanner data or tasks are imported.</p>

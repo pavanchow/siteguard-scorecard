@@ -1,0 +1,88 @@
+Additional local checks outside the 640 matrix executions
+The sites runner includes its parent test in its count. Accessibility checks cover selected views only.
+
+review
+✔ production builds handle configured, blank and missing Worker URLs (12322.53475ms)
+✔ static review at the Pages base path (4855.630875ms)
+ℹ 375px without JS: six keyboard disclosures and six printed notes
+ℹ 320px: blank review, progress and JSON round trip
+ℹ Stale file read cannot replace newer edits
+ℹ Follow-ups only, notes opt-in, clipboard success and failure, Markdown download
+ℹ Version 2 JSON, exclusion reasons in print, no false completion with six exclusions
+ℹ Next release confirms before replacing a draft and carries over only owners
+ℹ Opt-in snapshots, reload, restore, comparison, exclusions, PDF metadata and deletion
+ℹ Discard cancelled, invalid imports preserved edits, print view and request isolation checked
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17864.603792
+
+sites
+  ✔ City Ledger · Ad stack · 320px (1703.68575ms)
+  ✔ Trail Maps · Sticky banner · 390px (1316.733ms)
+  ✔ Market Box · Rotating promotion · 768px (1317.997166ms)
+  ✔ Sunday Post · Newsletter dialog · 1024px (1287.743042ms)
+  ✔ River Cinema · Ticket window · 1280px (1377.824458ms)
+  ✔ Station Journal · HTTP redirect · 320px (1209.024417ms)
+  ✔ Green Line · Browser redirect · 390px (1159.487125ms)
+  ✔ Harbor Weather · Delayed forecast · 768px (2600.068584ms)
+  ✔ Orchard Studio · Delayed image · 1024px (2424.313542ms)
+  ✔ Local Festival · Interstitial and delayed lineup · 1280px (3270.655417ms)
+  ✔ History reflects saves and deletions in another tab without replacing drafts (1615.084ms)
+✔ SiteGuard manual review alongside ten local demo sites (20051.491209ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21280.630375
+
+workspace
+✔ v3 reviews, dates, custom topics and legacy formats (6.094625ms)
+✔ real origin, two browsers, team conflict, offline reload and accessibility (8872.239875ms)
+ℹ Deleting a saved baseline in another tab removes the comparison from the preview
+ℹ Skip link, template privacy, topic focus, light history and test dashboard accessibility at 320px
+ℹ Mobile layout, accessibility, overdue custom item and GitHub draft privacy
+ℹ Shared workspace load, save and stale-write protection
+ℹ Offline reload with local history and no cached team responses
+ℹ Filtered queue, field focus, carry-over and print omissions with active comparison
+ℹ History backup across profiles, validation, quota rollback and repeat import
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9345.467708
+
+Separate Chrome spot checks using a local build and PDF text extraction. These overlap the matrix.
+PASS Health is the only visible workspace
+PASS Sample 82 and three selected actions
+PASS Business context
+PASS Sample explicitly lacks raw evidence
+PASS PDF includes health summary, excludes private fields and manual sample
+PASS PDF explicit opt-in
+PASS Manual review receives exactly three tasks
+PASS Owner and due date transferred
+PASS Saved summary restores owner
+PASS Delete saved copy
+PASS 375px en en 375 ltr
+PASS 375px es es 375 ltr
+PASS 375px fr fr 375 ltr
+PASS 375px pt-BR pt-BR 375 ltr
+PASS 375px de de 375 ltr
+PASS 375px hi hi 375 ltr
+PASS 375px te te 375 ltr
+PASS 375px ja ja 375 ltr
+PASS 375px ar ar 375 rtl
+PASS No-JS manual sample
+PASS No page exceptions []
+PASS No nonfixture requests 0
+{ pass: 22, fail: 0 }

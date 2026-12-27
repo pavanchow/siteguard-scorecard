@@ -21,17 +21,18 @@ after(async () => {
   await server?.stop();
 });
 
-function check(name, run) {
+function check(name, run, route = '#review') {
   test(name, async t => {
-    const page = await browser.newPage({ ...(engine === 'android-emulated' ? devices['Pixel 7'] : {}), serviceWorkers: 'block' });
+    const page = safari ? await browser.newPage({ route }) : await browser.newPage({ ...(engine === 'android-emulated' ? devices['Pixel 7'] : {}), serviceWorkers: 'block' });
     const errors = [];
     if (!safari) {
       t.after(() => page.context().close());
       page.on('pageerror', e => errors.push(e.message));
       page.setDefaultTimeout(5000);
-      await page.goto('http://127.0.0.1:' + server.port + '/siteguard-scorecard/');
+      await page.goto('http://127.0.0.1:' + server.port + '/siteguard-scorecard/' + route);
+      await page.locator('astro-island:not([ssr])').first().waitFor({ state: 'attached' });
     }
-    await click(page, 'Start a review');
+    if (route === '#review') await click(page, 'Start a review');
     await run(page);
     assert.deepEqual(safari ? await page.errors() : errors, []);
   });
@@ -87,7 +88,7 @@ for (const date of ['0001-01-01', '0099-12-31', '1600-02-29', '1900-02-28', '200
     const data = review();
     data.items.headers = { ...item('Follow up'), due: date };
     await open(page, data);
-    assert.equal(await page.locator('input[type=date]').inputValue(), date);
+    assert.equal(await rows(page).first().locator('input[type=date]').inputValue(), date);
     assert.deepEqual(await save(page), data);
   });
 }
@@ -180,7 +181,7 @@ for (const text of ['R&D', 'Mañana', '新着', '🔥', 'C#', 'v1.0 + v2.0', '10
     await row.locator('select').selectOption('Follow up');
     await row.locator('textarea').fill('Confidential ' + text);
     await click(page, 'Export follow-ups (1)');
-    await page.getByLabel('GitHub repository').fill('example/demo');
+    await page.locator('dialog[open]').getByLabel('GitHub repository').fill('example/demo');
     const url = new URL(await page.getByText('Open GitHub issue draft').getAttribute('href'));
     assert.equal(url.searchParams.get('title'), 'Follow-ups for ' + text);
     assert.doesNotMatch(url.searchParams.get('body'), /Confidential/);
@@ -254,7 +255,7 @@ for (const [value, expected] of dates) check('WPT date · ' + value, async page 
     assert.equal(await project(page).inputValue(), '');
     await rows(page).first().locator('select').selectOption('Follow up');
   }
-  const field = page.locator('input[type=date]');
+  const field = rows(page).first().locator('input[type=date]');
   assert.equal(await field.inputValue(), expected);
   assert.equal(await field.evaluate((el, date) => {
     el.value = date;
@@ -335,5 +336,103 @@ for (const [starter, expected] of [
   await page.getByText('File de suivi (1)').click();
   assert.equal(await page.locator('.report-options[open] .entry strong').innerText(), expected[0]);
   await click(page, 'Exporter les suivis (1)');
-  assert((await page.locator('dialog textarea').inputValue()).includes(expected[0]));
+  assert((await page.locator('dialog[open] textarea').inputValue()).includes(expected[0]));
 });
+
+function health(name, run) {
+  check('Health · ' + name, async page => {
+    await page.locator('.hp-hero + .hp-line button').click();
+    await page.locator('.hp-paper').waitFor();
+    await run(page);
+  }, '');
+}
+
+for (const [index, lang] of ['en','es','fr','pt-BR','de','hi','te','ja','ar'].entries()) {
+  health('375px ' + lang, async page => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.locator('.hp-hero select').selectOption(String(index));
+    assert.equal(await page.locator('.hp').getAttribute('lang'), lang);
+    assert.equal(await page.locator('.hp').getAttribute('dir'), lang === 'ar' ? 'rtl' : 'ltr');
+    assert.equal(await page.locator('.hp-paper section').count(), 3);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  });
+}
+
+for (const [field, label] of [['summary','Client summary · included in PDF and Markdown'], ['branding','Organization']]) {
+  health('protect unsaved ' + field + ' after saving plan', async page => {
+    await page.getByText('Agency branding · PDF').click();
+    await page.getByLabel(label).fill('Example Client');
+    await click(page, 'Save locally');
+    await page.evaluate(() => { window.confirm = () => { window.prompted = true; return false; }; });
+    await click(page, 'Clear view');
+    assert(await page.evaluate(() => window.prompted));
+    assert.match(await page.locator('.hp-paper').innerText(), /Example Client/);
+  });
+}
+
+health('CSV marks fictional data and omits private fields', async page => {
+  await page.locator('.hp-task input[maxlength="60"]').first().fill('Example Owner');
+  await page.locator('.hp-task input[type=date]').first().fill('2030-05-07');
+  await page.evaluate(() => {
+    HTMLAnchorElement.prototype.click = async function () {
+      window.csv = await (await fetch(this.href)).text();
+    };
+  });
+  await click(page, 'CSV');
+  for (let i = 0; i < 50 && !await page.evaluate(() => window.csv); i++) await new Promise(r => setTimeout(r, 40));
+  const text = await page.evaluate(() => window.csv);
+  assert.match(text, /Fictional example/);
+  assert.doesNotMatch(text, /Example Owner|2030-05-07|Maple Studio/);
+  assert.equal(text.trim().split('\n').length, 4);
+});
+
+health('print only the selected report', async page => {
+  await page.locator('.hp-task input[maxlength="60"]').first().fill('Example Owner');
+  await page.emulateMedia({ media: 'print' });
+  const text = await page.locator('body').innerText();
+  assert.match(text, /82\/100/);
+  assert.doesNotMatch(text, /Example Owner|store\.example|86 \/ 100/);
+});
+
+health('transfer three tasks with consent', async page => {
+  await page.locator('.hp-task input[maxlength="60"]').first().fill('Example Owner');
+  await page.getByLabel('Include names and dates').check();
+  await click(page, 'Send open tasks to Review Board (3)');
+  await page.locator('#review fieldset').first().waitFor();
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll('#review fieldset select')].filter(n => n.value === 'Follow up').length), 3);
+  assert.equal(await page.locator('#cookies').evaluate(el => el.closest('fieldset').querySelector('input').value), 'Example Owner');
+});
+
+for (const action of ['delete','expire']) health('remove comparison on ' + action, async page => {
+  await click(page, 'Save locally');
+  await page.locator('.hp-hero + .hp-line button').click();
+  await page.locator('.hp-box summary').nth(1).click();
+  await click(page, 'Compare');
+  assert.match(await page.locator('.hp-paper').innerText(), /Compare/);
+  if (action === 'delete') await page.evaluate(() => localStorage.removeItem('siteguard:health:v1'));
+  else await page.evaluate(() => {
+    const key = 'siteguard:health:v1';
+    const entries = JSON.parse(localStorage.getItem(key));
+    entries[0].expires = Date.now() - 1;
+    localStorage.setItem(key, JSON.stringify(entries));
+  });
+  await page.evaluate(() => window.dispatchEvent(new StorageEvent('storage', {key:'siteguard:health:v1'})));
+  for (let i = 0; i < 50 && await page.locator('.hp-row').count(); i++) await new Promise(r => setTimeout(r, 40));
+  assert.equal(await page.locator('.hp-row').count(), 0);
+  assert.doesNotMatch(await page.locator('.hp-paper').innerText(), /Compare/);
+});
+
+for (const [index, status, expected] of [[2,'Healthy',2],[3,'Degraded',1],[4,'Offline',1],[5,'Missing',1],[6,'Maintenance',1]]) {
+  check('Sentinel · ' + status, async page => {
+    await page.locator('.metrics button').nth(index).click();
+    assert.equal(await page.locator('.list button').count(), expected);
+    assert.equal(await page.locator('.detail .badge').innerText(), status);
+  }, 'sentinel/');
+}
+
+check('Sentinel · acknowledgment keeps incident open', async page => {
+  await click(page, 'Acknowledge');
+  assert.match(await page.locator('.case').first().innerText(), /Acknowledged/);
+  assert.equal(await page.locator('.detail .badge').innerText(), 'Offline');
+  assert.match(await page.locator('.list button[aria-pressed=true]').innerText(), /Open/);
+}, 'sentinel/');

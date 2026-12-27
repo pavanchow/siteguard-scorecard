@@ -91,7 +91,7 @@ test('SiteGuard manual review alongside ten local demo sites', async t => {
         return route.abort();
       });
       const board = await context.newPage();
-      await board.goto(url);
+      await board.goto(url + '#review');
       await button(board, 'Start a review').click();
       const project = board.getByLabel('Project or release');
       await project.fill(site.name);
@@ -114,9 +114,9 @@ test('SiteGuard manual review alongside ten local demo sites', async t => {
       await demo.bringToFront();
       await demo.close();
       await board.bringToFront();
-      const markdown = board.getByLabel('Markdown preview');
+      const markdown = board.locator('dialog[open]').getByLabel('Markdown preview');
       assert.equal((await markdown.inputValue()).includes(observation), false);
-      await board.getByLabel('Include follow-up notes').check();
+      await board.locator('dialog[open]').getByLabel('Include follow-up notes').check();
       assert((await markdown.inputValue()).includes(observation.replace(/\s+/g, ' ')));
       assert(await board.getByRole('dialog').evaluate(el => el.scrollWidth <= el.clientWidth));
       await board.keyboard.press('Escape');
@@ -140,7 +140,7 @@ test('SiteGuard manual review alongside ten local demo sites', async t => {
     context.setDefaultTimeout(4000);
     const [a, b] = await Promise.all([context.newPage(), context.newPage()]);
     for (const [page, site] of [[a, demos[0]], [b, demos[1]]]) {
-      await page.goto(url);
+      await page.goto(url + '#review');
       await button(page, 'Start a review').click();
       await page.getByLabel('Project or release').fill(site.name);
       await button(page, 'Local history').click();
@@ -152,7 +152,7 @@ test('SiteGuard manual review alongside ten local demo sites', async t => {
     assert.equal(await trend.count(), 1);
     assert(await b.getByText('History updated in another tab.').isVisible());
     const reader = await context.newPage();
-    await reader.goto(url);
+    await reader.goto(url + '#review');
     await button(reader, 'Local history').click();
     await button(reader, 'Open').click();
     assert.equal(await reader.getByText(/Unsaved changes/).count(), 0);

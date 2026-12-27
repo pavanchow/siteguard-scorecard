@@ -352,7 +352,7 @@ function Board({ language, change }: { language: Language; change: (value: Langu
     </div>
     {draft && counts && <nav className="screen mobile-rail" aria-label={t('Review shortcuts')}>
       <button onClick={() => project.current?.focus()}>{t('Project or release')}</button>
-      <button disabled={!counts.unreviewed} aria-label={t('Next unreviewed topic')} onClick={() => {
+      <button disabled={!counts.unreviewed} aria-description={t('Next unreviewed topic')} onClick={() => {
         const key = Object.keys(draft.items).find(k => draft.items[k].status === 'Unreviewed') ?? keys[0];
         document.getElementById(key)?.focus();
       }}>{t('Next')} · {counts.applicable ? counts.reviewed + '/' + counts.applicable : '—'}</button>

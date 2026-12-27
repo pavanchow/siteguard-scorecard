@@ -41,4 +41,8 @@ Share the [fictional classroom lesson](https://pavanchow.github.io/siteguard-sco
 
 When configured, the separate scanner sends the submitted URL to the service displayed beside the form. Use only public addresses you manage. Keep sensitive paths out of the address. Credentials, query strings and fragments are rejected. The hosted dashboard does not promise deletion from third-party systems. Exported files and copied text must be managed separately.
 
-The core Website Health report offers nine languages including right-to-left Arabic. Some controls, help text, agency settings, external references and technical details remain in English. The manual board has its own four languages. Sentinel is in English. v1.5.0 was published without a test run.
+The core Website Health report offers nine languages including right-to-left Arabic. Some controls, help text, agency settings, external references and technical details remain in English. The manual board has its own four languages. Sentinel is in English. v1.5.0 was published without a test run. See the [v1.5.1 results](reports/v1.5.1/RELEASE.md) for browser coverage.
+
+## Keeping a client report
+
+Save locally keeps the plan. Export a PDF before leaving to keep the client summary and branding. SiteGuard warns before replacing that content, even after saving the plan. A comparison disappears when its saved baseline expires or another tab deletes it. Sample CSV files identify their data as fictional.

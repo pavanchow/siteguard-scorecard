@@ -75,9 +75,10 @@
   .hp-paper p { font-size: 10pt; }
 }
 
+@media (scripting: enabled) { astro-island[ssr] #review { display: none; } }
 @media (scripting: none) {
   #workspace #health, .destinations a[href="#health"] { display: none; }
-  #workspace #review[hidden] { display: block !important; }
+
 }
 @media print {
   body:has(#health:not([hidden])):not(:has(.hp-paper)) #health::before { content: 'Open a report before printing.'; }

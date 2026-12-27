@@ -77,7 +77,7 @@ test('Imported HTML stays literal in fields and print', async () => {
   const page = await browser.newPage();
   try {
     page.setDefaultTimeout(6000);
-    await page.goto(url);
+    await page.goto(url + '#review');
     await page.getByRole('button', { name: 'Start a review', exact: true }).click();
     const data = blank();
     const text = '<img src="/unexpected" onerror="window.executed=1">';

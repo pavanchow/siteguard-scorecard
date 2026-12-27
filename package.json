@@ -1,6 +1,6 @@
 {
   "name": "siteguard-scorecard",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Website security scorecards and release reviews",
   "private": true,
   "workspaces": [

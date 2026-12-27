@@ -44,15 +44,15 @@ test('static review at the Pages base path', async t => {
       const asset = request.url().slice(base.length) || 'index.html';
       return route.fulfill({ path: new URL(asset, dist).pathname });
     });
-    await page.goto(base);
-    assert.equal(await page.locator('details').count(), 6);
+    await page.goto(base + '#review');
+    assert.equal(await page.locator('.rows details').count(), 6);
     assert.equal(await page.locator('#url-input').count(), 0);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     return page;
   }
 
   const staticPage = await load(375, false);
-  for (const row of await staticPage.locator('details').all()) {
+  for (const row of await staticPage.locator('.rows details').all()) {
     await row.locator('summary').press('Enter');
     assert(await row.locator('p').isVisible());
     await row.locator('summary').press('Space');
@@ -77,12 +77,12 @@ test('static review at the Pages base path', async t => {
   assert.equal(await page.getByText('Team workspace', { exact: true }).count(), 0);
   await page.setViewportSize({ width: 320, height: 920 });
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  assert.equal(await page.locator('select').evaluateAll(rows => rows.every(row => row.value === 'Unreviewed')), true);
+  assert.equal(await page.locator('.rows select').evaluateAll(rows => rows.every(row => row.value === 'Unreviewed')), true);
   assert.equal(await page.getByText('86 / 100').count(), 0);
   await page.getByLabel('Project or release').fill('Release 7');
-  await page.locator('select').first().selectOption('Follow up');
-  await page.locator('select').last().selectOption('Reviewed');
-  await page.getByLabel('Owner', { exact: true }).first().fill('Rae');
+  await page.locator('.rows select').first().selectOption('Follow up');
+  await page.locator('.rows select').last().selectOption('Reviewed');
+  await page.locator('fieldset').getByLabel('Owner', { exact: true }).first().fill('Rae');
   const note = 'Review with team\n<example> & café';
   await page.locator('fieldset textarea').first().fill(note);
   assert.match(await page.locator('aside').innerText(), /1 to follow up · 4 unreviewed/);
@@ -97,12 +97,12 @@ test('static review at the Pages base path', async t => {
   assert.equal(await page.getByLabel('Project or release').inputValue(), 'Release 7');
   await click('I saved the JSON file');
   await click('Sample');
-  const open = buffer => page.locator('input[type=file]').setInputFiles({ name: 'review.json', mimeType: 'application/json', buffer });
+  const open = buffer => page.locator('.toolbar input[type=file]').setInputFiles({ name: 'review.json', mimeType: 'application/json', buffer });
   await open(buffer);
   await page.getByText('Release 7', { exact: true }).waitFor();
   assert.equal(await page.locator('fieldset textarea').first().inputValue(), note);
-  assert.equal(await page.getByLabel('Owner', { exact: true }).first().inputValue(), 'Rae');
-  assert.equal(await page.locator('select').last().inputValue(), 'Reviewed');
+  assert.equal(await page.locator('fieldset').getByLabel('Owner', { exact: true }).first().inputValue(), 'Rae');
+  assert.equal(await page.locator('.rows select').last().inputValue(), 'Reviewed');
   t.diagnostic('320px: blank review, progress and JSON round trip');
 
   await page.evaluate(() => {
@@ -142,7 +142,7 @@ test('static review at the Pages base path', async t => {
   await page.emulateMedia({ media: 'screen' });
   const rows = page.locator('fieldset');
   const status = i => rows.nth(i).locator('select');
-  const preview = page.getByLabel('Markdown preview');
+  const preview = page.locator('dialog[open]').getByLabel('Markdown preview');
   await status(1).selectOption('Not applicable');
   await page.getByLabel('Reason for exclusion').fill('No cookies in this release');
   await status(2).selectOption('Follow up');
@@ -157,7 +157,7 @@ test('static review at the Pages base path', async t => {
   assert.match(simple, /- \[ \] Security headers .*Rae/);
   assert.match(simple, /- \[ \] Exposed files · Unassigned/);
   assert.doesNotMatch(simple, /cookies|Private|Review with team|Subdomain/);
-  await page.getByLabel('Include follow-up notes').check();
+  await page.locator('dialog[open]').getByLabel('Include follow-up notes').check();
   const detailed = await preview.inputValue();
   assert.match(detailed, /Review with team <example> & café/);
   assert.doesNotMatch(detailed, /Private|cookies/);
@@ -206,7 +206,7 @@ test('static review at the Pages base path', async t => {
   page.once('dialog', prompt => prompt.accept());
   await click('Start next release');
   assert.equal(await page.getByLabel('Project or release').inputValue(), '');
-  assert.equal(await page.getByLabel('Owner', { exact: true }).first().inputValue(), 'Rae');
+  assert.equal(await page.locator('fieldset').getByLabel('Owner', { exact: true }).first().inputValue(), 'Rae');
   assert(await rows.locator('select').evaluateAll(all => all.every(el => el.value === 'Unreviewed')));
   assert(await rows.locator('textarea').evaluateAll(all => all.every(el => el.value === '')));
   assert(await page.getByText(/Unsaved changes/).isVisible());
@@ -236,11 +236,13 @@ test('static review at the Pages base path', async t => {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await click('Stop comparing');
   await page.getByText('PDF report settings').click();
+  await page.getByText('Report branding', { exact: true }).click();
   await page.getByLabel('Organization').fill('Example Studio');
   await page.getByLabel('Prepared by').fill('Jordan');
   await page.getByLabel('Executive summary').fill('One remaining action.');
   await page.emulateMedia({ media: 'print' });
-  assert.match(await page.locator('.print-summary').innerText(), /Example Studio.*Jordan.*One remaining action.*20%/s);
+  assert.match(await page.locator('.brand').innerText(), /Example Studio.*Jordan/s);
+  assert.match(await page.locator('.print-summary').innerText(), /One remaining action.*20%/s);
   await page.emulateMedia({ media: 'screen' });
   await click('Local history');
   page.once('dialog', prompt => prompt.accept());

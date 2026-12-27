@@ -1,5 +1,12 @@
 # Changelog
 
+## [v1.5.1 · Reliability and Privacy](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.5.1)
+
+- Warn before replacing a client summary or branding. Stop comparing when the saved baseline disappears.
+- Label fictional CSV exports and keep the manual sample visible when JavaScript is disabled.
+- Restore offline reload for the review route and expose the mobile Next button’s progress to assistive technology.
+- Route manual tests to the Review Board and add 22 Website Health and Sentinel cases. [Browser results](docs/reports/v1.5.1/RELEASE.md)
+
 ## [v1.5.0 · Website Health Edition](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.5.0)
 
 - Open Website Health, Review Board or Sentinel from the homepage. Explore an example without a configured backend.

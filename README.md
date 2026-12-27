@@ -8,7 +8,7 @@
   <a href="https://pavanchow.github.io/siteguard-scorecard/sentinel/">Sentinel</a> ·
   <a href="https://pavanchow.github.io/siteguard-scorecard/#review">Review Board</a> ·
   <a href="docs/sentinel.md">Set up monitoring</a> ·
-  <a href="https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.5.0">v1.5.0 release</a>
+  <a href="https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.5.1">v1.5.1 release</a>
 </p>
 
 ## From report to handoff
@@ -23,7 +23,7 @@ The optional scanner sends the submitted address to the service shown on the for
 
 [Agency and privacy guide](docs/website-health.md) · [Embeddable lesson](https://pavanchow.github.io/siteguard-scorecard/example/) · [Contribute translations](CONTRIBUTING.md#website-health-translations)
 
-**Release status.** No tests were run for v1.5.0. The [published results](#published-test-evidence-for-v111) cover v1.1.1 only.
+**v1.5.1** protects unsaved client notes, labels fictional CSVs and removes stale comparisons. [See the browser results and limitations](#published-test-evidence-for-v151).
 
 ## Start here
 
@@ -197,6 +197,12 @@ Use `dev` for day-to-day work and target it with pull requests. GitHub Actions r
 
 Dependabot opens routine version updates against `dev`. GitHub targets security updates at the default branch, `main`. Bring those changes into `dev` for testing before release.
 
+## Published test evidence for v1.5.1
+
+The [testing dashboard](https://pavanchow.github.io/siteguard-scorecard/testing/#v1.5.1) shows 640 of 640 executions passed for 160 cases across Chrome, Playwright Firefox, desktop Safari and Pixel 7 emulation in desktop Chrome. The [case results](docs/reports/v1.5.1/cross-browser.csv) align each test with its outcome and duration in each environment.
+
+The [release report](docs/reports/v1.5.1/RELEASE.md) includes reproduction steps and coverage limits. Download the [sanitized logs and checksums](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.5.1). These local tests use fictional data. Physical phones, live scanning and scanner accuracy are outside this run.
+
 ## Published test evidence for v1.1.1
 
 [SiteGuard v1.1.1](https://github.com/pavanchow/siteguard-scorecard/releases/tag/v1.1.1) fixes starter comparisons and translations, protects drafts after snapshot deletion, rejects out-of-range deadlines and disconnects the previous team workspace when switching to another local review.
@@ -219,11 +225,13 @@ The test suite uses locally installed Google Chrome via Playwright Core. It chec
 
 The root manifest pins two dependencies of SVGO 4.1.0 to patched versions. Revisit those overrides when upgrading SVGO. Verify the lockfile with a fresh `npm ci` before committing changes.
 
-### 138 browser regression cases
+### 160 browser regression cases
 
 The [browser tests](frontend/tests/matrix.mjs) use a local production build. Chrome and Firefox run in a fresh Playwright context per case. Safari uses Apple’s WebDriver with a fresh frame and cleared test storage per case. Ten cases each cover topic names, date round trips, invalid imports, release comparisons, responsive layouts, queue filters, issue draft links, printed content, snapshots and next-release behavior. Twelve further cases cover starter checklists, language changes, light mode trend filtering and comparisons across languages. Draft links are inspected locally. No issues are posted.
 
 An additional 26 cases adapt [Web Platform Tests](frontend/tests/wpt/README.md) for month boundaries, leap years and modal focus restoration. The pinned fixtures are stored locally under their BSD 3-Clause license.
+
+Website Health adds 16 cases covering nine small-screen languages, unsaved report content, CSV and print privacy, task transfer and comparison removal. Six Sentinel cases check status filters and incident acknowledgment.
 
 The full `npm test` command also checks that a delayed JSON import cannot overwrite newer edits and that opening a review leaves focus in the field the user selects.
 
@@ -241,7 +249,7 @@ Safari uses keyboard activation, DOM input events, in-memory files and JSON blob
 
 ### Mobile and security checks
 
-Run `npm run test:mobile-emulated --workspace frontend` for all 138 cases using Playwright’s Pixel 7 settings in desktop Chrome, including touch input, device scale and mobile user agent. This runs in CI. It is emulation, and does not establish compatibility with Android Chrome or iOS Safari on a device. The responsive layout cases also deliberately override viewport dimensions.
+Run `npm run test:mobile-emulated --workspace frontend` for all 160 cases using Playwright’s Pixel 7 settings in desktop Chrome, including touch input, device scale and mobile user agent. This runs in CI. It is emulation, and does not establish compatibility with Android Chrome or iOS Safari on a device. The responsive layout cases also deliberately override viewport dimensions.
 
 The workspace command includes [local security regression tests](frontend/tests/security.mjs) for unauthorized reads and writes, invalid and oversized bodies, stale revisions, concurrent writes and imported HTML displayed as text. These exercise a disposable local team server with a temporary key and directory. They are focused checks, not a comprehensive penetration test.
 
